@@ -1,0 +1,368 @@
+diff --git a/packages/webapp/src/containers/Dashboard/Sidebar/SidebarHead.tsx b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarHead.tsx
+index 850a2ca83..00492c8cd 100644
+--- a/packages/webapp/src/containers/Dashboard/Sidebar/SidebarHead.tsx
++++ b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarHead.tsx
+@@ -45,6 +45,9 @@ function SidebarHeadJSX({
+             className="title"
+             rightIcon={<Icon icon={'caret-down-16'} size={16} />}
+           >
++            <span className="bx-org-tile" aria-hidden="true">
++              {(organization.name || '').trim().charAt(0).toUpperCase()}
++            </span>
+             {organization.name}
+           </Button>
+         </Popover>
+diff --git a/packages/webapp/src/containers/Dashboard/Sidebar/SidebarIcon.tsx b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarIcon.tsx
+new file mode 100644
+index 000000000..6dfd05267
+--- /dev/null
++++ b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarIcon.tsx
+@@ -0,0 +1,122 @@
++// @ts-nocheck
++import React from 'react';
++
++// Outline icons (24px grid, 1.6 stroke) drawn in the same style as Benextai Documents.
++const PATHS = {
++  home: (
++    <>
++      <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
++      <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
++    </>
++  ),
++  items: (
++    <>
++      <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
++      <path d="M12 22V12" />
++      <path d="m3.3 7 8.7 5 8.7-5" />
++      <path d="m7.5 4.27 9 5.15" />
++    </>
++  ),
++  sales: (
++    <>
++      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
++      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
++      <path d="M10 9H8" />
++      <path d="M16 13H8" />
++      <path d="M16 17H8" />
++    </>
++  ),
++  purchases: (
++    <>
++      <circle cx="8" cy="21" r="1" />
++      <circle cx="19" cy="21" r="1" />
++      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
++    </>
++  ),
++  contacts: (
++    <>
++      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
++      <circle cx="9" cy="7" r="4" />
++      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
++      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
++    </>
++  ),
++  financial: (
++    <>
++      <path d="M12 7v14" />
++      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
++    </>
++  ),
++  banking: (
++    <>
++      <path d="M3 22h18" />
++      <path d="M6 18v-7" />
++      <path d="M10 18v-7" />
++      <path d="M14 18v-7" />
++      <path d="M18 18v-7" />
++      <path d="M12 2 20 7H4z" />
++    </>
++  ),
++  expenses: (
++    <>
++      <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
++      <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
++      <path d="M12 17.5v-11" />
++    </>
++  ),
++  reports: (
++    <>
++      <path d="M3 3v18h18" />
++      <path d="M18 17V9" />
++      <path d="M13 17V5" />
++      <path d="M8 17v-3" />
++    </>
++  ),
++  settings: (
++    <>
++      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
++      <circle cx="12" cy="12" r="3" />
++    </>
++  ),
++};
++
++// Sidebar entries are matched by overlay id (flyout sections) or by href (plain links).
++const BY_OVERLAY_ID = {
++  Items: 'items',
++  Sales: 'sales',
++  Purchases: 'purchases',
++  Contacts: 'contacts',
++  Financial: 'financial',
++  Cashflow: 'banking',
++  Expenses: 'expenses',
++  Reports: 'reports',
++};
++const BY_HREF = { '/': 'home', '/preferences': 'settings' };
++
++/**
++ * Icon element for a sidebar menu item, or undefined when it has none.
++ * The element carries `bp4-icon` so it slots into Blueprint's MenuItem icon position.
++ */
++export function getSidebarItemIcon(item) {
++  const name = BY_OVERLAY_ID[item.overlayId] || BY_HREF[item.href];
++  return name ? <SidebarIcon name={name} /> : undefined;
++}
++
++export function SidebarIcon({ name, size = 18 }) {
++  return (
++    <span className="bp4-icon bx-nav-icon" aria-hidden="true">
++      <svg
++        width={size}
++        height={size}
++        viewBox="0 0 24 24"
++        fill="none"
++        stroke="currentColor"
++        strokeWidth="1.6"
++        strokeLinecap="round"
++        strokeLinejoin="round"
++      >
++        {PATHS[name]}
++      </svg>
++    </span>
++  );
++}
+diff --git a/packages/webapp/src/containers/Dashboard/Sidebar/SidebarMenu.tsx b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarMenu.tsx
+index cbcc90ac7..461da9b36 100644
+--- a/packages/webapp/src/containers/Dashboard/Sidebar/SidebarMenu.tsx
++++ b/packages/webapp/src/containers/Dashboard/Sidebar/SidebarMenu.tsx
+@@ -5,6 +5,7 @@ import { Intent, Menu } from '@blueprintjs/core';
+ import { MenuItem, MenuItemLabel } from '@/components';
+ import { ISidebarMenuItemType } from '@/containers/Dashboard/Sidebar/interfaces';
+ import { useIsSidebarMenuItemActive } from './hooks';
++import { getSidebarItemIcon } from './SidebarIcon';
+ 
+ /**
+  * Sidebar menu item.
+@@ -18,6 +19,7 @@ function SidebarMenuItem({ item, index }) {
+     <MenuItem
+       key={index}
+       text={item.text}
++      icon={getSidebarItemIcon(item)}
+       disabled={item.disabled}
+       dropdownType={item.dropdownType || 'collapse'}
+       onClick={item.onClick}
+diff --git a/packages/webapp/src/style/benextai/index.scss b/packages/webapp/src/style/benextai/index.scss
+index e70c3cc4a..1d2c7cb87 100644
+--- a/packages/webapp/src/style/benextai/index.scss
++++ b/packages/webapp/src/style/benextai/index.scss
+@@ -3,3 +3,4 @@
+ @import './fonts';
+ @import './bridge-dark';
+ @import './blueprint-dark';
++@import './sidebar-dark';
+diff --git a/packages/webapp/src/style/benextai/sidebar-dark.scss b/packages/webapp/src/style/benextai/sidebar-dark.scss
+new file mode 100644
+index 000000000..713dcd1d0
+--- /dev/null
++++ b/packages/webapp/src/style/benextai/sidebar-dark.scss
+@@ -0,0 +1,191 @@
++// Main sidebar + flyout, Benextai Documents style (dark).
++// Selectors are deliberately longer than the ones in containers/Dashboard/Sidebar.scss and
++// components/SidebarOverlay.scss so they win regardless of which stylesheet loads last.
++
++// The organisation tile only exists in the dark skin.
++.bx-org-tile {
++  display: none;
++}
++
++// Icon slot (both themes): same footprint whatever the colours.
++.sidebar .sidebar-menu .bp4-menu-item > .bx-nav-icon {
++  display: inline-flex;
++  align-items: center;
++  flex: none;
++  width: 18px;
++  height: 18px;
++  margin: 0 10px 0 0;
++}
++
++body.bp4-dark {
++  .sidebar {
++    font-family: var(--bx-font);
++    background: var(--bx-bg);
++
++    // ---- Header: tile + organisation name ----
++    .sidebar__head {
++      padding: 14px 16px 6px;
++    }
++
++    .sidebar__head-organization {
++      .bp4-button.title,
++      .bp4-button.title:hover,
++      .bp4-button.title:focus,
++      .bp4-button.title:active {
++        background: transparent;
++        border-color: transparent;
++        box-shadow: none;
++        color: var(--bx-ink);
++        font-size: 14px;
++        font-weight: 600;
++        letter-spacing: 0;
++      }
++
++      .bp4-button.title .bp4-button-text {
++        display: flex;
++        align-items: center;
++        gap: 10px;
++        margin-right: 4px;
++      }
++
++      .bp4-button.title svg {
++        fill: var(--bx-faint);
++      }
++
++      .subtitle {
++        margin: 4px 0 0 34px;
++        font-size: 12px;
++        color: var(--bx-faint);
++      }
++    }
++
++    .bx-org-tile {
++      display: inline-flex;
++      align-items: center;
++      justify-content: center;
++      flex: none;
++      width: 24px;
++      height: 24px;
++      border-radius: var(--bx-radius-md);
++      background: var(--bx-accent);
++      color: var(--bx-accent-ink);
++      font-size: 12px;
++      font-weight: 600;
++    }
++
++    // ---- Menu ----
++    // Blueprint's generic `.bp4-menu` skin paints a surface colour; the sidebar menu must stay
++    // transparent or it shows as a lighter block against the sidebar background.
++    .sidebar-menu {
++      background: transparent;
++      min-width: 0;
++      padding: 4px 8px 2rem;
++
++      .bp4-menu-item {
++        display: flex;
++        align-items: center;
++        min-height: 30px;
++        margin-bottom: 2px;
++        padding: 0 8px;
++        border-radius: var(--bx-radius-md);
++        font-size: 14px;
++        font-weight: 500;
++        line-height: 20px;
++        letter-spacing: 0;
++        color: var(--bx-muted);
++
++        > .bx-nav-icon {
++          color: var(--bx-faint);
++        }
++
++        &:hover {
++          background: var(--bx-hover);
++          color: var(--bx-ink);
++
++          > .bx-nav-icon {
++            color: var(--bx-ink);
++          }
++        }
++
++        &:focus,
++        &:active {
++          background: var(--bx-active);
++        }
++
++        &.bp4-active,
++        &.bp4-active.bp4-intent-primary {
++          background: var(--bx-active);
++          color: var(--bx-ink);
++
++          > .bx-nav-icon {
++            color: var(--bx-ink);
++          }
++        }
++      }
++
++      // Section labels: "Sales & Inventory", "Accounting", "System".
++      .bp4-menu-item-labeler {
++        padding: 14px 8px 6px;
++        margin: 0;
++        font-size: 12px;
++        font-weight: 500;
++        line-height: 16px;
++        letter-spacing: 0;
++        text-transform: none;
++        color: var(--bx-faint);
++      }
++    }
++
++    .sidebar__version {
++      padding: 0 16px 16px;
++      color: var(--bx-faint);
++    }
++  }
++
++  // ---- Flyout (second panel) ----
++  .sidebar-overlay {
++    font-family: var(--bx-font);
++    background: var(--bx-surface);
++    border-right: 1px solid var(--bx-line);
++    box-shadow: none;
++
++    .sidebar-overlay__menu {
++      margin: 8px 0 16px;
++    }
++
++    .sidebar-overlay__label {
++      margin: 8px 8px 4px;
++      padding: 8px;
++      border-bottom: 0;
++      font-size: 12px;
++      font-weight: 500;
++      letter-spacing: 0;
++      text-transform: none;
++      color: var(--bx-faint);
++    }
++
++    .sidebar-overlay__item {
++      padding: 0 8px;
++      font-size: 14px;
++      font-weight: 500;
++
++      a,
++      a:visited {
++        padding: 6px 8px;
++        border-radius: var(--bx-radius-md);
++        color: var(--bx-muted);
++
++        &:hover,
++        &:focus {
++          background: var(--bx-hover);
++          color: var(--bx-ink);
++        }
++      }
++    }
++
++    .sidebar-overlay__divider {
++      margin: 6px 16px;
++      background: var(--bx-line);
++    }
++  }
++}

@@ -1,0 +1,631 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bigcapital UI Unification</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each comparison is a two-up (today | target) with a shared Light/Dark switch. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --fg:#1d2330; --muted:#566074; --line:#e0e3e9; --line-strong:#c9cdd6;
+  --accent:#3b55c9; --accent-soft:#eaeefc; --warn:#9a5a08; --warn-soft:#fdf0d9; --ok:#1f7343; --ok-soft:#e5f4ea; --err:#b93b39; --err-soft:#fbeaea;
+  --ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111318; --surface:#181b22; --fg:#e8eaf0; --muted:#a2a9b8; --line:#272b35; --line-strong:#3a3f4c;
+  --accent:#8ea2f0; --accent-soft:#1d2447; --warn:#e9ae5c; --warn-soft:#33260f; --ok:#6fcf97; --ok-soft:#12301f; --err:#ee8280; --err-soft:#371a1b; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#111318; --surface:#181b22; --fg:#e8eaf0; --muted:#a2a9b8; --line:#272b35; --line-strong:#3a3f4c;
+  --accent:#8ea2f0; --accent-soft:#1d2447; --warn:#e9ae5c; --warn-soft:#33260f; --ok:#6fcf97; --ok-soft:#12301f; --err:#ee8280; --err-soft:#371a1b; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.55;margin:0;
+  padding-block:0 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:30px;line-height:1.15;font-weight:600}
+h2{font-size:21px;font-weight:600;line-height:1.25}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+section{padding-top:56px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.lead{max-width:68ch;color:var(--muted)}
+header.top{padding-top:40px;display:flex;flex-direction:column;gap:14px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* sticky mode switch */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar b{font-size:13px;font-weight:600}
+.seg{display:inline-flex;padding:2px;gap:2px;background:var(--line);border-radius:8px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:4px 12px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.bar .note{font-size:12.5px;color:var(--muted)}
+
+/* fact tiles */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fact b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fact span{font-size:13px;color:var(--muted)}
+
+/* two-up */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.pane{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pane > .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.pane > .cap b{color:var(--fg);font-size:13px}
+.stage{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.stage > .bc,.stage > .bx{padding:18px;display:block}
+.stage.flush > .bc,.stage.flush > .bx{padding:0}
+.tag-today,.tag-target{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px}
+.tag-today{background:var(--warn-soft);color:var(--warn)}
+.tag-target{background:var(--accent-soft);color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.wrapx{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;opacity:.65;margin:0 0 -6px}
+
+/* swatches */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{display:flex;flex-direction:column;gap:2px;font-size:11.5px;min-width:0}
+.sw i{display:block;height:36px;border-radius:6px;border:1px solid rgba(128,128,128,.35)}
+.sw b{font-weight:600;font-size:12px}
+.sw span{font-family:var(--mono);font-size:10.5px;opacity:.75;overflow-wrap:anywhere}
+
+/* generic callouts + lists on the page itself */
+.callout{background:var(--accent-soft);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.callout.warn{background:var(--warn-soft)}
+.callout h3{font-size:14px}
+ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card p,.card li{font-size:14px;color:var(--muted)}
+.card h3{color:var(--fg)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+.cmp th,.cmp td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp td:first-child{font-weight:500;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px}
+.pill.hi{background:var(--err-soft);color:var(--err)}.pill.md{background:var(--warn-soft);color:var(--warn)}.pill.lo{background:var(--ok-soft);color:var(--ok)}
+
+/* layered architecture */
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;align-items:start}
+.layer .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500}
+.layer h3{margin-bottom:2px}
+.layer p{font-size:13.5px;color:var(--muted)}
+@media (max-width:640px){.layer{grid-template-columns:1fr}}
+.phases{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line-strong);margin-left:6px}
+.phase{position:relative;padding:0 0 22px 22px;display:flex;flex-direction:column;gap:4px}
+.phase::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.phase h3 span{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.phase p,.phase li{font-size:14px;color:var(--muted)}
+.phase ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.q{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.q b{font-weight:600}
+.q span{font-size:14px;color:var(--muted)}
+.q em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--accent)}
+
+/* ===================================================================
+   BIGCAPITAL TODAY  (values taken from packages/webapp/src/style/*.scss; Blueprint 4 look)
+   =================================================================== */
+.bc{
+  --p-page:#fbfbfb; --p-surface:#ffffff; --p-text:#1f3255; --p-label:#353535; --p-muted:#738091; --p-line:#d2dce2; --p-cell:#d8d8d8;
+  --p-input-bd:#ced4da; --p-input-bg:#ffffff; --p-focus:#116cd0; --p-primary:#0069ff; --p-primary-h:#0058d6; --p-danger:#cd4246; --p-ok:#238551; --p-warn:#c87619;
+  --p-btn:#e6effb; --p-btn-h:#cfdcee; --p-btn-c:#555; --p-btn-dis:#e9ecef; --p-btn-dis-c:rgba(92,112,128,.6);
+  --p-th-bg:#f2f3fb; --p-th-c:#415060; --p-row-h:#f5f6f7; --p-side:#01115e; --p-top:#ffffff; --p-top-bd:#c7d5db; --p-dlg-h:#ebf1f5; --p-dlg:#ffffff; --p-pre-bg:#e9ecef; --p-pre-c:#495057;
+  font-family:'Noto Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; line-height:1.286; color:var(--p-text); background:var(--p-page);
+}
+.bc[data-mode="dark"]{
+  --p-page:#1c2127; --p-surface:#252a31; --p-text:#f6f7f9; --p-label:#e5e8eb; --p-muted:#abb3bf; --p-line:#383e47; --p-cell:#383e47;
+  --p-input-bd:rgba(255,255,255,.15); --p-input-bg:rgba(17,20,24,.3); --p-focus:#8abbff; --p-primary:#2d72d2; --p-primary-h:#215db0; --p-danger:#d56767; --p-ok:#32a467; --p-warn:#ec9a3c;
+  --p-btn:#404854; --p-btn-h:#383e47; --p-btn-c:#e5e8eb; --p-btn-dis:#2f343c; --p-btn-dis-c:rgba(171,179,191,.6);
+  --p-th-bg:#2f343c; --p-th-c:#ffffff; --p-row-h:#2f343c; --p-side:#2f343c; --p-top:#1c2127; --p-top-bd:transparent; --p-dlg-h:#2f343c; --p-dlg:#383e47; --p-pre-bg:#2f343c; --p-pre-c:rgba(255,255,255,.6);
+}
+.bc button{font:inherit}
+.bc .b-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;min-height:32px;padding:0 12px;border:0;border-radius:3px;background:var(--p-btn);color:var(--p-btn-c);cursor:pointer;white-space:nowrap}
+.bc .b-btn:hover{background:var(--p-btn-h)}
+.bc .b-btn.primary{background:var(--p-primary);color:#fff}.bc .b-btn.primary:hover{background:var(--p-primary-h)}
+.bc .b-btn.danger{background:var(--p-danger);color:#fff}.bc .b-btn.success{background:var(--p-ok);color:#fff}
+.bc .b-btn.minimal{background:transparent}.bc .b-btn.minimal:hover{background:rgba(143,153,168,.15)}
+.bc .b-btn.outlined{background:transparent;box-shadow:inset 0 0 0 1px var(--p-input-bd)}
+.bc .b-btn.small{min-height:24px;min-width:24px;padding:0 7px;font-size:13px}
+.bc .b-btn[disabled]{background:var(--p-btn-dis);color:var(--p-btn-dis-c);cursor:not-allowed}
+.bc .b-group{margin-bottom:20px;display:flex;flex-direction:column}
+.bc .b-group label{color:var(--p-label);font-weight:400;margin-bottom:6px}
+.bc .b-input,.bc .b-select{width:100%;height:32px;line-height:32px;padding:0 10px;border:1px solid var(--p-input-bd);border-radius:2px;background:var(--p-input-bg);color:var(--p-text);font:inherit;font-size:14px;box-shadow:none}
+.bc .b-input.focus{border-color:var(--p-focus);box-shadow:0 0 0 1px var(--p-focus)}
+.bc .b-input.err{border-color:#db3737;box-shadow:0 0 0 1px #db3737}
+.bc .b-help{margin-top:5px;font-size:12px;color:#db3737}
+.bc .b-selwrap{position:relative}
+.bc .b-selwrap::after{content:"";position:absolute;right:12px;top:50%;margin-top:-2px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #8d8d8d;pointer-events:none}
+.bc .b-select{appearance:none;-webkit-appearance:none;padding-right:28px}
+.bc .b-ctl{display:flex}
+.bc .b-pre{display:flex;align-items:center;padding:.25rem .5rem;font-size:.875rem;line-height:1.5;color:var(--p-pre-c);background:var(--p-pre-bg);border:1px solid var(--p-input-bd);border-radius:.2rem 0 0 .2rem;white-space:nowrap}
+.bc .b-ctl .b-input{border-radius:0 2px 2px 0}
+.bc textarea.b-input{height:auto;line-height:1.4;padding:8px 10px;resize:none}
+.bc .b-tag{display:inline-flex;align-items:center;min-height:20px;padding:2px 6px;border-radius:3px;font-size:12px;line-height:16px;background:rgba(143,153,168,.15);color:var(--p-text)}
+.bc .b-tag.primary{background:rgba(45,114,210,.15);color:#215db0}.bc .b-tag.success{background:rgba(35,133,81,.15);color:#1c6e42}
+.bc .b-tag.warning{background:rgba(200,118,25,.15);color:#935610}.bc .b-tag.danger{background:rgba(205,66,70,.15);color:#ac2f33}
+.bc[data-mode="dark"] .b-tag.primary{color:#8abbff}.bc[data-mode="dark"] .b-tag.success{color:#72ca9b}.bc[data-mode="dark"] .b-tag.warning{color:#fbb360}.bc[data-mode="dark"] .b-tag.danger{color:#fa999c}
+.bc .b-callout{padding:10px 12px 9px;border-radius:3px;background:rgba(45,114,210,.1);color:var(--p-text)}
+.bc .b-callout h4{margin:0 0 4px;font-size:14px;font-weight:600;color:#215db0}
+.bc[data-mode="dark"] .b-callout h4{color:#8abbff}
+.bc table.b-table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.bc .b-table th{padding:.68rem .5rem;background:var(--p-th-bg);color:var(--p-th-c);font-weight:400;text-align:left;border-bottom:1px solid var(--p-line);white-space:nowrap}
+.bc .b-table td{padding:.5rem;border-bottom:1px solid var(--p-cell);white-space:nowrap}
+.bc .b-table tr:hover td{background:var(--p-row-h)}
+.bc .b-table .num{text-align:right}
+.bc .b-table tr:last-child td{border-bottom:0}
+.bc .b-dialog{background:var(--p-dlg);border-radius:6px;box-shadow:0 0 0 1px rgba(16,22,26,.02),0 2px 4px rgba(16,22,26,.1),0 8px 24px rgba(16,22,26,.1);overflow:hidden}
+.bc .b-dlg-h{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:5px 5px 5px 20px;background:var(--p-dlg-h);box-shadow:0 1px 0 rgba(16,22,26,.15)}
+.bc .b-dlg-h h4{margin:0;font-size:16px;font-weight:600}
+.bc .b-dlg-b{padding:20px 20px 0}
+.bc .b-dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px}
+.bc .b-shell{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:300px;background:var(--p-page)}
+.bc .b-side{background:var(--p-side);color:#fff;padding:20px 0;display:flex;flex-direction:column;gap:2px}
+.bc .b-side .org{padding:0 20px 14px;font-weight:600;font-size:15px}
+.bc .b-side .lbl{padding:12px 20px 4px;font-size:12px;color:rgba(255,255,255,.5)}
+.bc .b-side .it{padding:7px 20px;color:#fff}
+.bc .b-side .it.on{background:rgba(255,255,255,.2)}
+.bc .b-top{min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--p-top);border-bottom:1px solid var(--p-top-bd)}
+.bc .b-top b{font-weight:600}
+.bc .b-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.bc .b-card{background:var(--p-surface);border:1px solid var(--p-line);padding:12px 14px}
+.bc .b-card .big{font-size:22px;font-weight:600}
+.bc .b-card .sm{font-size:12px;color:var(--p-muted)}
+
+/* ===================================================================
+   ERP-DOCS TARGET  (rules copied from packages/ui/src/styles.css, scoped by .bx, dark switched by data-mode)
+   =================================================================== */
+.bx{
+  --bg:#f1f1f1; --surface:#ffffff; --surface-2:#fcfcfc; --surface-3:#f1f1f1; --ink:#333333; --muted:#666666; --faint:#999999; --light:#b3b3b3;
+  --line:#ebebeb; --line-light:#f1f1f1; --line-strong:#d6d6d6; --accent:#333333; --accent-ink:#ffffff;
+  --blue:#4662d5; --blue-ink:#4159c0; --blue-soft:#eef2fd; --blue-line:#afbdf4; --ok:#2e7d4f; --ok-soft:#e9f6ec; --warn:#a85f0a; --warn-soft:#fcefd8; --err:#d35452; --err-soft:#fbecec;
+  --hover:rgba(0,0,0,.04); --active:rgba(0,0,0,.07); --shadow:0 2px 4px rgba(0,0,0,.04),0 0 4px rgba(0,0,0,.08); --shadow-strong:2px 4px 16px rgba(0,0,0,.16),0 2px 4px rgba(0,0,0,.08);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; font-size:13px; line-height:1.45; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased;
+}
+.bx[data-mode="dark"]{
+  --bg:#141414; --surface:#171717; --surface-2:#1b1b1b; --surface-3:#1d1d1d; --ink:#ebebeb; --muted:#b3b3b3; --faint:#818181; --light:#666666;
+  --line:#222222; --line-light:#1d1d1d; --line-strong:#484848; --accent:#ebebeb; --accent-ink:#171717;
+  --blue:#8196ee; --blue-ink:#9fb0f2; --blue-soft:#1b2549; --blue-line:#3e4f93; --ok:#6fcf97; --ok-soft:#14301f; --warn:#e8a950; --warn-soft:#3a2a12; --err:#e0726f; --err-soft:#3a1c1e;
+  --hover:rgba(255,255,255,.06); --active:rgba(255,255,255,.1); --shadow:0 2px 4px rgba(0,0,0,.2),0 0 4px rgba(0,0,0,.3); --shadow-strong:2px 4px 16px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3);
+}
+.bx button,.bx input,.bx select,.bx textarea{font:inherit;color:inherit}.bx button{cursor:pointer}
+.bx .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;font-weight:500;white-space:nowrap}
+.bx .btn:hover{background:var(--hover);color:var(--ink);border-color:var(--line-strong)}
+.bx .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.bx .btn.primary:hover{opacity:.82;background:var(--accent);color:var(--accent-ink)}
+.bx .btn.blue{background:var(--blue-soft);color:var(--blue-ink);border-color:var(--blue-line)}
+.bx .btn.danger{background:var(--err);border-color:var(--err);color:#fff}.bx .btn.danger:hover{background:var(--err);color:#fff;opacity:.85}
+.bx .btn.small{height:24px;padding:0 8px;font-size:12px}
+.bx .btn.ghost{background:transparent;border-color:transparent}.bx .btn.ghost:hover{background:var(--hover)}
+.bx .btn:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.bx .badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface-3);color:var(--muted)}
+.bx .badge.info{background:var(--blue-soft);color:var(--blue-ink)}.bx .badge.ok{background:var(--ok-soft);color:var(--ok)}.bx .badge.warn{background:var(--warn-soft);color:var(--warn)}.bx .badge.err{background:var(--err-soft);color:var(--err)}
+.bx .notice{background:var(--blue-soft);color:var(--blue-ink);padding:7px 10px;border-radius:4px;font-size:12.5px}
+.bx label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint);font-weight:500}
+.bx label.f input,.bx label.f select,.bx label.f textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px;font-weight:400;color:var(--ink);width:100%;height:40px}
+.bx label.f textarea{padding:9px 12px;height:auto;min-height:40px;resize:none;line-height:1.55}
+.bx label.f input.focus{outline:none;border-color:var(--blue-line);background:var(--surface);box-shadow:0 0 0 3px var(--blue-soft)}
+.bx label.f input.err{border-color:var(--err)}
+.bx .errtxt{color:var(--err);font-size:11px;margin-top:0}
+.bx label.f select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23999' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.bx .inrow{display:flex}.bx .inrow .pre{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--surface-3);color:var(--muted);font-size:13px;white-space:nowrap}
+.bx .inrow label.f{flex:1}.bx .inrow label.f input{border-radius:0 10px 10px 0}
+.bx .tablewrap{overflow-x:auto}
+.bx table.rt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.bx .rt th{height:32px;padding:0 12px;text-align:left;font-weight:500;font-size:12px;color:var(--faint);background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+.bx .rt th.num,.bx .rt td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bx .rt td{height:32px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bx .rt tbody tr:hover td{background:var(--surface-2)}
+.bx .rt tr:last-child td{border-bottom:0}
+.bx .reflink{font-weight:500;color:var(--ink)}
+.bx .mbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:16px;display:flex;flex-direction:column;gap:10px}
+.bx .mbox h3{margin:0;font-size:15px;font-weight:600}
+.bx .mbody{display:flex;flex-direction:column;gap:10px}
+.bx .mfoot{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.bx .hint{font-size:12px;color:var(--faint);margin:0}
+.bx .shell{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:300px}
+.bx .nav{display:flex;flex-direction:column;gap:2px;padding:12px 8px 12px 12px}
+.bx .ws{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;margin-bottom:10px;font-weight:500}
+.bx .wsl{width:18px;height:18px;border-radius:4px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:600;display:grid;place-items:center}
+.bx .ni{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:4px;color:var(--muted);font-weight:500}
+.bx .ni.on{background:var(--active);color:var(--ink)}
+.bx .ns{font-size:11px;font-weight:500;color:var(--faint);padding:14px 8px 4px}
+.bx .main{padding:8px 8px 8px 0;min-width:0}
+.bx .page{background:var(--surface);border:1px solid var(--line);border-radius:8px;height:100%;display:flex;flex-direction:column}
+.bx .phead{display:flex;align-items:center;gap:8px;min-height:41px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--line)}
+.bx .crumb{font-weight:500}.bx .pa{margin-left:auto;display:flex;gap:6px}
+.bx .pbody{padding:16px;display:flex;flex-direction:column;gap:12px}
+.bx .stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surface)}
+.bx .stat b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.bx .stat span{font-size:12px;color:var(--faint)}
+svg.i{width:16px;height:16px;flex:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* real screenshots: shown per mode */
+.shots{display:flex;flex-direction:column;gap:28px}
+.shotrow h3{margin-bottom:8px}
+.shotrow .why{font-size:13.5px;color:var(--muted);max-width:80ch;margin-bottom:10px}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+html[data-shots="light"] .shot.d{display:none}
+html[data-shots="dark"] .shot.l{display:none}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="kicker">Benextai · Bigcapital UI unification · plan and comparison</div>
+  <h1>One look for Bigcapital and Benextai Documents</h1>
+  <p class="lead">Bigcapital's webapp is styled through Blueprint.js, 197 SCSS files and about 280 styled-components files. Benextai Documents is styled by a single CSS file with one set of tokens. The target is the second one. This page puts the two side by side from the real values in both repos, lists what has to be decided, and proposes the build order. No Bigcapital code has been changed yet.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Preview mode">
+  <b>Preview both in</b>
+  <div class="seg"><button type="button" data-set="light" aria-pressed="true">Light</button><button type="button" data-set="dark" aria-pressed="false">Dark</button></div>
+  <span class="note">Bigcapital follows the saved choice or the system setting, and defaults to dark in <code>index.html</code>.</span>
+</div>
+
+<section id="real">
+  <h2>Empty state: Bigcapital before the demo data</h2>
+  <p class="lead">First capture, from your own Benextai org with almost no records (left) against the Documents demo workspace (right), 1440×900. Kept for the empty-state comparison. The filled comparison follows below.</p>
+  <div class="shots">
+    <div class="shotrow">
+      <h3>Lists</h3>
+      <p class="why">Bigcapital: a 60px title bar, a flat toolbar of icon-and-text buttons, and a navy sidebar in light mode. Documents: grey drawer, rounded white page, breadcrumb header, one dark primary button, tinted status badges, borderless rows.</p>
+      <div class="two">
+        <div class="pane"><div class="cap"><b>Bigcapital · Invoices</b><span class="tag-today">today</span></div>
+          <img class="shot l" src="img/bc-light-invoices.jpg" alt="Bigcapital invoices list, light"><img class="shot d" src="img/bc-dark-invoices.jpg" alt="Bigcapital invoices list, dark"></div>
+        <div class="pane"><div class="cap"><b>Documents · Invoices</b><span class="tag-target">target</span></div>
+          <img class="shot l" src="img/bx-light-invoices.jpg" alt="Documents invoices list, light"><img class="shot d" src="img/bx-dark-invoices.jpg" alt="Documents invoices list, dark"></div>
+      </div>
+    </div>
+    <div class="shotrow">
+      <h3>Customers table</h3>
+      <p class="why">Same data type, different table language: Bigcapital has a tinted header band, grid lines and an avatar column; Documents has a plain header, row dividers and summary tiles above the table.</p>
+      <div class="two">
+        <div class="pane"><div class="cap"><b>Bigcapital · Customers</b><span class="tag-today">today</span></div>
+          <img class="shot l" src="img/bc-light-customers.jpg" alt="Bigcapital customers, light"><img class="shot d" src="img/bc-dark-customers.jpg" alt="Bigcapital customers, dark"></div>
+        <div class="pane"><div class="cap"><b>Documents · Customers</b><span class="tag-target">target</span></div>
+          <img class="shot l" src="img/bx-light-customers.jpg" alt="Documents customers, light"><img class="shot d" src="img/bx-dark-customers.jpg" alt="Documents customers, dark"></div>
+      </div>
+    </div>
+    <div class="shotrow">
+      <h3>Form fields and dialogs</h3>
+      <p class="why">Not the same screen. Bigcapital's full invoice form shows its fields (32px, squared, thin border, red asterisks on required labels). Documents' "New invoice" dialog shows its fields (taller, 10px radius, tinted fill) and its modal.</p>
+      <div class="two">
+        <div class="pane"><div class="cap"><b>Bigcapital · New invoice form</b><span class="tag-today">today</span></div>
+          <img class="shot l" src="img/bc-light-invoice-new.jpg" alt="Bigcapital new invoice form, light"><img class="shot d" src="img/bc-dark-invoice-new.jpg" alt="Bigcapital new invoice form, dark"></div>
+        <div class="pane"><div class="cap"><b>Documents · New invoice dialog</b><span class="tag-target">target</span></div>
+          <img class="shot l" src="img/bx-light-modal.jpg" alt="Documents new invoice dialog, light"><img class="shot d" src="img/bx-dark-modal.jpg" alt="Documents new invoice dialog, dark"></div>
+      </div>
+    </div>
+    <div class="shotrow">
+      <h3>Cards</h3>
+      <p class="why">Bigcapital's report cards (bordered, blue link titles, shadow) against Documents' board cards (soft border, tag chips, status badge and amount footer).</p>
+      <div class="two">
+        <div class="pane"><div class="cap"><b>Bigcapital · Financial reports</b><span class="tag-today">today</span></div>
+          <img class="shot l" src="img/bc-light-reports.jpg" alt="Bigcapital reports, light"><img class="shot d" src="img/bc-dark-reports.jpg" alt="Bigcapital reports, dark"></div>
+        <div class="pane"><div class="cap"><b>Documents · Board</b><span class="tag-target">target</span></div>
+          <img class="shot l" src="img/bx-light-board.jpg" alt="Documents board, light"><img class="shot d" src="img/bx-dark-board.jpg" alt="Documents board, dark"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="filled">
+  <h2>Filled state: same demo data in both</h2>
+  <p class="lead">A separate "Benextai Demo" organization in Bigcapital now holds the erp-docs demo data under the same numbers and amounts: Acme Industries LLC, Tech Mahindra Limited and Tech Mahindra Arabia Limited as customers; NimbusCloud FZ-LLC and Pixel &amp; Co Studio as vendors; quotations <code>DEMO-ACME-001-1</code> to <code>003-1</code> and <code>DEMO-TM-001-1</code>; invoices <code>INV-DEMO-ACME-001-1</code> ($7,750 issued) and <code>INV-DEMO-TM-001-1</code> ($5,400 paid); vendor bills for $1,200 (open) and $4,200 (paid). Bigcapital also has extra dummy records erp-docs has no place for, so its other screens are not empty.</p>
+  <div class="callout"><h3>Extra Bigcapital-only dummy data</h3>
+    <p>3 more customers and 3 more vendors; 3 item categories and 5 more items (2 stocked: 12 monitors and 6 laptops on hand); an overdue invoice, a partly paid invoice ($5,000 of $11,700), a draft invoice and a paid invoice; a draft, a rejected and an expired-style quotation; a cash sale receipt; a credit note and a vendor credit; an overdue bill, a partly paid bill and a draft bill; 4 expenses (one draft); and a $50,000 capital journal entry.</p></div>
+  <div class="shots" id="filled-shots"></div>
+</section>
+
+<section id="facts">
+  <h2>What the two codebases are</h2>
+  <div class="facts">
+    <div class="fact"><b>920</b><span>Bigcapital files import Blueprint.js (<code>Button</code>, <code>Intent</code>, <code>Alert</code>, <code>MenuItem</code>, <code>FormGroup</code> lead the list)</span></div>
+    <div class="fact"><b>206</b><span>named <code>--color-*</code> tokens in Bigcapital, written out twice (light and <code>bp4-dark</code>), plus about 430 hex values still hard-coded in 99 other SCSS files and about 315 in TS/TSX</span></div>
+    <div class="fact"><b>7 blues</b><span>in Bigcapital: <code>#8abbff</code>, <code>#0069ff</code>, <code>#0052cc</code>, <code>#1552c8</code>, <code>#116cd0</code>, <code>#0066ff</code>, <code>#80bdff</code>. Documents uses one blue with soft, line and ink shades.</span></div>
+    <div class="fact"><b>1 file</b><span>holds all of Documents' styling (<code>packages/ui/src/styles.css</code>, 905 lines) over 27 TSX files. Its "components" are class names plus about ten small helpers in <code>views/ui.tsx</code>.</span></div>
+  </div>
+  <div class="callout">
+    <h3>The component system does not exist yet on either side</h3>
+    <p>Documents has a shared look, but it is a CSS vocabulary (<code>.btn</code>, <code>.badge</code>, <code>label.f</code>, <code>.rt</code>) and not a component library. Bigcapital's components are Blueprint's. The unified system is new work: tokens first, then real components (Button, TextField, Select, Dialog, Table and the rest) that both apps use.</p>
+  </div>
+</section>
+
+<section id="colors">
+  <h2>Colors</h2>
+  <p class="lead">Each swatch reads its value from the token it names, so the hex shown is the one in use. Bigcapital picks a hue per feature (sidebar navy, tab blue, focus blue); Documents has neutral greys and a single blue that appears only for focus, links and info.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">today</span></div>
+      <div class="stage"><div class="bc" data-mode="light"><div class="sw" id="sw-bc"></div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents (erp-docs)</b><span class="tag-target">target</span></div>
+      <div class="stage"><div class="bx" data-mode="light"><div class="sw" id="sw-bx"></div></div></div></div>
+  </div>
+</section>
+
+<section id="type">
+  <h2>Type and density</h2>
+  <p class="lead">Different base size (14px against 13px), different family (Noto Sans against Inter) and different label style. Noto Sans is there for Arabic and right-to-left support, which Inter does not cover.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">Noto Sans 14 / 1.29</span></div>
+      <div class="stage"><div class="bc" data-mode="light"><div class="stack">
+        <div style="font-size:20px;font-weight:600">Sales invoices</div>
+        <div>Body text sits at 14px in a deep navy (<code>#1f3255</code>), labels at 14px regular.</div>
+        <div style="font-size:12px;color:var(--p-muted)">Hint text uses <code>--color-muted-text</code></div>
+        <div style="font-variant-numeric:tabular-nums">AED 12,480.00 &nbsp; AED 940.50</div>
+      </div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">Inter 13 / 1.45</span></div>
+      <div class="stage"><div class="bx" data-mode="light"><div class="stack">
+        <div style="font-size:16px;font-weight:600">Invoices</div>
+        <div>Body text sits at 13px in neutral grey (<code>#333</code>), field labels at 12px medium in a lighter grey.</div>
+        <div class="hint">Hints are 12px in <code>--faint</code></div>
+        <div style="font-variant-numeric:tabular-nums">AED 12,480.00 &nbsp; AED 940.50</div>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="buttons">
+  <h2>Buttons</h2>
+  <p class="lead">Bigcapital buttons are flat fills with 3px corners and a coloured primary. Documents uses outlined 6px buttons and a dark primary, with blue held back for tinted and info actions.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">Blueprint button</span></div>
+      <div class="stage"><div class="bc" data-mode="light"><div class="stack">
+        <div class="wrapx"><button class="b-btn">Cancel</button><button class="b-btn primary">Save invoice</button><button class="b-btn danger">Delete</button><button class="b-btn success">Approve</button></div>
+        <div class="wrapx"><button class="b-btn minimal">Minimal</button><button class="b-btn outlined">Outlined</button><button class="b-btn small">Small</button><button class="b-btn" disabled>Disabled</button></div>
+      </div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">.btn</span></div>
+      <div class="stage"><div class="bx" data-mode="light"><div class="stack">
+        <div class="wrapx"><button class="btn">Cancel</button><button class="btn primary">Save invoice</button><button class="btn danger">Delete</button><button class="btn blue">Approve</button></div>
+        <div class="wrapx"><button class="btn ghost">Ghost</button><button class="btn">Default</button><button class="btn small">Small</button><button class="btn" disabled>Disabled</button></div>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="fields">
+  <h2>Text fields, selects and groups</h2>
+  <p class="lead">The biggest visible gap. Bigcapital fields are 32px high with 2px corners and a hard focus outline. Documents fields are 40px high with 10px corners, a tinted fill and a soft three-pixel focus glow, and labels sit above in a small grey.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">FormGroup + InputGroup</span></div>
+      <div class="stage"><div class="bc" data-mode="light">
+        <div class="b-group"><label>Customer name</label><input class="b-input" value="Acme Trading LLC"></div>
+        <div class="b-group"><label>Reference (focused)</label><input class="b-input focus" value="PO-2291"></div>
+        <div class="b-group"><label>Due date (error)</label><input class="b-input err" value="31/02/2026"><div class="b-help">Enter a valid date.</div></div>
+        <div class="b-group"><label>Currency</label><div class="b-selwrap"><select class="b-select"><option>AED, UAE Dirham</option></select></div></div>
+        <div class="b-group"><label>Amount</label><div class="b-ctl"><span class="b-pre">AED</span><input class="b-input" value="4,200.00" style="text-align:right"></div></div>
+        <div class="b-group" style="margin-bottom:0"><label>Notes</label><textarea class="b-input" rows="2">Payment terms: 30 days</textarea></div>
+      </div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">label.f</span></div>
+      <div class="stage"><div class="bx" data-mode="light"><div class="stack" style="gap:16px">
+        <label class="f">Customer name<input value="Acme Trading LLC"></label>
+        <label class="f">Reference (focused)<input class="focus" value="PO-2291"></label>
+        <label class="f">Due date (error)<input class="err" value="31/02/2026"><span class="errtxt">Enter a valid date.</span></label>
+        <label class="f">Currency<select><option>AED, UAE Dirham</option></select></label>
+        <div class="inrow"><span class="pre">AED</span><label class="f">Amount<input value="4,200.00" style="text-align:right"></label></div>
+        <label class="f">Notes<textarea rows="2">Payment terms: 30 days</textarea></label>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="status">
+  <h2>Tags, badges and notices</h2>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">Tag (minimal) + Callout</span></div>
+      <div class="stage"><div class="bc" data-mode="light"><div class="stack">
+        <div class="wrapx"><span class="b-tag">Draft</span><span class="b-tag primary">Delivered</span><span class="b-tag success">Paid</span><span class="b-tag warning">Partially paid</span><span class="b-tag danger">Overdue</span></div>
+        <div class="b-callout"><h4>Sync is pending</h4>Payments recorded in the books appear here after the next sync.</div>
+      </div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">.badge + .notice</span></div>
+      <div class="stage"><div class="bx" data-mode="light"><div class="stack">
+        <div class="wrapx"><span class="badge">Draft</span><span class="badge info">Issued</span><span class="badge ok">Paid</span><span class="badge warn">Expired</span><span class="badge err">Disputed</span></div>
+        <div class="notice">Payments recorded in the books appear here after the next sync.</div>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="table">
+  <h2>Data tables</h2>
+  <p class="lead">Bigcapital's table has a tinted header, regular-weight 14px headings and 8px cell padding. Documents uses a 32px row, a small medium-weight header in grey and a hover tint with no cell borders. The Bigcapital table is a custom react-table, virtualized and editable, so the skin has to live in tokens and classes and not in markup.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">.bigcapital-datatable</span></div>
+      <div class="stage flush"><div class="bc" data-mode="light"><div style="overflow-x:auto"><table class="b-table"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+        <tr><td>12 Nov 2026</td><td>INV-0042</td><td>Acme Trading</td><td class="num">4,200.00</td><td><span class="b-tag success">Paid</span></td></tr>
+        <tr><td>09 Nov 2026</td><td>INV-0041</td><td>Gulf Marine</td><td class="num">12,480.00</td><td><span class="b-tag primary">Delivered</span></td></tr>
+        <tr><td>02 Nov 2026</td><td>INV-0040</td><td>Nahda Retail</td><td class="num">940.50</td><td><span class="b-tag danger">Overdue</span></td></tr>
+      </tbody></table></div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">table.rt</span></div>
+      <div class="stage flush"><div class="bx" data-mode="light"><div class="tablewrap"><table class="rt"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+        <tr><td>12 Nov 2026</td><td><span class="reflink">INV-0042</span></td><td>Acme Trading</td><td class="num">4,200.00</td><td><span class="badge ok">Paid</span></td></tr>
+        <tr><td>09 Nov 2026</td><td><span class="reflink">INV-0041</span></td><td>Gulf Marine</td><td class="num">12,480.00</td><td><span class="badge info">Issued</span></td></tr>
+        <tr><td>02 Nov 2026</td><td><span class="reflink">INV-0040</span></td><td>Nahda Retail</td><td class="num">940.50</td><td><span class="badge err">Overdue</span></td></tr>
+      </tbody></table></div></div></div></div>
+  </div>
+</section>
+
+<section id="dialog">
+  <h2>Dialogs</h2>
+  <p class="lead">Bigcapital dialogs carry a tinted header band and a close button. Documents dialogs have one bordered surface, a plain heading, and quiet footer buttons. Bigcapital's side is simplified here: its real dialogs add per-dialog SCSS on top of this.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">Dialog</span></div>
+      <div class="stage"><div class="bc" data-mode="light" style="padding:18px"><div class="b-dialog">
+        <div class="b-dlg-h"><h4>Delete invoice</h4><button class="b-btn minimal small" aria-label="Close">✕</button></div>
+        <div class="b-dlg-b"><p>Are you sure you want to delete INV-0040? This cannot be undone.</p></div>
+        <div class="b-dlg-f" style="padding-top:16px"><button class="b-btn">Cancel</button><button class="b-btn danger">Delete</button></div>
+      </div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">.bx-modal .mbox</span></div>
+      <div class="stage"><div class="bx" data-mode="light" style="padding:18px"><div class="mbox">
+        <h3>Delete invoice</h3><p class="hint">Are you sure you want to delete INV-0040? This cannot be undone.</p>
+        <div class="mfoot"><button class="btn small ghost">Cancel</button><button class="btn small danger">Delete</button></div>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="shell">
+  <h2>App shell</h2>
+  <p class="lead">The largest structural difference. Bigcapital has a full-height coloured sidebar and a 60px top bar. Documents has a quiet grey drawer next to a rounded white page with a 41px breadcrumb header. Changing this touches layout and not only colour, so it is the first question below.</p>
+  <div class="two">
+    <div class="pane"><div class="cap"><b>Bigcapital</b><span class="tag-today">Dashboard</span></div>
+      <div class="stage flush"><div class="bc" data-mode="light"><div class="b-shell">
+        <div class="b-side"><div class="org">Benextai</div><div class="it on">Dashboard</div><div class="it">Sales</div><div class="it">Purchases</div><div class="it">Banking</div><div class="lbl">Reports</div><div class="it">Balance sheet</div></div>
+        <div><div class="b-top"><b>Sales invoices</b><button class="b-btn primary small">New invoice</button></div>
+          <div class="b-body"><div class="b-card"><div class="sm">Outstanding</div><div class="big">AED 18,420</div></div>
+          <div class="b-card"><div class="sm">Overdue</div><div class="big">AED 940</div></div></div></div>
+      </div></div></div></div>
+    <div class="pane"><div class="cap"><b>Documents</b><span class="tag-target">.shell</span></div>
+      <div class="stage flush"><div class="bx" data-mode="light"><div class="shell">
+        <div class="nav"><div class="ws"><span class="wsl">B</span><span>Benextai</span></div><div class="ni on">Board</div><div class="ni">Customers</div><div class="ni">Vendors</div><div class="ni">Money</div><div class="ns">Documents</div><div class="ni">Invoices</div></div>
+        <div class="main"><div class="page"><div class="phead"><span class="crumb">Invoices</span><div class="pa"><button class="btn small primary">New invoice</button></div></div>
+          <div class="pbody"><div class="stat"><b>AED 18,420</b><span>Outstanding</span></div><div class="stat"><b>AED 940</b><span>Overdue</span></div></div></div></div>
+      </div></div></div></div>
+  </div>
+</section>
+
+<section id="decide">
+  <h2>Differences that need a decision</h2>
+  <div class="tablewrap"><table class="cmp"><thead><tr><th>Area</th><th>Bigcapital today</th><th>Documents</th><th>Impact</th></tr></thead><tbody>
+    <tr><td>Stack</td><td>React 18, Blueprint 4, SCSS, styled-components, emotion, Node 18, pnpm</td><td>React 19, hand-written CSS, Node 22, npm workspaces</td><td><span class="pill hi">high</span> Decides how Phase 2 embeds.</td></tr>
+    <tr><td>Constitution</td><td><code>.specify</code> says components MUST follow Blueprint.js patterns</td><td>none</td><td><span class="pill md">medium</span> Needs an amendment once the direction is chosen.</td></tr>
+    <tr><td>Token names</td><td><code>--color-*</code>, 206 of them</td><td>unprefixed (<code>--bg</code>, <code>--ink</code>). The README and Twenty notes say <code>--bx-*</code>, but no such variable exists.</td><td><span class="pill md">medium</span> Names must be settled before sharing tokens.</td></tr>
+    <tr><td>Shell</td><td>Navy sidebar, 60px top bar, 14px base</td><td>Grey drawer, rounded page, 13px base</td><td><span class="pill hi">high</span> Layout change, not just paint.</td></tr>
+    <tr><td>Field size and radius</td><td>32px, 2px</td><td>40px, 10px</td><td><span class="pill hi">high</span> Invoice line-item tables are dense.</td></tr>
+    <tr><td>Font</td><td>Noto Sans, with Arabic and RTL</td><td>Inter (Latin only)</td><td><span class="pill md">medium</span> Needs an Arabic fallback if Arabic is used.</td></tr>
+    <tr><td>Theme</td><td>Class on <code>body</code>, saved choice or system, default dark</td><td>System setting only</td><td><span class="pill lo">low</span> Bridge by mapping one switch to the other.</td></tr>
+    <tr><td>Contrast</td><td>Not measured here</td><td><code>--faint</code> <code>#999</code> on white is about 2.8:1, under WCAG AA for 12px labels and hints</td><td><span class="pill md">medium</span> Bigcapital's constitution requires AA.</td></tr>
+    <tr><td>Complex widgets</td><td>DateInput, Select/Suggest, Popover, Tabs, Toaster, Table, Drawer from Blueprint</td><td>Native inputs, no date picker, no virtual table</td><td><span class="pill hi">high</span> The target has no equivalent; they must be built or skinned.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="plan">
+  <h2>Proposed approach</h2>
+  <p class="lead">Keep Bigcapital's logic and Blueprint's behaviour, and change everything the user sees through four layers. Nothing in the data, store, routing or API code is touched.</p>
+  <div class="layers">
+    <div class="layer"><div class="n">Layer 1 · tokens</div><div><h3>One token file for both apps</h3><p>A single <code>tokens.css</code> with a neutral prefix, light and dark, taken from Documents' values. Documents' own stylesheet is switched to read it. This is the contract that lets Phase 2 look native.</p></div></div>
+    <div class="layer"><div class="n">Layer 2 · bridge</div><div><h3>Re-point Bigcapital's 206 variables</h3><p>One file maps each existing <code>--color-*</code> variable to a token, in light and dark. About 300 SCSS uses of those variables change colour at once, without editing the files that use them.</p></div></div>
+    <div class="layer"><div class="n">Layer 3 · skin</div><div><h3>Blueprint overrides, in one place</h3><p>Blueprint SCSS variables (<code>$pt-*</code>) and a single override sheet for buttons, inputs, selects, menus, dialogs, tabs, tags, popovers and toasts, replacing the scattered rules in <code>objects/</code> and <code>components/</code>.</p></div></div>
+    <div class="layer"><div class="n">Layer 4 · components</div><div><h3>A small component library</h3><p>Button, TextField, Select, DateField, Checkbox, Dialog, Drawer, Tabs, Badge, Card, Table, Menu, Toast, Alert, PageHeader and EmptyState. At first they wrap Blueprint and keep today's props. A codemod then moves the 920 files from <code>@blueprintjs/core</code> to the library. Blueprint can later be swapped out behind that boundary without touching pages.</p></div></div>
+  </div>
+
+  <h3 style="margin-top:12px">Build order</h3>
+  <div class="phases">
+    <div class="phase"><h3>0 · Foundation<span>before any restyle</span></h3><p>Work on a branch. Add a living "kitchen sink" page, or Storybook (the package already has a script), that shows every component in both themes. Add Playwright screenshots of key screens as a before/after baseline. Nothing visible changes yet.</p></div>
+    <div class="phase"><h3>1 · Tokens and shell<span>layers 1 to 3, first</span></h3><p>The bridge file and Blueprint overrides, then the app shell. After this the whole app already looks like Documents, with rough edges in the long tail.</p></div>
+    <div class="phase"><h3>2 · Component library<span>layer 4</span></h3><p>Build the components and run the codemod module by module. Hard-coded hex values in SCSS and TSX move onto tokens as each module is converted.</p></div>
+    <div class="phase"><h3>3 · Module sweeps</h3><p>Sales, purchases, accounting, banking, items, reports, preferences, sign-in and setup, in that order. Each sweep ends with a screenshot review in light and dark, and in Arabic RTL if needed.</p></div>
+    <div class="phase"><h3>4 · Hand-off to Phase 2</h3><p>Freeze the shared package, document it, and amend the project constitution to name the new system.</p></div>
+  </div>
+</section>
+
+<section id="phase2">
+  <h2>What this sets up for Phase 2</h2>
+  <div class="cards">
+    <div class="card"><h3>The embed props already exist</h3><p><code>DocsApp</code> accepts <code>hideNav</code>, <code>route</code> and <code>onRoute</code>, so Bigcapital's sidebar and router can own navigation while Documents renders the content.</p></div>
+    <div class="card"><h3>React versions differ</h3><p>Documents needs React 19 and Bigcapital runs 18. The existing <code>&lt;bx-docs&gt;</code> web component, or an iframe, avoids that clash. Mounting <code>DocsApp</code> directly would need Bigcapital on 19 first.</p></div>
+    <div class="card"><h3>Shared tokens remove the seam</h3><p>Once both read the same token file, the embedded Documents block can inherit the host's tokens and the scoped colour block in <code>.bx</code> can go.</p></div>
+    <div class="card"><h3>Data side is ready</h3><p>Documents already pushes quotes, invoices and bills to Bigcapital through its API and reads payments back, so Phase 2 is a UI merge and not a data project.</p></div>
+  </div>
+</section>
+
+<section id="decided">
+  <h2>Decided so far</h2>
+  <div class="cards">
+    <div class="card"><h3>Blueprint: wrap and skin</h3><p>Build our own components on top of Blueprint with today's props, then move the 920 files onto them. Blueprint stays as the engine for date pickers, selects and popovers and can be swapped out later behind the same components.</p></div>
+    <div class="card"><h3>Density: compact for accounting</h3><p>Bigcapital keeps 32px fields and dense tables. Colour, radius, type and states come from Documents. A comfortable size can be added later for non-accounting forms.</p></div>
+    <div class="card"><h3>Shell: decide after a preview</h3><p>Phase 1 ships tokens and components first, with the existing layout. The recolour and the full drawer layouts are then shown side by side before one is chosen.</p></div>
+    <div class="card"><h3>Theme: follow the system</h3><p>Bigcapital opens in the system's light or dark setting, like Documents. A choice saved with the toggle still wins, and the payment portal stays light as it does today.</p></div>
+    <div class="card"><h3>Arabic and RTL stay</h3><p>Inter is paired with an Arabic font in the type stack, and every sweep includes a right-to-left check.</p></div>
+    <div class="card"><h3>Home: inside Bigcapital first</h3><p>Tokens and components start in the webapp (<code>style/tokens.css</code> and <code>src/ui</code>), written with no Bigcapital imports so they can be extracted into a shared package before Phase 2.</p></div>
+    <div class="card"><h3>Scope: everything customer and staff see</h3><p>The logged-in app, sign-in and setup, the public payment portal, and the invoice PDF and email templates. Templates come last, since they change what customers receive.</p></div>
+    <div class="card"><h3>Delivery: custom image</h3><p>The webapp is built from this repo into your own image, so the restyled app reaches the running instance without relying on <code>bigcapitalhq/webapp:latest</code>.</p></div>
+  </div>
+</section>
+
+<section id="questions">
+  <h2>Full question list</h2>
+  <p class="lead">Questions 1 to 8 are answered above. For question 9 the working default is to lift Documents' <code>--faint</code> grey until it passes WCAG AA, which Bigcapital's constitution already requires.</p>
+  <div class="card" style="gap:0">
+    <div class="q"><b>1. How far should the shell go?</b><span>Only recolour Bigcapital's navy sidebar and top bar, or adopt Documents' grey drawer with the rounded page? <em>decides layout work</em></span></div>
+    <div class="q"><b>2. Default theme.</b><span>Keep Bigcapital's dark default, follow the system setting like Documents, or default to light? <em>decides which palette gets polished first</em></span></div>
+    <div class="q"><b>3. Density.</b><span>Keep 32px fields and the denser tables for accounting screens, or move to Documents' 40px fields everywhere? <em>decides how tall invoice entry grids get</em></span></div>
+    <div class="q"><b>4. Arabic and RTL.</b><span>Does Bigcapital need to keep Arabic and RTL? If yes, Inter needs a paired Arabic font. <em>decides the font stack</em></span></div>
+    <div class="q"><b>5. Blueprint.</b><span>Wrap and skin it now, and decide later whether to remove it, or aim to remove it during this project? <em>decides the size of the work</em></span></div>
+    <div class="q"><b>6. Where the shared system lives.</b><span>A new small repo or package consumed by both, or start inside Bigcapital and extract later? <em>decides repo layout</em></span></div>
+    <div class="q"><b>7. How Bigcapital is built and deployed.</b><span>The production compose file pulls <code>bigcapitalhq/webapp:latest</code>. Do you build your own webapp image (for example under <code>quay.io/benextai</code>) so restyled code reaches the running instance? <em>decides how you will see changes</em></span></div>
+    <div class="q"><b>8. Scope.</b><span>Should invoice and email PDF templates (<code>pdf-templates</code>, <code>email-components</code>), the public payment portal and the sign-in pages be restyled, or only the logged-in app? <em>decides whether customer-facing output changes</em></span></div>
+    <div class="q"><b>9. Contrast.</b><span>Accept lifting Documents' <code>--faint</code> grey to meet WCAG AA, since Bigcapital's constitution requires it? <em>small token change</em></span></div>
+  </div>
+</section>
+
+<section id="gaps">
+  <h2>What I could not check</h2>
+  <div class="callout warn">
+    <ul class="tight">
+      <li>The "Real screens" section above is from the running apps. The component panels further down (buttons, fields, tags, table, dialog, shell) are still drawn from the SCSS values and Blueprint 4 defaults, so hover states, open dropdowns and Bigcapital's own dialogs are approximated. The filled-state screens come from the separate demo org, so no real books were touched.</li>
+      <li>Not captured: the first-run setup wizard, which only appears for a brand-new organisation. The sign-in, register and forgot-password pages are captured but have no Documents page to pair with (Documents is meant to be embedded, so it has no sign-in of its own). The public payment portal is skipped on purpose, as it is not planned for use. The first six screenshot pairs were taken at reduced size, so small text is soft.</li>
+      <li>An earlier light capture of Bigcapital's open select showed a dark dropdown. That was my capture method (popovers copy the theme class when they open), not a real gap; after removing <code>bp4-dark</code> from every element first, the light select renders light and is shown above. The branding templates list and the preferences page are dark only.</li>
+      <li>I have not built or run either app. Bigcapital has no <code>node_modules</code> installed on the linked computer and its toolchain (Node 18.16.1 through nvm, pnpm) was not available in the shell I used.</li>
+      <li>Dark mode in Bigcapital is read from <code>bp4-dark</code> rules; I did not audit every page for coverage.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+  var ROWS=[
+   ["Invoices list","Bigcapital: status tags in amber, red, green and a grey draft, due-in text inside the tag. Documents: one tint per status, direction and version columns, no grid.","invoices","bc","f-bc-%-invoices","bx-%-invoices","Bigcapital · Invoices","Documents · Invoices"],
+   ["Quotations / estimates","Same quotations, the Documents list also shows its two empty drafts and a vendor quotation Bigcapital has no place for.","estimates","bc","f-bc-%-estimates","f-bx-%-estimates","Bigcapital · Estimates","Documents · Quotations"],
+   ["Customers","Bigcapital shows receivable balance per customer; Documents shows stage chips and billed, paid and outstanding totals above the table.","customers","bc","f-bc-%-customers","bx-%-customers","Bigcapital · Customers","Documents · Customers"],
+   ["Vendors","Same two vendors from erp-docs plus three Bigcapital-only ones.","vendors","bc","f-bc-%-vendors","f-bx-%-vendors","Bigcapital · Vendors","Documents · Vendors"],
+   ["Document form","Bigcapital's edit form with line items and totals (light capture has the date picker open). Documents' editor with a live A4 preview beside it.","invoiceform","bc","f-bc-%-invoiceform","f-bx-%-invoiceform","Bigcapital · Edit invoice","Documents · Invoice editor"],
+   ["New customer dialog","Same job, two shapes. Bigcapital opens a full-page form with display name, contact and address groups; Documents asks for a name and an optional address in a small centred dialog.","newcust","bc","f-bc-%-newcust","f-bx-%-newcust","Bigcapital · New customer","Documents · New customer"],
+   ["Settings and branding","Bigcapital's invoice branding preferences (accent, logo, template choice) next to the Documents settings page.","settings","bc","f-bc-%-branding","f-bx-%-settings","Bigcapital · Branding preferences","Documents · Settings"]
+  ];
+  var ONLY=[["Bills","f-bc-%-bills","Bigcapital · Bills"],["Items and stock","f-bc-%-items","Bigcapital · Items"],["Expenses","f-bc-%-expenses","Bigcapital · Expenses"]];
+  function pair(base,alt,mode){return '<img class="shot l" src="img/'+base.replace("%","l")+'.jpg" alt="'+alt+', light"><img class="shot d" src="img/'+base.replace("%","d")+'.jpg" alt="'+alt+', dark">';}
+  var h="";
+  ROWS.forEach(function(r){
+    h+='<div class="shotrow"><h3>'+r[0]+'</h3><p class="why">'+r[1]+'</p><div class="two"><div class="pane"><div class="cap"><b>'+r[6]+'</b><span class="tag-today">today</span></div>'+pair(r[4],r[6])+'</div><div class="pane"><div class="cap"><b>'+r[7]+'</b><span class="tag-target">target</span></div>'+pair(r[5],r[7])+'</div></div></div>';
+  });
+  h+='<div class="shotrow"><h3>Screens only Bigcapital has</h3><p class="why">Documents has no screen for these yet. They show what the unified system must also cover: stock quantities, partial-payment tags, draft and overdue states.</p><div class="two">';
+  ONLY.forEach(function(r){h+='<div class="pane"><div class="cap"><b>'+r[2]+'</b><span class="tag-today">today</span></div>'+pair(r[1],r[2])+'</div>';});
+  h+='</div></div>';
+  var AUTH=[["Sign in","f-bc-%-login"],["Register","f-bc-%-register"],["Forgot password","f-bc-%-reset"]];
+  h+='<div class="shotrow"><h3>Sign-in pages</h3><p class="why">Bigcapital\'s logged-out pages: a centred card on a flat background with the Bigcapital wordmark. Documents has no sign-in page because it is meant to live inside Bigcapital, so these have no pair yet. They are the first thing anyone sees, so they set the tone for the unified look.</p><div class="two">';
+  AUTH.forEach(function(r){h+='<div class="pane"><div class="cap"><b>Bigcapital · '+r[0]+'</b><span class="tag-today">today</span></div>'+pair(r[1],r[0])+'</div>';});
+  h+='</div></div>';
+  var MORE=[["Open customer select","f-bc-%-select"],["Quick new menu","f-bc-%-quicknew"],["Invoice number dialog","f-bc-%-dialog"],["Invoice PDF template editor","f-bc-%-tplpdf"],["Email receipt template editor","f-bc-%-tplemail"]];
+  h+='<div class="shotrow"><h3>Dialogs, menus and templates</h3><p class="why">Overlays and the PDF and email template editors. Documents renders its A4 document in the editor preview (see Document form above) and has no equivalent of these yet, so these are the surfaces the unified system must restyle.</p><div class="two">';
+  MORE.forEach(function(r){h+='<div class="pane"><div class="cap"><b>Bigcapital · '+r[0]+'</b><span class="tag-today">today</span></div>'+pair(r[1],r[0])+'</div>';});
+  h+='<div class="pane"><div class="cap"><b>Bigcapital · Branding templates list (dark only)</b><span class="tag-today">today</span></div><img class="shot d" src="img/f-bc-d-tpllist.jpg" alt="Branding templates list, dark"></div></div></div>';
+  var host=document.getElementById("filled-shots");if(host)host.innerHTML=h;
+  var BC=[["Page background","--p-page","--color-dashboard-insider-background"],["Surface","--p-surface","--color-card-background"],["Text","--p-text","body color"],["Muted text","--p-muted","--color-muted-text"],["Border","--p-line","--color-card-border"],["Primary action","--p-primary","$pt-intent-primary"],["Focus ring","--p-focus","input focus"],["Success","--p-ok","green 300"],["Warning","--p-warn","orange 300"],["Danger","--p-danger","red 300"],["Sidebar","--p-side","--color-sidebar-background"],["Table header","--p-th-bg","--color-datatable-head-background"]];
+  var BX=[["Page background","--bg","--bg"],["Surface","--surface","--surface"],["Text","--ink","--ink"],["Muted text","--muted","--muted"],["Border","--line","--line"],["Primary action","--accent","--accent"],["Focus ring","--blue","--blue / --focus"],["Success","--ok","--ok"],["Warning","--warn","--warn"],["Danger","--err","--err"],["Sidebar","--bg","same as page"],["Table header","--surface-2","--surface-2"]];
+  function hex(c){var m=c.match(/rgba?\(([^)]+)\)/);if(!m)return c;var p=m[1].split(",").map(function(x){return parseFloat(x)});var h="#"+[0,1,2].map(function(i){return ("0"+Math.round(p[i]).toString(16)).slice(-2)}).join("");return p.length>3&&p[3]<1?h+" ("+Math.round(p[3]*100)+"%)":h;}
+  function paint(id,rows,cls){
+    var host=document.getElementById(id),root=host.closest("."+cls);host.innerHTML="";
+    var cs=getComputedStyle(root);
+    rows.forEach(function(r){
+      var v=cs.getPropertyValue(r[1]).trim();
+      var d=document.createElement("div");
+      var sw=document.createElement("i");sw.style.background="var("+r[1]+")";
+      var b=document.createElement("b");b.textContent=r[0];
+      var s=document.createElement("span");
+      var probe=document.createElement("span");probe.style.color="var("+r[1]+")";root.appendChild(probe);var val=hex(getComputedStyle(probe).color);root.removeChild(probe);
+      s.textContent=val+" · "+r[2];
+      d.appendChild(sw);d.appendChild(b);d.appendChild(s);host.appendChild(d);
+    });
+  }
+  function setMode(m){
+    document.documentElement.setAttribute("data-shots",m);
+    document.querySelectorAll(".bc,.bx").forEach(function(e){e.setAttribute("data-mode",m)});
+    document.querySelectorAll(".bar .seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-set")===m))});
+    paint("sw-bc",BC,"bc");paint("sw-bx",BX,"bx");
+  }
+  document.querySelectorAll(".bar .seg button").forEach(function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-set"))})});
+  setMode("light");
+})();
+</script>
+
+</body></html>

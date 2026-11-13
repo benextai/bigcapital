@@ -1,0 +1,747 @@
+diff --git a/packages/webapp/src/containers/Customers/CustomerForm/CustomerBillingAddress.tsx b/packages/webapp/src/containers/Customers/CustomerForm/CustomerBillingAddress.tsx
+index bb7e6a758..123bb4727 100644
+--- a/packages/webapp/src/containers/Customers/CustomerForm/CustomerBillingAddress.tsx
++++ b/packages/webapp/src/containers/Customers/CustomerForm/CustomerBillingAddress.tsx
+@@ -51,24 +51,6 @@ export function CustomerBillingAddress() {
+         <FInputGroup name={'billing_address_city'} fill />
+       </FFormGroup>
+ 
+-      <FFormGroup
+-        name={'billing_address_state'}
+-        label={<T id={'state'} />}
+-        inline
+-        fill
+-      >
+-        <FInputGroup name={'billing_address_state'} fill />
+-      </FFormGroup>
+-
+-      <FFormGroup
+-        name={'billing_address_postcode'}
+-        label={<T id={'zip_code'} />}
+-        inline
+-        fill
+-      >
+-        <FInputGroup name={'billing_address_postcode'} fill />
+-      </FFormGroup>
+-
+       <FFormGroup
+         name={'billing_address_phone'}
+         label={<T id={'phone'} />}
+diff --git a/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormContent.tsx b/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormContent.tsx
+index a857528d7..13efa0d81 100644
+--- a/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormContent.tsx
++++ b/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormContent.tsx
+@@ -33,7 +33,6 @@ export function CustomerFormContent() {
+             <Tab id={'primary'} title={'Basic'} />
+             <Tab id={'financial'} title={'Financial'} />
+             <Tab id={'billingAddress'} title={'Billing address'} />
+-            <Tab id={'shippingAddress'} title={'Shipping address'} />
+             <Tab id={'notes'} title={'Notes'} />
+           </Tabs>
+ 
+diff --git a/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormFields.tsx b/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormFields.tsx
+index e681a5866..ada41a2f3 100644
+--- a/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormFields.tsx
++++ b/packages/webapp/src/containers/Customers/CustomerForm/CustomerFormFields.tsx
+@@ -5,7 +5,6 @@ import { Box } from '@/components';
+ import { CustomerFormBasicSection } from './CustomerFormBasicSection';
+ import { CustomerFormFinancialSection } from './CustomerFormFinancialSection';
+ import { CustomerBillingAddress } from './CustomerBillingAddress';
+-import { CustomerShippingAddress } from './CustomerShippingAddress';
+ import { CustomerFormNotesSection } from './CustomerFormNotesSection';
+ 
+ const customerFormSectionDividerClass = css`
+@@ -24,9 +23,6 @@ export function CustomerFormSections() {
+       <CustomerBillingAddress />
+       <Divider className={customerFormSectionDividerClass} />
+ 
+-      <CustomerShippingAddress />
+-      <Divider className={customerFormSectionDividerClass} />
+-
+       <CustomerFormNotesSection />
+     </Box>
+   );
+diff --git a/packages/webapp/src/containers/Preferences/General/GeneralForm.tsx b/packages/webapp/src/containers/Preferences/General/GeneralForm.tsx
+index f31872534..6c0f80ef8 100644
+--- a/packages/webapp/src/containers/Preferences/General/GeneralForm.tsx
++++ b/packages/webapp/src/containers/Preferences/General/GeneralForm.tsx
+@@ -24,6 +24,7 @@ import { getAllCurrenciesOptions } from '@/constants/currencies';
+ import { getFiscalYear } from '@/constants/fiscalYearOptions';
+ import { getLanguages } from '@/constants/languagesOptions';
+ import { useGeneralFormContext } from './GeneralFormProvider';
++import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
+ 
+ import { shouldBaseCurrencyUpdate } from './utils';
+ import { SelectButton } from '@/components/Forms/Select';
+@@ -50,210 +51,263 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
+ 
+   return (
+     <Form>
+-      {/* ---------- Organization name ----------  */}
+-      <FFormGroup
+-        name={'name'}
+-        label={<T id={'organization_name'} />}
+-        labelInfo={<FieldRequiredHint />}
+-        inline={true}
+-        helperText={<T id={'shown_on_sales_forms_and_purchase_orders'} />}
+-        fastField={true}
+-      >
+-        <FInputGroup medium={'true'} name={'name'} fastField={true} />
+-      </FFormGroup>
++      <SettingsWrap>
++        <SettingsSection
++          icon="office"
++          title="Organization"
++          subtitle="Shown on sales forms and purchase orders"
++        >
++          <SettingsGrid>
++            <div>
++              {/* ---------- Organization name ----------  */}
++              <FFormGroup
++                name={'name'}
++                label={<T id={'organization_name'} />}
++                labelInfo={<FieldRequiredHint />}
++                helperText={
++                  <T id={'shown_on_sales_forms_and_purchase_orders'} />
++                }
++                fastField={true}
++              >
++                <FInputGroup medium={'true'} name={'name'} fastField={true} />
++              </FFormGroup>
++            </div>
+ 
+-      {/* ---------- Organization Tax Number ----------  */}
+-      <FFormGroup
+-        name={'tax_number'}
+-        label={<T id={'organization_tax_number'} />}
+-        inline={true}
+-        helperText={<T id={'shown_on_sales_forms_and_purchase_orders'} />}
+-        fastField={true}
+-      >
+-        <FInputGroup medium={'true'} name={'tax_number'} fastField={true} />
+-      </FFormGroup>
++            <div>
++              {/* ---------- Organization Tax Number ----------  */}
++              <FFormGroup
++                name={'tax_number'}
++                label={<T id={'organization_tax_number'} />}
++                helperText={
++                  <T id={'shown_on_sales_forms_and_purchase_orders'} />
++                }
++                fastField={true}
++              >
++                <FInputGroup
++                  medium={'true'}
++                  name={'tax_number'}
++                  fastField={true}
++                />
++              </FFormGroup>
++            </div>
+ 
+-      {/* ---------- Industry ----------  */}
+-      <FFormGroup
+-        name={'industry'}
+-        label={<T id={'organization_industry'} />}
+-        inline={true}
+-        fastField={true}
+-      >
+-        <FInputGroup name={'industry'} medium={'true'} fastField={true} />
+-      </FFormGroup>
++            <SettingsFull>
++              {/* ---------- Industry ----------  */}
++              <FFormGroup
++                name={'industry'}
++                label={<T id={'organization_industry'} />}
++                fastField={true}
++              >
++                <FInputGroup
++                  name={'industry'}
++                  medium={'true'}
++                  fastField={true}
++                />
++              </FFormGroup>
++            </SettingsFull>
+ 
+-      {/* ---------- Location ---------- */}
+-      <FFormGroup
+-        name={'location'}
+-        label={<T id={'business_location'} />}
+-        inline={true}
+-        fastField={true}
+-      >
+-        <FSelect
+-          name={'location'}
+-          items={Countries}
+-          valueAccessor={'countryCode'}
+-          labelAccessor={'countryCode'}
+-          textAccessor={'name'}
+-          placeholder={<T id={'select_business_location'} />}
+-          popoverProps={{ minimal: true }}
+-          fastField={true}
+-        />
+-      </FFormGroup>
++            <SettingsFull>
++              {/* ---------- Location ---------- */}
++              <FFormGroup
++                name={'location'}
++                label={<T id={'business_location'} />}
++                fastField={true}
++              >
++                <FSelect
++                  name={'location'}
++                  items={Countries}
++                  valueAccessor={'countryCode'}
++                  labelAccessor={'countryCode'}
++                  textAccessor={'name'}
++                  placeholder={<T id={'select_business_location'} />}
++                  popoverProps={{ minimal: true }}
++                  fastField={true}
++                />
++              </FFormGroup>
++            </SettingsFull>
+ 
+-      {/* ---------- Address ---------- */}
+-      <FFormGroup
+-        name={'address'}
+-        label={'Organization Address'}
+-        inline
+-        fastField
+-      >
+-        <Stack>
+-          <FInputGroup
+-            name={'address.address1'}
+-            placeholder={'Address 1'}
+-            fastField
+-          />
+-          <FInputGroup
+-            name={'address.address2'}
+-            placeholder={'Address 2'}
+-            fastField
+-          />
+-          <Group spacing={15}>
+-            <FInputGroup name={'address.city'} placeholder={'City'} fastField />
+-            <FInputGroup
+-              name={'address.postal_code'}
+-              placeholder={'ZIP Code'}
+-              fastField
+-            />
+-          </Group>
+-          <Group spacing={15}>
+-            <FInputGroup
+-              name={'address.state_province'}
+-              placeholder={'State or Province'}
+-              fastField
+-            />
+-            <FInputGroup
+-              name={'address.phone'}
+-              placeholder={'Phone number'}
+-              fastField
+-            />
+-          </Group>
+-        </Stack>
+-      </FFormGroup>
++            <SettingsFull>
++              {/* ---------- Address ---------- */}
++              <FFormGroup
++                name={'address'}
++                label={'Organization Address'}
++                fastField
++              >
++                <Stack>
++                  <FInputGroup
++                    name={'address.address1'}
++                    placeholder={'Address 1'}
++                    fastField
++                  />
++                  <FInputGroup
++                    name={'address.address2'}
++                    placeholder={'Address 2'}
++                    fastField
++                  />
++                  <Group spacing={15}>
++                    <FInputGroup
++                      name={'address.city'}
++                      placeholder={'City'}
++                      fastField
++                    />
++                    <FInputGroup
++                      name={'address.postal_code'}
++                      placeholder={'ZIP Code'}
++                      fastField
++                    />
++                  </Group>
++                  <Group spacing={15}>
++                    <FInputGroup
++                      name={'address.state_province'}
++                      placeholder={'State or Province'}
++                      fastField
++                    />
++                    <FInputGroup
++                      name={'address.phone'}
++                      placeholder={'Phone number'}
++                      fastField
++                    />
++                  </Group>
++                </Stack>
++              </FFormGroup>
++            </SettingsFull>
++          </SettingsGrid>
++        </SettingsSection>
+ 
+-      {/* ----------  Base currency ----------  */}
+-      <FFormGroup
+-        name={'base_currency'}
+-        baseCurrencyDisabled={baseCurrencyDisabled}
+-        label={<T id={'base_currency'} />}
+-        labelInfo={<FieldRequiredHint />}
+-        inline={true}
+-        helperText={
+-          <T
+-            id={'you_can_t_change_the_base_currency_as_there_are_transactions'}
+-          />
+-        }
+-        fastField={true}
+-        shouldUpdate={shouldBaseCurrencyUpdate}
+-      >
+-        <FSelect
+-          name={'base_currency'}
+-          items={Currencies}
+-          valueAccessor={'key'}
+-          textAccessor={'name'}
+-          labelAccessor={'key'}
+-          placeholder={<T id={'select_base_currency'} />}
+-          popoverProps={{ minimal: true }}
+-          disabled={baseCurrencyDisabled}
+-          fastField={true}
+-          shouldUpdate={shouldBaseCurrencyUpdate}
+-          baseCurrencyDisabled={baseCurrencyDisabled}
+-        />
+-      </FFormGroup>
++        <SettingsSection
++          icon="globe"
++          title="Regional"
++          subtitle="Currency, fiscal year, language and formats"
++        >
++          <SettingsGrid>
++            <div>
++              {/* ----------  Base currency ----------  */}
++              <FFormGroup
++                name={'base_currency'}
++                baseCurrencyDisabled={baseCurrencyDisabled}
++                label={<T id={'base_currency'} />}
++                labelInfo={<FieldRequiredHint />}
++                helperText={
++                  <T
++                    id={
++                      'you_can_t_change_the_base_currency_as_there_are_transactions'
++                    }
++                  />
++                }
++                fastField={true}
++                shouldUpdate={shouldBaseCurrencyUpdate}
++              >
++                <FSelect
++                  name={'base_currency'}
++                  items={Currencies}
++                  valueAccessor={'key'}
++                  textAccessor={'name'}
++                  labelAccessor={'key'}
++                  placeholder={<T id={'select_base_currency'} />}
++                  popoverProps={{ minimal: true }}
++                  disabled={baseCurrencyDisabled}
++                  fastField={true}
++                  shouldUpdate={shouldBaseCurrencyUpdate}
++                  baseCurrencyDisabled={baseCurrencyDisabled}
++                />
++              </FFormGroup>
++            </div>
+ 
+-      {/* --------- Fiscal Year ----------- */}
+-      <FFormGroup
+-        name={'fiscal_year'}
+-        label={<T id={'fiscal_year'} />}
+-        labelInfo={<FieldRequiredHint />}
+-        inline={true}
+-        helperText={<T id={'for_reporting_you_can_specify_any_month'} />}
+-        fastField={true}
+-      >
+-        <FSelect
+-          name={'fiscal_year'}
+-          items={FiscalYear}
+-          valueAccessor={'key'}
+-          textAccessor={'name'}
+-          placeholder={<T id={'select_fiscal_year'} />}
+-          popoverProps={{ minimal: true }}
+-          fastField={true}
+-        />
+-      </FFormGroup>
++            <div>
++              {/* --------- Fiscal Year ----------- */}
++              <FFormGroup
++                name={'fiscal_year'}
++                label={<T id={'fiscal_year'} />}
++                labelInfo={<FieldRequiredHint />}
++                helperText={
++                  <T id={'for_reporting_you_can_specify_any_month'} />
++                }
++                fastField={true}
++              >
++                <FSelect
++                  name={'fiscal_year'}
++                  items={FiscalYear}
++                  valueAccessor={'key'}
++                  textAccessor={'name'}
++                  placeholder={<T id={'select_fiscal_year'} />}
++                  popoverProps={{ minimal: true }}
++                  fastField={true}
++                />
++              </FFormGroup>
++            </div>
+ 
+-      {/* ---------- Language ---------- */}
+-      <FormGroup
+-        name={'language'}
+-        label={<T id={'language'} />}
+-        labelInfo={<FieldRequiredHint />}
+-        inline={true}
+-        fastField={true}
+-      >
+-        <FSelect
+-          name={'language'}
+-          items={Languages}
+-          valueAccessor={'value'}
+-          textAccessor={'name'}
+-          placeholder={<T id={'select_language'} />}
+-          popoverProps={{ minimal: true }}
+-          fastField={true}
+-        />
+-      </FormGroup>
++            <div>
++              {/* ---------- Language ---------- */}
++              <FormGroup
++                name={'language'}
++                label={<T id={'language'} />}
++                labelInfo={<FieldRequiredHint />}
++                fastField={true}
++              >
++                <FSelect
++                  name={'language'}
++                  items={Languages}
++                  valueAccessor={'value'}
++                  textAccessor={'name'}
++                  placeholder={<T id={'select_language'} />}
++                  popoverProps={{ minimal: true }}
++                  fastField={true}
++                />
++              </FormGroup>
++            </div>
+ 
+-      {/* --------- Timezone ----------- */}
+-      <TimezoneField />
++            <div>
++              {/* --------- Timezone ----------- */}
++              <TimezoneField />
++            </div>
+ 
+-      {/* --------- Data format ----------- */}
+-      <FFormGroup
+-        name={'date_format'}
+-        label={<T id={'date_format'} />}
+-        labelInfo={<FieldRequiredHint />}
+-        inline={true}
+-        helperText={<ErrorMessage name="date_format" />}
+-        fastField={true}
+-      >
+-        <FSelect
+-          name={'date_format'}
+-          items={dateFormats}
+-          valueAccessor={'key'}
+-          textAccessor={'label'}
+-          placeholder={<T id={'select_date_format'} />}
+-          popoverProps={{ minimal: true }}
+-          fastField={true}
+-        />
+-      </FFormGroup>
++            <div>
++              {/* --------- Data format ----------- */}
++              <FFormGroup
++                name={'date_format'}
++                label={<T id={'date_format'} />}
++                labelInfo={<FieldRequiredHint />}
++                helperText={<ErrorMessage name="date_format" />}
++                fastField={true}
++              >
++                <FSelect
++                  name={'date_format'}
++                  items={dateFormats}
++                  valueAccessor={'key'}
++                  textAccessor={'label'}
++                  placeholder={<T id={'select_date_format'} />}
++                  popoverProps={{ minimal: true }}
++                  fastField={true}
++                />
++              </FFormGroup>
++            </div>
++          </SettingsGrid>
++        </SettingsSection>
+ 
+-      <CardFooterActions>
+-        <Button loading={isSubmitting} intent={Intent.PRIMARY} type="submit">
+-          <T id={'save'} />
+-        </Button>
+-        <Button onClick={handleCloseClick}>
+-          <T id={'close'} />
+-        </Button>
+-      </CardFooterActions>
++        <CardFooterActions>
++          <Button loading={isSubmitting} intent={Intent.PRIMARY} type="submit">
++            <T id={'save'} />
++          </Button>
++          <Button onClick={handleCloseClick}>
++            <T id={'close'} />
++          </Button>
++        </CardFooterActions>
++      </SettingsWrap>
+     </Form>
+   );
+ }
+ 
++const SettingsWrap = styled.div`
++  max-width: 760px;
++  margin: 0 auto;
++`;
++
+ const CardFooterActions = styled.div`
+-  --x-color-border: #e0e7ea;
+-  --x-color-border: rgba(255, 255, 255, 0.15);
++  --x-color-border: var(--bx-line, #e0e7ea);
+ 
+   padding-top: 16px;
+   border-top: 1px solid var(--x-color-border);
+-  margin-top: 30px;
++  margin-top: 8px;
+ 
+   .bp4-button {
+     min-width: 70px;
+@@ -289,7 +343,6 @@ function TimezoneField() {
+       name={'timezone'}
+       label={<T id={'time_zone'} />}
+       labelInfo={<FieldRequiredHint />}
+-      inline={true}
+       intent={inputIntent({ error, touched: isTouched })}
+       helperText={<ErrorMessage name="timezone" />}
+     >
+diff --git a/packages/webapp/src/containers/Preferences/General/GeneralFormProvider.tsx b/packages/webapp/src/containers/Preferences/General/GeneralFormProvider.tsx
+index 4b7b1fe9e..1fab824fa 100644
+--- a/packages/webapp/src/containers/Preferences/General/GeneralFormProvider.tsx
++++ b/packages/webapp/src/containers/Preferences/General/GeneralFormProvider.tsx
+@@ -65,6 +65,10 @@ const useGeneralFormContext = () => React.useContext(GeneralFormContext);
+ 
+ export { GeneralFormProvider, useGeneralFormContext };
+ 
++// The grouped sections draw their own panels, so the outer card is just padding.
+ const GeneralFormCard = styled(Card)`
+-  padding: 25px;
++  padding: 24px 16px;
++  background: transparent;
++  border: 0;
++  box-shadow: none;
+ `;
+diff --git a/packages/webapp/src/containers/Preferences/General/SettingsSection.tsx b/packages/webapp/src/containers/Preferences/General/SettingsSection.tsx
+new file mode 100644
+index 000000000..258fb2e6f
+--- /dev/null
++++ b/packages/webapp/src/containers/Preferences/General/SettingsSection.tsx
+@@ -0,0 +1,138 @@
++// @ts-nocheck
++import React from 'react';
++import styled from 'styled-components';
++import { Icon } from '@blueprintjs/core';
++
++interface SettingsSectionProps {
++  icon: string;
++  title: React.ReactNode;
++  subtitle?: React.ReactNode;
++  defaultOpen?: boolean;
++  children: React.ReactNode;
++}
++
++/**
++ * Collapsible, bordered settings group (the Benextai Documents "panel").
++ * The body stays mounted while collapsed so Formik validation and values keep working.
++ */
++export function SettingsSection({
++  icon,
++  title,
++  subtitle,
++  defaultOpen = true,
++  children,
++}: SettingsSectionProps) {
++  const [open, setOpen] = React.useState(defaultOpen);
++
++  return (
++    <Section>
++      <Header
++        type="button"
++        aria-expanded={open}
++        onClick={() => setOpen((value) => !value)}
++      >
++        <IconTile>
++          <Icon icon={icon} size={14} />
++        </IconTile>
++        <Title>{title}</Title>
++        {subtitle && <Subtitle>{subtitle}</Subtitle>}
++        <Chevron icon={open ? 'chevron-up' : 'chevron-down'} size={14} />
++      </Header>
++      <Body hidden={!open}>{children}</Body>
++    </Section>
++  );
++}
++
++export const SettingsGrid = styled.div`
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  column-gap: 16px;
++
++  @media (max-width: 720px) {
++    grid-template-columns: minmax(0, 1fr);
++  }
++
++  .bp4-form-group {
++    margin: 0 0 16px;
++  }
++`;
++
++export const SettingsFull = styled.div`
++  grid-column: 1 / -1;
++`;
++
++const Section = styled.section`
++  background: var(--bx-surface, transparent);
++  border: 1px solid var(--bx-line, rgba(255, 255, 255, 0.12));
++  border-radius: var(--bx-radius-lg, 8px);
++  overflow: hidden;
++
++  & + & {
++    margin-top: 16px;
++  }
++`;
++
++const Header = styled.button`
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  width: 100%;
++  padding: 12px 16px;
++  background: transparent;
++  border: 0;
++  cursor: pointer;
++  text-align: start;
++  color: var(--bx-ink, inherit);
++  font: inherit;
++
++  &:hover {
++    background: var(--bx-surface-2, rgba(255, 255, 255, 0.04));
++  }
++  &:focus-visible {
++    outline: 2px solid var(--bx-blue-line, #3e4f93);
++    outline-offset: -2px;
++  }
++`;
++
++const IconTile = styled.span`
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 28px;
++  height: 28px;
++  flex: none;
++  border-radius: var(--bx-radius-md, 6px);
++  background: var(--bx-surface-3, rgba(255, 255, 255, 0.06));
++  border: 1px solid var(--bx-line, rgba(255, 255, 255, 0.12));
++  color: var(--bx-muted, inherit);
++`;
++
++const Title = styled.span`
++  font-size: 14px;
++  font-weight: 600;
++`;
++
++const Subtitle = styled.span`
++  margin-inline-start: auto;
++  font-size: 12px;
++  color: var(--bx-faint, inherit);
++`;
++
++const Chevron = styled(Icon)`
++  flex: none;
++  color: var(--bx-faint, inherit);
++  margin-inline-start: auto;
++
++  ${Subtitle} + & {
++    margin-inline-start: 0;
++  }
++`;
++
++const Body = styled.div`
++  padding: 16px 16px 0;
++  border-top: 1px solid var(--bx-line, rgba(255, 255, 255, 0.12));
++
++  &[hidden] {
++    display: none;
++  }
++`;
+diff --git a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/DiscountTotalLine.tsx b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/DiscountTotalLine.tsx
+index 767ab90ea..751609327 100644
+--- a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/DiscountTotalLine.tsx
++++ b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/DiscountTotalLine.tsx
+@@ -15,6 +15,9 @@ const inputGroupCss = css`
+     max-width: 110px;
+     padding-left: 8px;
+   }
++  & .bp4-input-action {
++    right: 10px;
++  }
+ `;
+ const formGroupCss = css`
+   margin-bottom: 0;
+diff --git a/packages/webapp/src/style/benextai/bridge-dark.scss b/packages/webapp/src/style/benextai/bridge-dark.scss
+index 0a5b646a0..9d30f4567 100644
+--- a/packages/webapp/src/style/benextai/bridge-dark.scss
++++ b/packages/webapp/src/style/benextai/bridge-dark.scss
+@@ -8,7 +8,10 @@
+ //   1. the grey ramps that most semantic variables are built from
+ //   2. explicit semantic variables whose Documents meaning differs from their ramp step
+ 
+-body.bp4-dark {
++// Specificity note: many component stylesheets `@import '_base'`, which re-emits the original
++// `body.bp4-dark { --color-* }` block inside lazily loaded CSS chunks, after this file. The doubled
++// class (0,2,1 vs 0,1,1) keeps this bridge on top whichever chunk loads last.
++body.bp4-dark.bp4-dark {
+   // 1. Ramps -------------------------------------------------------------
+   // dark-gray1..5 = background, surface, raised surface, hairline, strong hairline
+   --color-dark-gray1: var(--bx-bg);
+diff --git a/packages/webapp/src/style/pages/Preferences/GeneralForm.scss b/packages/webapp/src/style/pages/Preferences/GeneralForm.scss
+index 1eef4adc2..a2d5e0abc 100644
+--- a/packages/webapp/src/style/pages/Preferences/GeneralForm.scss
++++ b/packages/webapp/src/style/pages/Preferences/GeneralForm.scss
+@@ -1,18 +1,9 @@
+ 
+-
+ //  General page
+ //---------------------------------
++// Labels stack above their fields; layout and panels live in SettingsSection.
+ .preferences-page__inside-content--general {
+   .bp4-form-group {
+-    max-width: 650px;
+-    margin-bottom: 24px;
+-
+-    .bp4-label {
+-      min-width: 190px;
+-      font-weight: 600;
+-      // color: #38414e;
+-    }
+-
+     .bp4-form-content {
+       width: 100%;
+     }
