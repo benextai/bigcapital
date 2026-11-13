@@ -190,7 +190,7 @@ function startServices() {
 
     local api_container_id=$(docker container ls -q -f "name=bigcapital-server")
     local idx2=0
-    while ! docker logs $api_container_id 2>&1 | grep -m 1 -i "Server listening on port" | grep -q ".";
+    while ! docker logs $api_container_id 2>&1 | grep -m 1 -q  -i "Nest application successfully started";
     do
         local message=">> Waiting for Bigcapital Server to Start"
         local dots=$(printf '%*s' $idx2 | tr ' ' '.')    

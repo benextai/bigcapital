@@ -87,7 +87,7 @@ services:
 
       # Exchange Rate
       - EXCHANGE_RATE_SERVICE=${EXCHANGE_RATE_SERVICE}
-      - OPEN_EXCHANGE_RATE_APP_ID-${OPEN_EXCHANGE_RATE_APP_ID}
+      - OPEN_EXCHANGE_RATE_APP_ID=${OPEN_EXCHANGE_RATE_APP_ID}
 
       # Bank Sync
       - BANK_FEED_ENABLED=${BANK_FEED_ENABLED}
@@ -118,6 +118,7 @@ services:
       - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
       - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
       - S3_ENDPOINT=${S3_ENDPOINT}
+      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}
       - S3_BUCKET=${S3_BUCKET}
 
       # Stripe
@@ -178,9 +179,39 @@ services:
   gotenberg:
     image: gotenberg/gotenberg:7
     expose:
-      - '9000'
+      - '3000'
     networks:
       - bigcapital_network
+    # …
+
+  mailpit:
+    container_name: bigcapital-mailpit
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"      # SMTP
+      - "8025:8025"      # Web UI
+    restart: on-failure
+    networks:
+      - bigcapital_network
+    # optional: persist the Mailpit database
+    volumes:
+      - mailpit-data:/data
+
+  minio:
+    container_name: bigcapital-minio
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"      # S3 API
+      - "9001:9001"      # Web console
+    restart: on-failure
+    networks:
+      - bigcapital_network
+    volumes:
+      - minio-data:/data
 
 # Volumes
 volumes:
@@ -190,6 +221,12 @@ volumes:
 
   redis:
     name: bigcapital_prod_redis
+    driver: local
+
+  mailpit-data:
+    driver: local
+
+  minio-data:
     driver: local
 
 # Networks
