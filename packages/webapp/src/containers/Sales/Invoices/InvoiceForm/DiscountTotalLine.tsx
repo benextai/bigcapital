@@ -15,6 +15,9 @@ const inputGroupCss = css`
     max-width: 110px;
     padding-left: 8px;
   }
+  & .bp4-input-action {
+    right: 10px;
+  }
 `;
 const formGroupCss = css`
   margin-bottom: 0;

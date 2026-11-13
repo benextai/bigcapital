@@ -65,6 +65,10 @@ const useGeneralFormContext = () => React.useContext(GeneralFormContext);
 
 export { GeneralFormProvider, useGeneralFormContext };
 
+// The grouped sections draw their own panels, so the outer card is just padding.
 const GeneralFormCard = styled(Card)`
-  padding: 25px;
+  padding: 24px 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 `;

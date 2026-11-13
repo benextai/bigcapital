@@ -24,6 +24,7 @@ import { getAllCurrenciesOptions } from '@/constants/currencies';
 import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
 import { useGeneralFormContext } from './GeneralFormProvider';
+import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
 
 import { shouldBaseCurrencyUpdate } from './utils';
 import { SelectButton } from '@/components/Forms/Select';
@@ -50,210 +51,263 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
 
   return (
     <Form>
-      {/* ---------- Organization name ----------  */}
-      <FFormGroup
-        name={'name'}
-        label={<T id={'organization_name'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        helperText={<T id={'shown_on_sales_forms_and_purchase_orders'} />}
-        fastField={true}
-      >
-        <FInputGroup medium={'true'} name={'name'} fastField={true} />
-      </FFormGroup>
+      <SettingsWrap>
+        <SettingsSection
+          icon="office"
+          title="Organization"
+          subtitle="Shown on sales forms and purchase orders"
+        >
+          <SettingsGrid>
+            <div>
+              {/* ---------- Organization name ----------  */}
+              <FFormGroup
+                name={'name'}
+                label={<T id={'organization_name'} />}
+                labelInfo={<FieldRequiredHint />}
+                helperText={
+                  <T id={'shown_on_sales_forms_and_purchase_orders'} />
+                }
+                fastField={true}
+              >
+                <FInputGroup medium={'true'} name={'name'} fastField={true} />
+              </FFormGroup>
+            </div>
 
-      {/* ---------- Organization Tax Number ----------  */}
-      <FFormGroup
-        name={'tax_number'}
-        label={<T id={'organization_tax_number'} />}
-        inline={true}
-        helperText={<T id={'shown_on_sales_forms_and_purchase_orders'} />}
-        fastField={true}
-      >
-        <FInputGroup medium={'true'} name={'tax_number'} fastField={true} />
-      </FFormGroup>
+            <div>
+              {/* ---------- Organization Tax Number ----------  */}
+              <FFormGroup
+                name={'tax_number'}
+                label={<T id={'organization_tax_number'} />}
+                helperText={
+                  <T id={'shown_on_sales_forms_and_purchase_orders'} />
+                }
+                fastField={true}
+              >
+                <FInputGroup
+                  medium={'true'}
+                  name={'tax_number'}
+                  fastField={true}
+                />
+              </FFormGroup>
+            </div>
 
-      {/* ---------- Industry ----------  */}
-      <FFormGroup
-        name={'industry'}
-        label={<T id={'organization_industry'} />}
-        inline={true}
-        fastField={true}
-      >
-        <FInputGroup name={'industry'} medium={'true'} fastField={true} />
-      </FFormGroup>
+            <SettingsFull>
+              {/* ---------- Industry ----------  */}
+              <FFormGroup
+                name={'industry'}
+                label={<T id={'organization_industry'} />}
+                fastField={true}
+              >
+                <FInputGroup
+                  name={'industry'}
+                  medium={'true'}
+                  fastField={true}
+                />
+              </FFormGroup>
+            </SettingsFull>
 
-      {/* ---------- Location ---------- */}
-      <FFormGroup
-        name={'location'}
-        label={<T id={'business_location'} />}
-        inline={true}
-        fastField={true}
-      >
-        <FSelect
-          name={'location'}
-          items={Countries}
-          valueAccessor={'countryCode'}
-          labelAccessor={'countryCode'}
-          textAccessor={'name'}
-          placeholder={<T id={'select_business_location'} />}
-          popoverProps={{ minimal: true }}
-          fastField={true}
-        />
-      </FFormGroup>
+            <SettingsFull>
+              {/* ---------- Location ---------- */}
+              <FFormGroup
+                name={'location'}
+                label={<T id={'business_location'} />}
+                fastField={true}
+              >
+                <FSelect
+                  name={'location'}
+                  items={Countries}
+                  valueAccessor={'countryCode'}
+                  labelAccessor={'countryCode'}
+                  textAccessor={'name'}
+                  placeholder={<T id={'select_business_location'} />}
+                  popoverProps={{ minimal: true }}
+                  fastField={true}
+                />
+              </FFormGroup>
+            </SettingsFull>
 
-      {/* ---------- Address ---------- */}
-      <FFormGroup
-        name={'address'}
-        label={'Organization Address'}
-        inline
-        fastField
-      >
-        <Stack>
-          <FInputGroup
-            name={'address.address1'}
-            placeholder={'Address 1'}
-            fastField
-          />
-          <FInputGroup
-            name={'address.address2'}
-            placeholder={'Address 2'}
-            fastField
-          />
-          <Group spacing={15}>
-            <FInputGroup name={'address.city'} placeholder={'City'} fastField />
-            <FInputGroup
-              name={'address.postal_code'}
-              placeholder={'ZIP Code'}
-              fastField
-            />
-          </Group>
-          <Group spacing={15}>
-            <FInputGroup
-              name={'address.state_province'}
-              placeholder={'State or Province'}
-              fastField
-            />
-            <FInputGroup
-              name={'address.phone'}
-              placeholder={'Phone number'}
-              fastField
-            />
-          </Group>
-        </Stack>
-      </FFormGroup>
+            <SettingsFull>
+              {/* ---------- Address ---------- */}
+              <FFormGroup
+                name={'address'}
+                label={'Organization Address'}
+                fastField
+              >
+                <Stack>
+                  <FInputGroup
+                    name={'address.address1'}
+                    placeholder={'Address 1'}
+                    fastField
+                  />
+                  <FInputGroup
+                    name={'address.address2'}
+                    placeholder={'Address 2'}
+                    fastField
+                  />
+                  <Group spacing={15}>
+                    <FInputGroup
+                      name={'address.city'}
+                      placeholder={'City'}
+                      fastField
+                    />
+                    <FInputGroup
+                      name={'address.postal_code'}
+                      placeholder={'ZIP Code'}
+                      fastField
+                    />
+                  </Group>
+                  <Group spacing={15}>
+                    <FInputGroup
+                      name={'address.state_province'}
+                      placeholder={'State or Province'}
+                      fastField
+                    />
+                    <FInputGroup
+                      name={'address.phone'}
+                      placeholder={'Phone number'}
+                      fastField
+                    />
+                  </Group>
+                </Stack>
+              </FFormGroup>
+            </SettingsFull>
+          </SettingsGrid>
+        </SettingsSection>
 
-      {/* ----------  Base currency ----------  */}
-      <FFormGroup
-        name={'base_currency'}
-        baseCurrencyDisabled={baseCurrencyDisabled}
-        label={<T id={'base_currency'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        helperText={
-          <T
-            id={'you_can_t_change_the_base_currency_as_there_are_transactions'}
-          />
-        }
-        fastField={true}
-        shouldUpdate={shouldBaseCurrencyUpdate}
-      >
-        <FSelect
-          name={'base_currency'}
-          items={Currencies}
-          valueAccessor={'key'}
-          textAccessor={'name'}
-          labelAccessor={'key'}
-          placeholder={<T id={'select_base_currency'} />}
-          popoverProps={{ minimal: true }}
-          disabled={baseCurrencyDisabled}
-          fastField={true}
-          shouldUpdate={shouldBaseCurrencyUpdate}
-          baseCurrencyDisabled={baseCurrencyDisabled}
-        />
-      </FFormGroup>
+        <SettingsSection
+          icon="globe"
+          title="Regional"
+          subtitle="Currency, fiscal year, language and formats"
+        >
+          <SettingsGrid>
+            <div>
+              {/* ----------  Base currency ----------  */}
+              <FFormGroup
+                name={'base_currency'}
+                baseCurrencyDisabled={baseCurrencyDisabled}
+                label={<T id={'base_currency'} />}
+                labelInfo={<FieldRequiredHint />}
+                helperText={
+                  <T
+                    id={
+                      'you_can_t_change_the_base_currency_as_there_are_transactions'
+                    }
+                  />
+                }
+                fastField={true}
+                shouldUpdate={shouldBaseCurrencyUpdate}
+              >
+                <FSelect
+                  name={'base_currency'}
+                  items={Currencies}
+                  valueAccessor={'key'}
+                  textAccessor={'name'}
+                  labelAccessor={'key'}
+                  placeholder={<T id={'select_base_currency'} />}
+                  popoverProps={{ minimal: true }}
+                  disabled={baseCurrencyDisabled}
+                  fastField={true}
+                  shouldUpdate={shouldBaseCurrencyUpdate}
+                  baseCurrencyDisabled={baseCurrencyDisabled}
+                />
+              </FFormGroup>
+            </div>
 
-      {/* --------- Fiscal Year ----------- */}
-      <FFormGroup
-        name={'fiscal_year'}
-        label={<T id={'fiscal_year'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        helperText={<T id={'for_reporting_you_can_specify_any_month'} />}
-        fastField={true}
-      >
-        <FSelect
-          name={'fiscal_year'}
-          items={FiscalYear}
-          valueAccessor={'key'}
-          textAccessor={'name'}
-          placeholder={<T id={'select_fiscal_year'} />}
-          popoverProps={{ minimal: true }}
-          fastField={true}
-        />
-      </FFormGroup>
+            <div>
+              {/* --------- Fiscal Year ----------- */}
+              <FFormGroup
+                name={'fiscal_year'}
+                label={<T id={'fiscal_year'} />}
+                labelInfo={<FieldRequiredHint />}
+                helperText={
+                  <T id={'for_reporting_you_can_specify_any_month'} />
+                }
+                fastField={true}
+              >
+                <FSelect
+                  name={'fiscal_year'}
+                  items={FiscalYear}
+                  valueAccessor={'key'}
+                  textAccessor={'name'}
+                  placeholder={<T id={'select_fiscal_year'} />}
+                  popoverProps={{ minimal: true }}
+                  fastField={true}
+                />
+              </FFormGroup>
+            </div>
 
-      {/* ---------- Language ---------- */}
-      <FormGroup
-        name={'language'}
-        label={<T id={'language'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        fastField={true}
-      >
-        <FSelect
-          name={'language'}
-          items={Languages}
-          valueAccessor={'value'}
-          textAccessor={'name'}
-          placeholder={<T id={'select_language'} />}
-          popoverProps={{ minimal: true }}
-          fastField={true}
-        />
-      </FormGroup>
+            <div>
+              {/* ---------- Language ---------- */}
+              <FormGroup
+                name={'language'}
+                label={<T id={'language'} />}
+                labelInfo={<FieldRequiredHint />}
+                fastField={true}
+              >
+                <FSelect
+                  name={'language'}
+                  items={Languages}
+                  valueAccessor={'value'}
+                  textAccessor={'name'}
+                  placeholder={<T id={'select_language'} />}
+                  popoverProps={{ minimal: true }}
+                  fastField={true}
+                />
+              </FormGroup>
+            </div>
 
-      {/* --------- Timezone ----------- */}
-      <TimezoneField />
+            <div>
+              {/* --------- Timezone ----------- */}
+              <TimezoneField />
+            </div>
 
-      {/* --------- Data format ----------- */}
-      <FFormGroup
-        name={'date_format'}
-        label={<T id={'date_format'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        helperText={<ErrorMessage name="date_format" />}
-        fastField={true}
-      >
-        <FSelect
-          name={'date_format'}
-          items={dateFormats}
-          valueAccessor={'key'}
-          textAccessor={'label'}
-          placeholder={<T id={'select_date_format'} />}
-          popoverProps={{ minimal: true }}
-          fastField={true}
-        />
-      </FFormGroup>
+            <div>
+              {/* --------- Data format ----------- */}
+              <FFormGroup
+                name={'date_format'}
+                label={<T id={'date_format'} />}
+                labelInfo={<FieldRequiredHint />}
+                helperText={<ErrorMessage name="date_format" />}
+                fastField={true}
+              >
+                <FSelect
+                  name={'date_format'}
+                  items={dateFormats}
+                  valueAccessor={'key'}
+                  textAccessor={'label'}
+                  placeholder={<T id={'select_date_format'} />}
+                  popoverProps={{ minimal: true }}
+                  fastField={true}
+                />
+              </FFormGroup>
+            </div>
+          </SettingsGrid>
+        </SettingsSection>
 
-      <CardFooterActions>
-        <Button loading={isSubmitting} intent={Intent.PRIMARY} type="submit">
-          <T id={'save'} />
-        </Button>
-        <Button onClick={handleCloseClick}>
-          <T id={'close'} />
-        </Button>
-      </CardFooterActions>
+        <CardFooterActions>
+          <Button loading={isSubmitting} intent={Intent.PRIMARY} type="submit">
+            <T id={'save'} />
+          </Button>
+          <Button onClick={handleCloseClick}>
+            <T id={'close'} />
+          </Button>
+        </CardFooterActions>
+      </SettingsWrap>
     </Form>
   );
 }
 
+const SettingsWrap = styled.div`
+  max-width: 760px;
+  margin: 0 auto;
+`;
+
 const CardFooterActions = styled.div`
-  --x-color-border: #e0e7ea;
-  --x-color-border: rgba(255, 255, 255, 0.15);
+  --x-color-border: var(--bx-line, #e0e7ea);
 
   padding-top: 16px;
   border-top: 1px solid var(--x-color-border);
-  margin-top: 30px;
+  margin-top: 8px;
 
   .bp4-button {
     min-width: 70px;
@@ -289,7 +343,6 @@ function TimezoneField() {
       name={'timezone'}
       label={<T id={'time_zone'} />}
       labelInfo={<FieldRequiredHint />}
-      inline={true}
       intent={inputIntent({ error, touched: isTouched })}
       helperText={<ErrorMessage name="timezone" />}
     >
