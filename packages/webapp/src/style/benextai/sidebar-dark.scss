@@ -1,0 +1,191 @@
+// Main sidebar + flyout, Benextai Documents style (dark).
+// Selectors are deliberately longer than the ones in containers/Dashboard/Sidebar.scss and
+// components/SidebarOverlay.scss so they win regardless of which stylesheet loads last.
+
+// The organisation tile only exists in the dark skin.
+.bx-org-tile {
+  display: none;
+}
+
+// Icon slot (both themes): same footprint whatever the colours.
+.sidebar .sidebar-menu .bp4-menu-item > .bx-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 10px 0 0;
+}
+
+body.bp4-dark {
+  .sidebar {
+    font-family: var(--bx-font);
+    background: var(--bx-bg);
+
+    // ---- Header: tile + organisation name ----
+    .sidebar__head {
+      padding: 14px 16px 6px;
+    }
+
+    .sidebar__head-organization {
+      .bp4-button.title,
+      .bp4-button.title:hover,
+      .bp4-button.title:focus,
+      .bp4-button.title:active {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        color: var(--bx-ink);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+
+      .bp4-button.title .bp4-button-text {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: 4px;
+      }
+
+      .bp4-button.title svg {
+        fill: var(--bx-faint);
+      }
+
+      .subtitle {
+        margin: 4px 0 0 34px;
+        font-size: 12px;
+        color: var(--bx-faint);
+      }
+    }
+
+    .bx-org-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--bx-radius-md);
+      background: var(--bx-accent);
+      color: var(--bx-accent-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    // ---- Menu ----
+    // Blueprint's generic `.bp4-menu` skin paints a surface colour; the sidebar menu must stay
+    // transparent or it shows as a lighter block against the sidebar background.
+    .sidebar-menu {
+      background: transparent;
+      min-width: 0;
+      padding: 4px 8px 2rem;
+
+      .bp4-menu-item {
+        display: flex;
+        align-items: center;
+        min-height: 30px;
+        margin-bottom: 2px;
+        padding: 0 8px;
+        border-radius: var(--bx-radius-md);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: 0;
+        color: var(--bx-muted);
+
+        > .bx-nav-icon {
+          color: var(--bx-faint);
+        }
+
+        &:hover {
+          background: var(--bx-hover);
+          color: var(--bx-ink);
+
+          > .bx-nav-icon {
+            color: var(--bx-ink);
+          }
+        }
+
+        &:focus,
+        &:active {
+          background: var(--bx-active);
+        }
+
+        &.bp4-active,
+        &.bp4-active.bp4-intent-primary {
+          background: var(--bx-active);
+          color: var(--bx-ink);
+
+          > .bx-nav-icon {
+            color: var(--bx-ink);
+          }
+        }
+      }
+
+      // Section labels: "Sales & Inventory", "Accounting", "System".
+      .bp4-menu-item-labeler {
+        padding: 14px 8px 6px;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--bx-faint);
+      }
+    }
+
+    .sidebar__version {
+      padding: 0 16px 16px;
+      color: var(--bx-faint);
+    }
+  }
+
+  // ---- Flyout (second panel) ----
+  .sidebar-overlay {
+    font-family: var(--bx-font);
+    background: var(--bx-surface);
+    border-right: 1px solid var(--bx-line);
+    box-shadow: none;
+
+    .sidebar-overlay__menu {
+      margin: 8px 0 16px;
+    }
+
+    .sidebar-overlay__label {
+      margin: 8px 8px 4px;
+      padding: 8px;
+      border-bottom: 0;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--bx-faint);
+    }
+
+    .sidebar-overlay__item {
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 500;
+
+      a,
+      a:visited {
+        padding: 6px 8px;
+        border-radius: var(--bx-radius-md);
+        color: var(--bx-muted);
+
+        &:hover,
+        &:focus {
+          background: var(--bx-hover);
+          color: var(--bx-ink);
+        }
+      }
+    }
+
+    .sidebar-overlay__divider {
+      margin: 6px 16px;
+      background: var(--bx-line);
+    }
+  }
+}

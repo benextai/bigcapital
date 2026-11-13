@@ -5,6 +5,7 @@ import { Intent, Menu } from '@blueprintjs/core';
 import { MenuItem, MenuItemLabel } from '@/components';
 import { ISidebarMenuItemType } from '@/containers/Dashboard/Sidebar/interfaces';
 import { useIsSidebarMenuItemActive } from './hooks';
+import { getSidebarItemIcon } from './SidebarIcon';
 
 /**
  * Sidebar menu item.
@@ -18,6 +19,7 @@ function SidebarMenuItem({ item, index }) {
     <MenuItem
       key={index}
       text={item.text}
+      icon={getSidebarItemIcon(item)}
       disabled={item.disabled}
       dropdownType={item.dropdownType || 'collapse'}
       onClick={item.onClick}

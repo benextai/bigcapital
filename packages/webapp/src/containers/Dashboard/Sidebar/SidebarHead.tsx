@@ -45,6 +45,9 @@ function SidebarHeadJSX({
             className="title"
             rightIcon={<Icon icon={'caret-down-16'} size={16} />}
           >
+            <span className="bx-org-tile" aria-hidden="true">
+              {(organization.name || '').trim().charAt(0).toUpperCase()}
+            </span>
             {organization.name}
           </Button>
         </Popover>
