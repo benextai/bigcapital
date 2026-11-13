@@ -1,0 +1,198 @@
+// Documents app shell, dark mode: top bar on the grey drawer background, and the routed page
+// sitting inside one rounded surface panel. Benextai Documents look.
+//
+// Owns: .dashboard__topbar (+ -left, -right, -sidebar-toggle, -navbar, -user), .dashboard__title,
+// .dashboard__breadcrumbs, .dashboard__back-link, .dashboard__organization-name,
+// .dashboard__insider, .dashboard__page, .dashboard__page-content (non-list pages only).
+// Does NOT own: .dashboard__datatable / .bigcapital-datatable (table card), .sidebar*, form controls.
+//
+// The page card is skipped when the page renders a datatable, because the datatable card already
+// sits on the grey backdrop. Selectors are scoped under body.bp4-dark and written longer than the
+// hardcoded rules in style/pages/Dashboard/Dashboard.scss so they win regardless of load order.
+
+body.bp4-dark {
+  // ---- Grey backdrop behind the page ----
+  .dashboard__insider {
+    background: var(--bx-bg);
+  }
+
+  // ---- Rounded page panel (non-list content) ----
+  .dashboard__page:not(:has(.dashboard__datatable)) {
+    min-height: 0;
+    margin: 16px;
+    overflow: auto;
+    background: var(--bx-surface);
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg);
+  }
+
+  .dashboard__page-content {
+    min-height: 0;
+  }
+
+  // ---- Top bar ----
+  .dashboard__topbar {
+    font-family: var(--bx-font);
+    background: var(--bx-bg);
+    border-bottom: 1px solid var(--bx-line);
+    align-items: center;
+
+    // Sidebar hamburger.
+    .dashboard__topbar-sidebar-toggle .bp4-button.bp4-minimal {
+      &,
+      &:hover,
+      &:focus,
+      &:active {
+        color: var(--bx-faint);
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        border-radius: var(--bx-radius-md);
+      }
+
+      &:hover {
+        color: var(--bx-ink);
+        background: var(--bx-hover);
+      }
+    }
+
+    // Title, breadcrumbs, back link.
+    .dashboard__title {
+      h1 {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0;
+        color: var(--bx-ink);
+      }
+
+      .button--view-edit svg {
+        color: var(--bx-faint);
+      }
+
+      .button--view-edit:hover svg {
+        color: var(--bx-ink);
+      }
+    }
+
+    .dashboard__breadcrumbs {
+      .bp4-breadcrumb {
+        font-size: 13px;
+        color: var(--bx-muted);
+      }
+
+      .bp4-breadcrumb-current {
+        color: var(--bx-ink);
+      }
+
+      .bp4-breadcrumbs-collapsed {
+        background: var(--bx-hover);
+
+        &:hover {
+          background: var(--bx-active);
+        }
+      }
+    }
+
+    .dashboard__back-link {
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--bx-muted);
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+          color: var(--bx-ink);
+        }
+      }
+
+      .bp4-icon {
+        color: var(--bx-faint);
+      }
+    }
+
+    .dashboard__organization-name {
+      font-size: 13px;
+      color: var(--bx-faint);
+    }
+
+    // Right side: quick find, quick new, notifications, help.
+    .dashboard__topbar-navbar.bp4-navbar {
+      background: transparent;
+      box-shadow: none;
+      min-height: 0;
+
+      .bp4-navbar-group {
+        gap: 2px;
+      }
+
+      .bp4-navbar-divider {
+        border-left-color: var(--bx-line);
+      }
+
+      .bp4-button,
+      .form-group-quick-new-downDrop .bp4-popover-target .bp4-button {
+        &,
+        &:focus {
+          background: transparent;
+          border: 0;
+          box-shadow: none;
+          color: var(--bx-muted);
+          font-size: 13px;
+          font-weight: 500;
+        }
+
+        &:hover {
+          background: var(--bx-hover);
+          color: var(--bx-ink);
+        }
+
+        &:active,
+        &.bp4-active {
+          background: var(--bx-active);
+          color: var(--bx-ink);
+        }
+
+        .bp4-icon {
+          color: var(--bx-faint);
+        }
+
+        &:hover .bp4-icon {
+          color: var(--bx-ink);
+        }
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+
+    // User avatar: neutral 32px tile instead of the purple one.
+    .dashboard__topbar-user {
+      .bp4-button:not([class*='bp4-intent-']):not(.bp4-minimal) {
+        &,
+        &:hover,
+        &:focus,
+        &:active {
+          width: 32px;
+          height: 32px;
+          padding: 0;
+          border: 0;
+          box-shadow: none;
+          border-radius: 50%;
+          background-color: var(--bx-accent-soft);
+          color: var(--bx-ink);
+        }
+
+        .user-text {
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--bx-ink);
+        }
+      }
+    }
+  }
+}

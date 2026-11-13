@@ -1,0 +1,220 @@
+// List pages (datatables, dashboard views bar, empty states, pagination), Benextai Documents style (dark).
+// Styling only. Every rule is scoped under `body.bp4-dark` and uses the --bx-* tokens from tokens.css.
+// Selectors mirror components/DataTable/DataTable.scss and pages/Dashboard/Dashboard.scss but are
+// longer so they win regardless of stylesheet order. Form controls, topbar and line-item tables
+// are owned elsewhere and are not touched here.
+
+body.bp4-dark {
+  // ---- Datatable: header + body density ----
+  .bigcapital-datatable .table {
+    font-size: 14px;
+
+    .thead {
+      .th {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 36px;
+        color: var(--bx-faint);
+        background: var(--bx-surface-2);
+        border-bottom: 1px solid var(--bx-line);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+
+      .sort-icon {
+        &--desc {
+          border-bottom-color: var(--bx-faint);
+        }
+        &--asc {
+          border-top-color: var(--bx-faint);
+        }
+      }
+
+      .resizer .inner-resizer {
+        border-left-color: var(--bx-line);
+      }
+      .resizer.isResizing .inner-resizer {
+        background: var(--bx-blue);
+      }
+    }
+
+    // ---- Body rows: compact ~40px, hairline separators ----
+    .tbody {
+      .tr {
+        min-height: 40px;
+      }
+
+      .tr .td {
+        min-height: 40px;
+        padding: 8px 12px;
+        color: var(--bx-ink);
+        border-bottom: 1px solid var(--bx-line);
+
+        .placeholder {
+          color: var(--bx-light);
+        }
+      }
+
+      .tr:hover .td {
+        background: var(--bx-hover);
+      }
+
+      .tr.is-context-menu-active .td {
+        background: var(--bx-active);
+      }
+
+      .tr.no-results .td {
+        color: var(--bx-faint);
+        border-bottom-width: 0;
+        text-align: center;
+      }
+    }
+  }
+
+  .bigcapital-datatable .no-results {
+    color: var(--bx-faint);
+  }
+
+  // ---- Datatable card: the rounded Documents page surface ----
+  .dashboard__datatable {
+    margin: 16px 24px;
+    background: var(--bx-surface);
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg);
+    overflow: hidden;
+  }
+
+  // ---- Views bar + actions bar (header above the list) ----
+  .dashboard__actions-bar {
+    background: transparent;
+    border-bottom: 1px solid var(--bx-line);
+
+    .bp4-navbar-divider {
+      border-left-color: var(--bx-line);
+    }
+
+    .bp4-navbar {
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  .navbar--dashboard-views {
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid var(--bx-line);
+
+    .bp4-button {
+      color: var(--bx-muted);
+
+      &:hover {
+        background: var(--bx-hover);
+        color: var(--bx-ink);
+      }
+    }
+
+    .bp4-tab[aria-selected='true'] {
+      box-shadow: inset 0 -2px 0 var(--bx-blue);
+    }
+  }
+
+  .tabs--dashboard-views {
+    user-select: none;
+
+    .bp4-tab {
+      color: var(--bx-muted);
+      font-weight: 500;
+
+      &:hover {
+        color: var(--bx-ink);
+      }
+
+      &[aria-selected='true'] {
+        color: var(--bx-ink);
+        font-weight: 600;
+      }
+    }
+
+    .bp4-tab-indicator-wrapper .bp4-tab-indicator {
+      height: 2px;
+      background-color: var(--bx-blue);
+    }
+  }
+
+  .button--new-view .bp4-icon {
+    color: var(--bx-faint);
+  }
+
+  // ---- Status tags inside tables: soft tinted chips ----
+  .bigcapital-datatable .bp4-tag {
+    border-radius: var(--bx-radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bx-surface-3);
+    color: var(--bx-muted);
+  }
+  .bigcapital-datatable .bp4-tag.bp4-intent-success {
+    background: var(--bx-ok-soft);
+    color: var(--bx-ok);
+  }
+  .bigcapital-datatable .bp4-tag.bp4-intent-danger {
+    background: var(--bx-err-soft);
+    color: var(--bx-err);
+  }
+  .bigcapital-datatable .bp4-tag.bp4-intent-warning {
+    background: var(--bx-warn-soft);
+    color: var(--bx-warn);
+  }
+  .bigcapital-datatable .bp4-tag.bp4-intent-primary {
+    background: var(--bx-blue-soft);
+    color: var(--bx-blue-ink);
+  }
+
+  // ---- Empty states ----
+  .datatable-empty-status,
+  .dashboard__centered-empty-status {
+    color: var(--bx-faint);
+    text-align: center;
+  }
+  .dashboard__centered-empty-status .datatable-empty-status {
+    margin: auto;
+  }
+
+  // ---- Pagination: minimal, token-driven ----
+  .bigcapital-datatable .pagination {
+    font-size: 13px;
+    color: var(--bx-muted);
+
+    .bp4-button {
+      background: transparent;
+      color: var(--bx-muted);
+    }
+
+    .pagination__item:not([class*='bp4-intent-']) {
+      color: var(--bx-muted);
+      border-radius: var(--bx-radius-sm);
+
+      &:hover {
+        background-color: var(--bx-hover);
+        color: var(--bx-ink);
+      }
+
+      .bp4-icon {
+        color: var(--bx-faint);
+      }
+    }
+
+    .pagination__item.is-active {
+      &.bp4-intent-primary:disabled,
+      &.bp4-intent-primary.bp4-disabled {
+        background-color: var(--bx-blue-soft);
+      }
+
+      .bp4-button-text {
+        color: var(--bx-ink);
+      }
+    }
+  }
+}
