@@ -1,33 +1,49 @@
-import { Divider } from '@blueprintjs/core';
-import { css } from '@emotion/css';
 import { Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 
 import { CustomerFormBasicSection } from './CustomerFormBasicSection';
 import { CustomerFormFinancialSection } from './CustomerFormFinancialSection';
 import { CustomerBillingAddress } from './CustomerBillingAddress';
-import { CustomerShippingAddress } from './CustomerShippingAddress';
 import { CustomerFormNotesSection } from './CustomerFormNotesSection';
 
-const customerFormSectionDividerClass = css`
-  margin: 20px 0;
-`;
-
+/**
+ * Customer form sections: collapsible panels, same pattern as Preferences > General.
+ */
 export function CustomerFormSections() {
   return (
     <Box>
-      <CustomerFormBasicSection />
-      <Divider className={customerFormSectionDividerClass} />
+      <SettingsSection
+        icon="person"
+        title="Customer details"
+        subtitle="Name, type and contact"
+      >
+        <CustomerFormBasicSection />
+      </SettingsSection>
 
-      <CustomerFormFinancialSection />
-      <Divider className={customerFormSectionDividerClass} />
+      <SettingsSection
+        icon="dollar"
+        title="Financial"
+        subtitle="Currency and opening balance"
+      >
+        <CustomerFormFinancialSection />
+      </SettingsSection>
 
-      <CustomerBillingAddress />
-      <Divider className={customerFormSectionDividerClass} />
+      <SettingsSection
+        icon="map-marker"
+        title="Billing address"
+        subtitle="Shown on invoices"
+      >
+        <CustomerBillingAddress />
+      </SettingsSection>
 
-      <CustomerShippingAddress />
-      <Divider className={customerFormSectionDividerClass} />
-
-      <CustomerFormNotesSection />
+      <SettingsSection
+        icon="annotation"
+        title="Notes"
+        subtitle="Internal only"
+        defaultOpen={false}
+      >
+        <CustomerFormNotesSection />
+      </SettingsSection>
     </Box>
   );
 }

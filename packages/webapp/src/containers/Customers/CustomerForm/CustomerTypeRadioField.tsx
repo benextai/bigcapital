@@ -13,7 +13,6 @@ export function CustomerTypeRadioField() {
     <FFormGroup
       name={'customer_type'}
       label={<T id={'customer_type'} />}
-      inline
       fill
       fastField
     >

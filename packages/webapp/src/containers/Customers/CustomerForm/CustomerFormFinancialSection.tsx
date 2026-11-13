@@ -14,7 +14,6 @@ import {
   ExchangeRateInputGroup,
   FDateInput,
   Icon,
-  Box,
 } from '@/components';
 import { useCustomerFormContext } from './CustomerFormProvider';
 import {
@@ -23,7 +22,10 @@ import {
   useSetPrimaryBranchToForm,
 } from './utils';
 import { useCurrentOrganization } from '@/hooks/state';
-import  { CustomerFormSectionTitle } from './CustomerFormSectionTitle';
+import {
+  SettingsGrid,
+  SettingsFull,
+} from '@/containers/Preferences/General/SettingsSection';
 
 export function CustomerFormFinancialSection() {
   const { currencies, customerId, branches } = useCustomerFormContext();
@@ -32,44 +34,47 @@ export function CustomerFormFinancialSection() {
   useSetPrimaryBranchToForm();
 
   return (
-    <Box data-section-id="financial">
-      <CustomerFormSectionTitle>
-        <T id={'financial'} />
-      </CustomerFormSectionTitle>
-          
-          <FFormGroup
-            name={'currency_code'}
-            label={<T id={'currency'} />}
-            fastField
-            inline
-            fill
-            >
-            <CurrencySelectList
-              name="currency_code"
-              items={currencies}
-              disabled={customerId}
-              />
-          </FFormGroup>
+    <SettingsGrid>
+      <div>
+        <FFormGroup
+          name={'currency_code'}
+          label={<T id={'currency'} />}
+          fastField
+          fill
+        >
+          <CurrencySelectList
+            name="currency_code"
+            items={currencies}
+            disabled={customerId}
+          />
+        </FFormGroup>
+      </div>
 
-          <CustomerOpeningBalanceField />
-          <CustomerOpeningBalanceExchangeRateField />
-          <CustomerOpeningBalanceAtField />
-          
-          <FeatureCan feature={Features.Branches}>
-            <FFormGroup
-              label={<T id={'customer.label.opening_branch'} />}
+      <CustomerOpeningBalanceField />
+
+      <SettingsFull>
+        <CustomerOpeningBalanceExchangeRateField />
+      </SettingsFull>
+
+      <CustomerOpeningBalanceAtField />
+
+      <FeatureCan feature={Features.Branches}>
+        <div>
+          <FFormGroup
+            label={<T id={'customer.label.opening_branch'} />}
+            name={'opening_balance_branch_id'}
+            fill
+          >
+            <BranchSelect
               name={'opening_balance_branch_id'}
-              inline
-            >
-              <BranchSelect
-                name={'opening_balance_branch_id'}
-                branches={branches}
-                popoverProps={{ minimal: true }}
-                fastField
-              />
-            </FFormGroup>
-          </FeatureCan>
-              </Box>
+              branches={branches}
+              popoverProps={{ minimal: true }}
+              fastField
+            />
+          </FFormGroup>
+        </div>
+      </FeatureCan>
+    </SettingsGrid>
   );
 }
 
@@ -83,7 +88,6 @@ function CustomerOpeningBalanceAtField() {
     <FFormGroup
       name={'opening_balance_at'}
       label={<T id={'opening_balance_at'} />}
-      inline
       fill
       helperText={<ErrorMessage name="opening_balance_at" />}
     >
@@ -113,7 +117,6 @@ function CustomerOpeningBalanceField() {
     <FFormGroup
       label={<T id={'opening_balance'} />}
       name={'opening_balance'}
-      inline
       shouldUpdate={openingBalanceFieldShouldUpdate}
       shouldUpdateDeps={{ currencyCode: values.currency_code }}
       fastField={true}
@@ -143,14 +146,13 @@ function CustomerOpeningBalanceExchangeRateField() {
     return null;
   }
   return (
-    
-      <ExchangeRateInputGroup
-        fromCurrency={values.currency_code}
-        toCurrency={currentOrganization.base_currency}
-        name={'opening_balance_exchange_rate'}
-        onRecalcConfirm={() => {}}
-        onCancel={() => {}}
-        formGroupProps={{ label: ' ' }}
-      />
+    <ExchangeRateInputGroup
+      fromCurrency={values.currency_code}
+      toCurrency={currentOrganization.base_currency}
+      name={'opening_balance_exchange_rate'}
+      onRecalcConfirm={() => {}}
+      onCancel={() => {}}
+      formGroupProps={{ label: ' ' }}
+    />
   );
 }

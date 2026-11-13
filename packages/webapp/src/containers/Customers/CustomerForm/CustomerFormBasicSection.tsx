@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React from 'react';
 import intl from 'react-intl-universal';
-import { ControlGroup, Divider, Icon as BlueprintIcon } from '@blueprintjs/core';
+import { ControlGroup, Icon as BlueprintIcon } from '@blueprintjs/core';
 import {
   Hint,
   FieldRequiredHint,
@@ -10,129 +10,121 @@ import {
   FormattedMessage as T,
   FInputGroup,
   FFormGroup,
-  Box,
   Icon,
-  Stack,
 } from '@/components';
 import { CustomerTypeRadioField } from './CustomerTypeRadioField';
-import { CustomerFormSectionTitle } from './CustomerFormSectionTitle';
+import {
+  SettingsGrid,
+  SettingsFull,
+} from '@/containers/Preferences/General/SettingsSection';
 import { useAutofocus } from '@/hooks';
 
 export function CustomerFormBasicSection({}) {
   const firstNameFieldRef = useAutofocus();
 
   return (
-    <Box data-section-id="primary">
-      <CustomerFormSectionTitle>Customer details</CustomerFormSectionTitle>
-
+    <SettingsGrid>
       {/**-----------Customer type. -----------*/}
-      <CustomerTypeRadioField />
+      <SettingsFull>
+        <CustomerTypeRadioField />
+      </SettingsFull>
 
       {/**----------- Contact name -----------*/}
-      <FFormGroup
-        name={'salutation'}
-        label={<T id={'contact_name'} />}
-        inline
-        fill
-      >
-        <ControlGroup fill>
-          <SalutationList
-            name={'salutation'}
-            popoverProps={{ minimal: true }}
-          />
-          <FInputGroup
-            name={'first_name'}
-            placeholder={intl.get('first_name')}
-            inputRef={(ref) => (firstNameFieldRef.current = ref)}
-            fill
-          />
-          <FInputGroup
-            name={'last_name'}
-            placeholder={intl.get('last_name')}
-            fill
-          />
-        </ControlGroup>
-      </FFormGroup>
-      
-      <FFormGroup
-        name={'code'}
-        label={'Customer Code'}
-        helperText="Add a unique account number to identify, reference and search for the contact."
-        inline
-        fill
-      >
-        <FInputGroup
+      <SettingsFull>
+        <FFormGroup name={'salutation'} label={<T id={'contact_name'} />} fill>
+          <ControlGroup fill>
+            <SalutationList
+              name={'salutation'}
+              popoverProps={{ minimal: true }}
+            />
+            <FInputGroup
+              name={'first_name'}
+              placeholder={intl.get('first_name')}
+              inputRef={(ref) => (firstNameFieldRef.current = ref)}
+              fill
+            />
+            <FInputGroup
+              name={'last_name'}
+              placeholder={intl.get('last_name')}
+              fill
+            />
+          </ControlGroup>
+        </FFormGroup>
+      </SettingsFull>
+
+      <div>
+        <FFormGroup
           name={'code'}
-          fill />
-      </FFormGroup>
+          label={'Customer Code'}
+          helperText="A unique account number to identify and search for the contact."
+          fill
+        >
+          <FInputGroup name={'code'} fill />
+        </FFormGroup>
+      </div>
 
       {/*----------- Company Name -----------*/}
-      <FFormGroup
-        name={'company_name'}
-        label={<T id={'company_name'} />}
-        inline
-        fill
-      >
-        <FInputGroup name={'company_name'} fill />
-      </FFormGroup>
+      <div>
+        <FFormGroup
+          name={'company_name'}
+          label={<T id={'company_name'} />}
+          fill
+        >
+          <FInputGroup name={'company_name'} fill />
+        </FFormGroup>
+      </div>
 
       {/*----------- Display Name -----------*/}
-      <FFormGroup
-        name={'display_name'}
-        label={<T id={'display_name'} />}
-        helperText="This is the name that appears on invoices and emails."
-        inline
-        fill
-      >
-        <DisplayNameList
+      <SettingsFull>
+        <FFormGroup
           name={'display_name'}
-          popoverProps={{ minimal: true }}
-          buttonProps={{ fill: true }}
-        />
-      </FFormGroup>
-
-      <Divider  style={{ margin: '20px 0' }} />
+          label={<T id={'display_name'} />}
+          helperText="This is the name that appears on invoices and emails."
+          fill
+        >
+          <DisplayNameList
+            name={'display_name'}
+            popoverProps={{ minimal: true }}
+            buttonProps={{ fill: true }}
+          />
+        </FFormGroup>
+      </SettingsFull>
 
       {/*------------ Vendor email -----------*/}
-      <FFormGroup
-        name={'email'}
-        label={<T id={'vendor_email'} />}
-        inline
-      >
-        <FInputGroup
-          name={'email'}
-          leftIcon={<Icon icon="envelope" />}
-        />
-      </FFormGroup>
-
-      {/*------------ Phone number -----------*/}
-      <FFormGroup
-        name={'work_phone'}
-        className={'form-group--phone-number'}
-        label={<T id={'phone_number'} />}
-        inline={true}
-      >
-        <Stack spacing={10}>
+      <div>
+        <FFormGroup name={'email'} label={<T id={'vendor_email'} />} fill>
           <FInputGroup
-            name={'work_phone'}
-            placeholder={intl.get('work')}
-            leftIcon="phone"
+            name={'email'}
+            leftIcon={<Icon icon="envelope" />}
+            fill
           />
-          <FInputGroup
-            name={'personal_phone'}
-            placeholder={intl.get('mobile')}
-          />
-        </Stack>
-      </FFormGroup>
+        </FFormGroup>
+      </div>
 
       {/*------------ Vendor website -----------*/}
-      <FFormGroup name={'website'} label={<T id={'website'} />} inline={true}>
-        <FInputGroup
-          name={'website'}
-          placeholder={'http://'}
-          leftIcon={<BlueprintIcon icon="globe-network" />}
-        />
-      </FFormGroup>
-    </Box>
+      <div>
+        <FFormGroup name={'website'} label={<T id={'website'} />} fill>
+          <FInputGroup
+            name={'website'}
+            placeholder={'http://'}
+            leftIcon={<BlueprintIcon icon="globe-network" />}
+            fill
+          />
+        </FFormGroup>
+      </div>
+
+      {/*------------ Phone numbers -----------*/}
+      <div>
+        <FFormGroup name={'work_phone'} label={'Work phone'} fill>
+          <FInputGroup name={'work_phone'} leftIcon="phone" fill />
+        </FFormGroup>
+      </div>
+
+      <div>
+        <FFormGroup name={'personal_phone'} label={'Mobile phone'} fill>
+          <FInputGroup name={'personal_phone'} fill />
+        </FFormGroup>
+      </div>
+    </SettingsGrid>
   );
 }
