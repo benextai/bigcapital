@@ -5,6 +5,7 @@ import { createBrowserHistory } from 'history';
 import { QueryClientProvider, QueryClient } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
 
+import '@/style/benextai/tokens.css';
 import '@/style/App.scss';
 import 'moment/locale/ar-ly';
 import 'moment/locale/es-us';

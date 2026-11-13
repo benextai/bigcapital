@@ -297,3 +297,6 @@ span.table-tooltip-overview-target {
 :root {
   --top-offset: 60px;
 }
+
+// Benextai unified UI layer (tokens bridge + Blueprint skin). Keep last.
+@import 'benextai/index';

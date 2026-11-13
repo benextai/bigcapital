@@ -1,0 +1,405 @@
+// Blueprint v4 skin (dark mode only): "wrap and skin" layer.
+//
+// Re-styles Blueprint's own elements to the Benextai Documents look using only the
+// --bx-* tokens. No markup or logic changes. Every rule is scoped to `body.bp4-dark`
+// and loads after Bigcapital's own sheets, so light mode is untouched.
+//
+// Sections: base type / buttons / fields / tags / menus + popovers / dialogs + drawers
+//           / tabs / controls / tooltips + toasts
+
+body.bp4-dark {
+  // Base type ---------------------------------------------------------
+  &,
+  .bp4-button,
+  .bp4-input,
+  .bp4-html-select select,
+  .bp4-menu,
+  .bp4-dialog,
+  .bp4-tag,
+  .bp4-tab,
+  textarea {
+    font-family: var(--bx-font);
+  }
+  & {
+    color: var(--bx-ink);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--bx-focus);
+    outline-offset: 1px;
+  }
+  a {
+    color: var(--bx-blue-ink);
+  }
+
+  // Buttons -----------------------------------------------------------
+  // Default: surface fill, hairline border, muted text (Documents .btn)
+  .bp4-button {
+    min-height: 32px;
+    border-radius: var(--bx-radius-md);
+    font-weight: 500;
+    box-shadow: none;
+  }
+  .bp4-button:not([class*='bp4-intent-']):not(.bp4-minimal) {
+    background-color: var(--bx-surface);
+    background-image: none;
+    border: 1px solid var(--bx-line);
+    color: var(--bx-muted);
+    box-shadow: none;
+
+    &:hover {
+      background-color: var(--bx-hover);
+      border-color: var(--bx-line-strong);
+      color: var(--bx-ink);
+    }
+    &:active,
+    &.bp4-active {
+      background-color: var(--bx-active);
+      color: var(--bx-ink);
+    }
+    &.bp4-disabled,
+    &:disabled {
+      background-color: var(--bx-surface);
+      color: var(--bx-muted);
+      opacity: 0.5;
+    }
+  }
+  // Minimal: transparent, hover tint (Documents .btn.ghost / .iconbtn)
+  .bp4-button.bp4-minimal:not([class*='bp4-intent-']) {
+    background: transparent;
+    color: var(--bx-muted);
+
+    &:hover {
+      background: var(--bx-hover);
+      color: var(--bx-ink);
+    }
+    &:active,
+    &.bp4-active {
+      background: var(--bx-active);
+      color: var(--bx-ink);
+    }
+    .bp4-icon {
+      color: var(--bx-faint);
+    }
+    &:hover .bp4-icon {
+      color: var(--bx-ink);
+    }
+  }
+  // Primary: inverted neutral (Documents .btn.primary), not blue
+  .bp4-button.bp4-intent-primary:not(.bp4-minimal):not(.bp4-outlined) {
+    background-color: var(--bx-accent);
+    background-image: none;
+    border: 1px solid var(--bx-accent);
+    color: var(--bx-accent-ink);
+    box-shadow: none;
+
+    .bp4-icon,
+    .bp4-button-text {
+      color: var(--bx-accent-ink);
+    }
+    &:hover,
+    &:active,
+    &.bp4-active {
+      background-color: var(--bx-accent);
+      opacity: 0.82;
+    }
+    &.bp4-disabled,
+    &:disabled {
+      background-color: var(--bx-accent);
+      opacity: 0.4;
+    }
+  }
+  // Danger / success / warning: solid, dark ink for contrast on the lighter dark-mode hues
+  .bp4-button.bp4-intent-danger:not(.bp4-minimal):not(.bp4-outlined) {
+    background-color: var(--bx-err);
+    border: 1px solid var(--bx-err);
+    color: #141414;
+    .bp4-icon {
+      color: #141414;
+    }
+    &:hover,
+    &:active {
+      background-color: var(--bx-err);
+      opacity: 0.85;
+    }
+  }
+  .bp4-button.bp4-intent-success:not(.bp4-minimal):not(.bp4-outlined) {
+    background-color: var(--bx-ok);
+    border: 1px solid var(--bx-ok);
+    color: #141414;
+    .bp4-icon {
+      color: #141414;
+    }
+    &:hover,
+    &:active {
+      background-color: var(--bx-ok);
+      opacity: 0.85;
+    }
+  }
+  .bp4-button.bp4-intent-warning:not(.bp4-minimal):not(.bp4-outlined) {
+    background-color: var(--bx-warn);
+    border: 1px solid var(--bx-warn);
+    color: #141414;
+    .bp4-icon {
+      color: #141414;
+    }
+    &:hover,
+    &:active {
+      background-color: var(--bx-warn);
+      opacity: 0.85;
+    }
+  }
+  // Minimal / outlined intent buttons: tinted text
+  .bp4-button.bp4-minimal.bp4-intent-primary,
+  .bp4-button.bp4-outlined.bp4-intent-primary {
+    color: var(--bx-blue-ink);
+    &:hover {
+      background: var(--bx-blue-soft);
+    }
+  }
+  .bp4-button.bp4-outlined {
+    border-color: var(--bx-line-strong);
+  }
+  .bp4-button.bp4-minimal.bp4-intent-danger {
+    color: var(--bx-err);
+    &:hover {
+      background: var(--bx-err-soft);
+    }
+  }
+  .bp4-button.bp4-small {
+    min-height: 24px;
+    min-width: 24px;
+    font-size: 12px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  // Fields ------------------------------------------------------------
+  // Documents: surface-2 fill, hairline border, blue focus ring. Height stays at the compact 32px.
+  .bp4-input,
+  .bp4-html-select select,
+  textarea.bp4-input {
+    background: var(--bx-surface-2);
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-field);
+    color: var(--bx-ink);
+    box-shadow: none;
+    transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+
+    &::placeholder {
+      color: var(--bx-faint);
+    }
+    &:hover:not(:focus):not(:disabled) {
+      border-color: var(--bx-line-strong);
+    }
+    &:focus,
+    &.bp4-active {
+      outline: none;
+      background: var(--bx-surface);
+      border-color: var(--bx-blue-line);
+      box-shadow: 0 0 0 3px var(--bx-blue-soft);
+    }
+    &:disabled,
+    &.bp4-disabled {
+      background: var(--bx-surface-3);
+      color: var(--bx-muted);
+      opacity: 0.7;
+    }
+  }
+  .bp4-input.bp4-intent-danger,
+  .bp4-input-group.bp4-intent-danger .bp4-input {
+    border-color: var(--bx-err);
+    &:focus,
+    &.bp4-active {
+      border-color: var(--bx-err);
+      box-shadow: 0 0 0 3px var(--bx-err-soft);
+    }
+  }
+  .bp4-input-group .bp4-icon {
+    color: var(--bx-faint);
+  }
+  // Labels: 12px, faint, medium weight
+  label.bp4-label {
+    color: var(--bx-faint);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .bp4-form-helper-text {
+    color: var(--bx-faint);
+    font-size: 12px;
+  }
+
+  // Tags and status chips ---------------------------------------------
+  // Documents badges: 4px radius, soft tint plus matching ink, never a saturated fill
+  .bp4-tag {
+    border-radius: var(--bx-radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bx-surface-3);
+    color: var(--bx-muted);
+    min-height: 20px;
+    padding: 0 8px;
+  }
+  .bp4-tag.bp4-intent-primary {
+    background: var(--bx-blue-soft);
+    color: var(--bx-blue-ink);
+  }
+  .bp4-tag.bp4-intent-success {
+    background: var(--bx-ok-soft);
+    color: var(--bx-ok);
+  }
+  .bp4-tag.bp4-intent-warning {
+    background: var(--bx-warn-soft);
+    color: var(--bx-warn);
+  }
+  .bp4-tag.bp4-intent-danger {
+    background: var(--bx-err-soft);
+    color: var(--bx-err);
+  }
+
+  // Menus and popovers ------------------------------------------------
+  .bp4-popover2 .bp4-popover2-content,
+  .bp4-popover .bp4-popover-content,
+  .bp4-menu {
+    background: var(--bx-surface);
+    color: var(--bx-ink);
+  }
+  .bp4-popover2 .bp4-popover2-content,
+  .bp4-popover .bp4-popover-content {
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg);
+    box-shadow: var(--bx-shadow-strong);
+  }
+  .bp4-popover2 .bp4-popover2-arrow-fill,
+  .bp4-popover2 .bp4-popover2-arrow::before {
+    display: none;
+  }
+  .bp4-menu {
+    padding: 4px;
+  }
+  .bp4-menu-item {
+    border-radius: var(--bx-radius-sm);
+    padding: 6px 8px;
+    color: var(--bx-ink);
+    &:hover {
+      background: var(--bx-hover);
+      color: var(--bx-ink);
+    }
+    &.bp4-active,
+    &.bp4-active:hover {
+      background: var(--bx-blue-soft);
+      color: var(--bx-blue-ink);
+    }
+    &.bp4-disabled {
+      color: var(--bx-light);
+    }
+    .bp4-icon {
+      color: var(--bx-faint);
+    }
+  }
+  .bp4-menu-divider {
+    border-top-color: var(--bx-line);
+  }
+  .bp4-menu-header > h6 {
+    color: var(--bx-faint);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  // Dialogs, drawers, alerts -------------------------------------------
+  .bp4-overlay-backdrop {
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .bp4-dialog {
+    background: var(--bx-surface);
+    color: var(--bx-ink);
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    padding-bottom: 0;
+  }
+  .bp4-dialog-header {
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg) var(--bx-radius-lg) 0 0;
+    .bp4-heading {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--bx-ink);
+    }
+  }
+  .bp4-dialog-footer {
+    border-top: 1px solid var(--bx-line);
+  }
+  .bp4-drawer {
+    background: var(--bx-surface);
+    border-left: 1px solid var(--bx-line);
+    box-shadow: var(--bx-shadow-strong);
+  }
+  .bp4-alert {
+    background: var(--bx-surface);
+    border: 1px solid var(--bx-line);
+    border-radius: var(--bx-radius-lg);
+    box-shadow: var(--bx-shadow-strong);
+  }
+
+  // Tabs ----------------------------------------------------------------
+  .bp4-tab {
+    color: var(--bx-muted);
+    font-weight: 500;
+    &:hover {
+      color: var(--bx-ink);
+    }
+    &[aria-selected='true'] {
+      color: var(--bx-ink);
+    }
+  }
+  .bp4-tab-indicator {
+    background-color: var(--bx-blue);
+  }
+  .bp4-tab-list {
+    border-bottom-color: var(--bx-line);
+  }
+
+  // Checkbox, radio, switch ---------------------------------------------
+  .bp4-control .bp4-control-indicator {
+    background-color: var(--bx-surface-2);
+    background-image: none;
+    box-shadow: inset 0 0 0 1px var(--bx-line-strong);
+  }
+  .bp4-control input:checked ~ .bp4-control-indicator,
+  .bp4-control input:indeterminate ~ .bp4-control-indicator {
+    background-color: var(--bx-blue);
+    box-shadow: none;
+    color: #141414;
+  }
+  .bp4-control.bp4-switch input:checked ~ .bp4-control-indicator {
+    background-color: var(--bx-blue);
+  }
+  .bp4-control:hover input:checked ~ .bp4-control-indicator {
+    background-color: var(--bx-blue-ink);
+  }
+
+  // Tooltips and toasts -------------------------------------------------
+  .bp4-popover2.bp4-tooltip2 .bp4-popover2-content {
+    background: var(--bx-accent);
+    color: var(--bx-accent-ink);
+    border: 0;
+    border-radius: var(--bx-radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .bp4-toast {
+    background: var(--bx-accent);
+    color: var(--bx-accent-ink);
+    border-radius: var(--bx-radius-sm);
+    box-shadow: var(--bx-shadow-strong);
+    .bp4-button .bp4-icon,
+    .bp4-icon {
+      color: var(--bx-accent-ink);
+    }
+  }
+}

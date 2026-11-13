@@ -1,0 +1,5 @@
+// Benextai unified UI layer. Imported last in App.scss so it wins the cascade.
+// tokens.css is plain CSS, imported separately from src/index.tsx so Phase 2 hosts can reuse it.
+@import './fonts';
+@import './bridge-dark';
+@import './blueprint-dark';

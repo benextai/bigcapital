@@ -1,0 +1,94 @@
+/* Benextai design tokens (shared with Benextai Documents / erp-docs-generator).
+ *
+ * Source of truth for the unified look. Values are copied from
+ * erp-docs-generator packages/ui/src/styles.css. Names carry a `--bx-` prefix so
+ * they never clash with Bigcapital's own `--color-*` variables.
+ *
+ * Phase 0/1: the DARK set is live and bridged into Bigcapital (see bridge-dark.scss).
+ * The LIGHT set is recorded here so the later light-mode pass is only wiring;
+ * nothing reads it yet, so light mode renders exactly as before.
+ *
+ * Bigcapital applies dark mode with the `bp4-dark` class on <html> and <body>.
+ */
+
+:root {
+  --bx-font: Inter, 'Noto Sans Arabic UI', 'Noto Sans', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --bx-radius-sm: 4px; /* chips, badges, menu items */
+  --bx-radius-md: 6px; /* buttons, compact fields */
+  --bx-radius-lg: 8px; /* panels, dialogs, popovers */
+  --bx-radius-field: 8px; /* text fields at Bigcapital's compact 32px height */
+
+  /* Light set (reserved, not bridged yet). `--bx-faint` is lifted from #999 to
+     #6b6b6b so it meets WCAG AA on the light surfaces. */
+  --bx-bg: #f1f1f1;
+  --bx-surface: #ffffff;
+  --bx-surface-2: #fcfcfc;
+  --bx-surface-3: #f1f1f1;
+  --bx-ink: #333333;
+  --bx-muted: #666666;
+  --bx-faint: #6b6b6b;
+  --bx-light: #b3b3b3;
+  --bx-line: #ebebeb;
+  --bx-line-light: #f1f1f1;
+  --bx-line-strong: #d6d6d6;
+  --bx-accent: #333333;
+  --bx-accent-ink: #ffffff;
+  --bx-accent-soft: #f1f1f1;
+  --bx-blue: #4662d5;
+  --bx-blue-ink: #4159c0;
+  --bx-blue-soft: #eef2fd;
+  --bx-blue-line: #afbdf4;
+  --bx-vend: #7c3aed;
+  --bx-ok: #2e7d4f;
+  --bx-ok-soft: #e9f6ec;
+  --bx-warn: #a85f0a;
+  --bx-warn-soft: #fcefd8;
+  --bx-err: #d35452;
+  --bx-err-soft: #fbecec;
+  --bx-hover: rgba(0, 0, 0, 0.04);
+  --bx-active: rgba(0, 0, 0, 0.07);
+  --bx-focus: #4662d5;
+  --bx-paperbg: #e6e6e6;
+  --bx-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 4px rgba(0, 0, 0, 0.08);
+  --bx-shadow-strong: 2px 4px 16px rgba(0, 0, 0, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Dark set: live. `--bx-faint` #818181 already passes AA (about 4.6:1) on the dark surfaces. */
+.bp4-dark,
+body.bp4-dark {
+  --bx-bg: #141414;
+  --bx-surface: #171717;
+  --bx-surface-2: #1b1b1b;
+  --bx-surface-3: #1d1d1d;
+  --bx-ink: #ebebeb;
+  --bx-muted: #b3b3b3;
+  --bx-faint: #818181;
+  --bx-light: #666666;
+  --bx-line: #222222;
+  --bx-line-light: #1d1d1d;
+  --bx-line-strong: #484848;
+  --bx-accent: #ebebeb;
+  --bx-accent-ink: #171717;
+  --bx-accent-soft: #222222;
+  --bx-blue: #8196ee;
+  --bx-blue-ink: #9fb0f2;
+  --bx-blue-soft: #1b2549;
+  --bx-blue-line: #3e4f93;
+  --bx-vend: #a78bfa;
+  --bx-ok: #6fcf97;
+  --bx-ok-soft: #14301f;
+  --bx-warn: #e8a950;
+  --bx-warn-soft: #3a2a12;
+  --bx-err: #e0726f;
+  --bx-err-soft: #3a1c1e;
+  --bx-hover: rgba(255, 255, 255, 0.06);
+  --bx-active: rgba(255, 255, 255, 0.1);
+  --bx-focus: #8196ee;
+  --bx-paperbg: #262626;
+  --bx-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 4px rgba(0, 0, 0, 0.3);
+  --bx-shadow-strong: 2px 4px 16px rgba(0, 0, 0, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
