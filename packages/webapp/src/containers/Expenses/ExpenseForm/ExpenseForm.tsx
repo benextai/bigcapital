@@ -21,6 +21,7 @@ import { withCurrentOrganization } from '@/containers/Organization/withCurrentOr
 
 import { AppToaster, Box } from '@/components';
 import { PageForm } from '@/components/PageForm';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import {
   CreateExpenseFormSchema,
   EditExpenseFormSchema,
@@ -151,12 +152,26 @@ function ExpenseForm({
         <PageForm flex={1}>
           <PageForm.Body>
             <ExpenseFormTopBar />
-            <ExpenseFormHeader />
 
-            <Box p="18px 32px 0">
-              <ExpenseFormBody />
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Expense details">
+                <div className="txn-zone txn-zone--details">
+                  <ExpenseFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Categories">
+                <div className="txn-zone txn-zone--items">
+                  <ExpenseFormBody />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <ExpenseFormFooter />
+                </div>
+              </SettingsSection>
             </Box>
-            <ExpenseFormFooter />
           </PageForm.Body>
 
           <PageForm.Footer>

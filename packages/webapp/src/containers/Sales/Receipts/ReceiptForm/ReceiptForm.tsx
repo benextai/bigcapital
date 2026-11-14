@@ -24,7 +24,8 @@ import { withDashboardActions } from '@/containers/Dashboard/withDashboardAction
 import { withSettings } from '@/containers/Settings/withSettings';
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
 
-import { AppToaster } from '@/components';
+import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { compose, orderingLinesIndexes, transactionNumber } from '@/utils';
 import {
   transformToEditForm,
@@ -168,9 +169,26 @@ function ReceiptFormRoot({
         <PageForm flex={1}>
           <PageForm.Body>
             <ReceiptFormTopBar />
-            <ReceiptFromHeader />
-            <ReceiptItemsEntriesEditor />
-            <ReceiptFormFooter />
+
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Receipt details">
+                <div className="txn-zone txn-zone--details">
+                  <ReceiptFromHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <ReceiptItemsEntriesEditor />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <ReceiptFormFooter />
+                </div>
+              </SettingsSection>
+            </Box>
           </PageForm.Body>
 
           <PageForm.Footer>

@@ -24,6 +24,7 @@ import VendorCreditNoteFormTopBar from './VendorCreditNoteFormTopBar';
 import { useVendorCreditNoteFormContext } from './VendorCreditNoteFormProvider';
 
 import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { compose, safeSumBy, transactionNumber } from '@/utils';
 import {
   defaultVendorsCreditNote,
@@ -159,13 +160,26 @@ function VendorCreditNoteForm({
         <PageForm flex={1}>
           <PageForm.Body>
             <VendorCreditNoteFormTopBar />
-            <VendorCreditNoteFormHeader />
 
-            <Box p="18px 32px 0">
-              <VendorCreditNoteItemsEntriesEditor />
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Vendor credit details">
+                <div className="txn-zone txn-zone--details">
+                  <VendorCreditNoteFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <VendorCreditNoteItemsEntriesEditor />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <VendorCreditNoteFormFooter />
+                </div>
+              </SettingsSection>
             </Box>
-
-            <VendorCreditNoteFormFooter />
           </PageForm.Body>
 
           <PageForm.Footer>

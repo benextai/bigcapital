@@ -25,7 +25,8 @@ import MakeJournalFormTopBar from './MakeJournalFormTopBar';
 import { withSettings } from '@/containers/Settings/withSettings';
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
 
-import { AppToaster } from '@/components';
+import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { PageForm } from '@/components/PageForm';
 import { compose, orderingLinesIndexes, transactionNumber } from '@/utils';
 import {
@@ -188,9 +189,26 @@ function MakeJournalEntriesForm({
           <PageForm flex={1}>
             <PageForm.Body>
               <MakeJournalFormTopBar />
-              <MakeJournalEntriesHeader />
-              <MakeJournalEntriesField />
-              <MakeJournalFormFooter />
+
+              <Box className="txn-panels" p="20px 32px 28px">
+                <SettingsSection icon="document" title="Journal details">
+                  <div className="txn-zone txn-zone--details">
+                    <MakeJournalEntriesHeader />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="th-list" title="Entries">
+                  <div className="txn-zone txn-zone--items">
+                    <MakeJournalEntriesField />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="annotation" title="Notes &amp; totals">
+                  <div className="txn-zone txn-zone--footer">
+                    <MakeJournalFormFooter />
+                  </div>
+                </SettingsSection>
+              </Box>
             </PageForm.Body>
 
             <PageForm.Footer>

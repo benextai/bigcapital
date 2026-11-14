@@ -24,7 +24,8 @@ import {
   EditPaymentReceiveFormSchema,
   CreatePaymentReceiveFormSchema,
 } from './PaymentReceiveForm.schema';
-import { AppToaster } from '@/components';
+import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { transactionNumber, compose } from '@/utils';
 
 import { usePaymentReceiveFormContext } from './PaymentReceiveFormProvider';
@@ -180,9 +181,26 @@ function PaymentReceiveFormRoot({
           <PaymentReceiveInnerProvider>
             <PageForm.Body>
               <PaymentReceiveFormTopBar />
-              <PaymentReceiveHeader />
-              <PaymentReceiveFormBody />
-              <PaymentReceiveFormFooter />
+
+              <Box className="txn-panels" p="20px 32px 28px">
+                <SettingsSection icon="document" title="Payment details">
+                  <div className="txn-zone txn-zone--details">
+                    <PaymentReceiveHeader />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="th-list" title="Invoices">
+                  <div className="txn-zone txn-zone--items">
+                    <PaymentReceiveFormBody />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="annotation" title="Notes &amp; totals">
+                  <div className="txn-zone txn-zone--footer">
+                    <PaymentReceiveFormFooter />
+                  </div>
+                </SettingsSection>
+              </Box>
             </PageForm.Body>
 
             <PageForm.Footer>

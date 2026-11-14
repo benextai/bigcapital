@@ -16,6 +16,7 @@ import PaymentMadeFooter from './PaymentMadeFooter';
 import PaymentMadeFormBody from './PaymentMadeFormBody';
 import PaymentMadeFormTopBar from './PaymentMadeFormTopBar';
 import { PaymentMadeDialogs } from './PaymentMadeDialogs';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 
 import { PaymentMadeInnerProvider } from './PaymentMadeInnerProvider';
 import { usePaymentMadeFormContext } from './PaymentMadeFormProvider';
@@ -165,12 +166,26 @@ function PaymentMadeForm({
           <PageForm.Body>
             <PaymentMadeInnerProvider>
               <PaymentMadeFormTopBar />
-              <PaymentMadeHeader />
 
-              <Box p="18px 32px 0">
-                <PaymentMadeFormBody />
+              <Box className="txn-panels" p="20px 32px 28px">
+                <SettingsSection icon="document" title="Payment details">
+                  <div className="txn-zone txn-zone--details">
+                    <PaymentMadeHeader />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="th-list" title="Bills">
+                  <div className="txn-zone txn-zone--items">
+                    <PaymentMadeFormBody />
+                  </div>
+                </SettingsSection>
+
+                <SettingsSection icon="annotation" title="Notes &amp; totals">
+                  <div className="txn-zone txn-zone--footer">
+                    <PaymentMadeFooter />
+                  </div>
+                </SettingsSection>
               </Box>
-              <PaymentMadeFooter />
             </PaymentMadeInnerProvider>
           </PageForm.Body>
 

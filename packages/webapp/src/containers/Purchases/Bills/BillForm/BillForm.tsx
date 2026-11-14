@@ -18,6 +18,7 @@ import BillFormTopBar from './BillFormTopBar';
 
 import { AppToaster, Box } from '@/components';
 import { PageForm } from '@/components/PageForm';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { useBillFormContext } from './BillFormProvider';
 import { compose, safeSumBy } from '@/utils';
 import {
@@ -130,13 +131,27 @@ function BillForm({
         <PageForm flex={1}>
           <PageForm.Body>
             <BillFormTopBar />
-            <BillFormHeader />
 
-            <Box p="18px 32px 0">
-              <BillFormEntriesActions />
-              <BillItemsEntriesEditor />
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Bill details">
+                <div className="txn-zone txn-zone--details">
+                  <BillFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <BillFormEntriesActions />
+                  <BillItemsEntriesEditor />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <BillFormFooter />
+                </div>
+              </SettingsSection>
             </Box>
-            <BillFormFooter />
           </PageForm.Body>
 
           <PageForm.Footer>

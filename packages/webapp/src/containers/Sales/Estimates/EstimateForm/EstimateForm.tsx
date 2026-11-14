@@ -25,7 +25,8 @@ import {
 import { withSettings } from '@/containers/Settings/withSettings';
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
 
-import { AppToaster } from '@/components';
+import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { compose, transactionNumber, orderingLinesIndexes } from '@/utils';
 import { useEstimateFormContext } from './EstimateFormProvider';
 import {
@@ -166,9 +167,26 @@ function EstimateForm({
         <PageForm flex={1}>
           <PageForm.Body>
             <EstimtaeFormTopBar />
-            <EstimateFormHeader />
-            <EstimateItemsEntriesField />
-            <EstimateFormFooter />
+
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Estimate details">
+                <div className="txn-zone txn-zone--details">
+                  <EstimateFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <EstimateItemsEntriesField />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <EstimateFormFooter />
+                </div>
+              </SettingsSection>
+            </Box>
           </PageForm.Body>
 
           <PageForm.Footer>

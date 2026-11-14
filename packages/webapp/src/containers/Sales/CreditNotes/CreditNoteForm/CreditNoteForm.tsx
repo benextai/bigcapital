@@ -19,7 +19,8 @@ import CreditNoteFloatingActions from './CreditNoteFloatingActions';
 import CreditNoteFormDialogs from './CreditNoteFormDialogs';
 import CreditNoteFormTopBar from './CreditNoteFormTopBar';
 
-import { AppToaster } from '@/components';
+import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 
 import { useCreditNoteFormContext } from './CreditNoteFormProvider';
 import {
@@ -167,9 +168,26 @@ function CreditNoteForm({
         <PageForm flex="1">
           <PageForm.Body>
             <CreditNoteFormTopBar />
-            <CreditNoteFormHeader />
-            <CreditNoteItemsEntriesEditorField />
-            <CreditNoteFormFooter />
+
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Credit note details">
+                <div className="txn-zone txn-zone--details">
+                  <CreditNoteFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <CreditNoteItemsEntriesEditorField />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <CreditNoteFormFooter />
+                </div>
+              </SettingsSection>
+            </Box>
           </PageForm.Body>
 
           <PageForm.Footer>

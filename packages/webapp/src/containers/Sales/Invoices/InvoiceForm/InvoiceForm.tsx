@@ -23,6 +23,7 @@ import { withSettings } from '@/containers/Settings/withSettings';
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
 
 import { AppToaster, Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { compose, orderingLinesIndexes, transactionNumber } from '@/utils';
 import { useInvoiceFormContext } from './InvoiceFormProvider';
 import { InvoiceFormActions } from './InvoiceFormActions';
@@ -177,13 +178,27 @@ function InvoiceFormRoot({
         <PageForm flex={1}>
           <PageForm.Body>
             <InvoiceFormTopBar />
-            <InvoiceFormHeader />
 
-            <Box p="18px 32px 0">
-              <InvoiceFormActions />
-              <InvoiceItemsEntriesEditorField />
+            <Box className="txn-panels" p="20px 32px 28px">
+              <SettingsSection icon="document" title="Invoice details">
+                <div className="txn-zone txn-zone--details">
+                  <InvoiceFormHeader />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="th-list" title="Items">
+                <div className="txn-zone txn-zone--items">
+                  <InvoiceFormActions />
+                  <InvoiceItemsEntriesEditorField />
+                </div>
+              </SettingsSection>
+
+              <SettingsSection icon="annotation" title="Notes &amp; totals">
+                <div className="txn-zone txn-zone--footer">
+                  <InvoiceFormFooter />
+                </div>
+              </SettingsSection>
             </Box>
-            <InvoiceFormFooter />
           </PageForm.Body>
 
           <PageForm.Footer>
