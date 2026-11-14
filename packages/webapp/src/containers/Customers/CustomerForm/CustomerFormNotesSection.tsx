@@ -8,7 +8,7 @@ export function CustomerFormNotesSection() {
   return (
     <SettingsGrid>
       <SettingsFull>
-        <FFormGroup name={'note'} label={<T id={'note'} />} fill>
+        <FFormGroup name={'note'} label={<T id={'note'} />}>
           <FTextArea name={'note'} fill />
         </FFormGroup>
       </SettingsFull>
