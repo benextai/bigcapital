@@ -10,7 +10,7 @@ export default function ReceiptItemsEntriesEditor({ defaultReceipt }) {
   const { items } = useReceiptFormContext();
 
   return (
-    <x.div p="18px 32px 0">
+    <x.div>
       <FastField
         name={'entries'}
         items={items}

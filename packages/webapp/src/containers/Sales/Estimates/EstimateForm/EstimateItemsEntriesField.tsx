@@ -13,7 +13,7 @@ export default function EstimateFormItemsEntriesField() {
   const { items } = useEstimateFormContext();
 
   return (
-    <x.div p="18px 32px 0">
+    <x.div >
       <FastField
         name={'entries'}
         items={items}

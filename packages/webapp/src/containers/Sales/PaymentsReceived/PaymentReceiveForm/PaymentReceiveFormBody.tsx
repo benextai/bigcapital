@@ -9,7 +9,7 @@ import { Box } from '@/components';
  */
 export default function PaymentReceiveFormBody() {
   return (
-    <Box p="18px 32px 0">
+    <Box >
       <FastField name={'entries'}>
         {({ form: { values, setFieldValue }, field: { value } }) => (
           <PaymentReceiveItemsTable

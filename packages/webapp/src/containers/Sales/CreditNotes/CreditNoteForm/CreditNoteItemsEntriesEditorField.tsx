@@ -13,7 +13,7 @@ export default function CreditNoteItemsEntriesEditorField() {
   const { items } = useCreditNoteFormContext();
 
   return (
-    <Box p="18px 32px 0">
+    <Box >
       <FastField
         name={'entries'}
         items={items}
