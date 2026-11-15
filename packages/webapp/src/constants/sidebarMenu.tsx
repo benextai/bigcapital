@@ -40,6 +40,20 @@ export const SidebarMenu = [
     matchExact: true,
   },
   // ---------------
+  // # Projects & documents (Benextai Documents, containers/Documents)
+  // ---------------
+  {
+    text: 'Projects & documents',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      { text: 'Board', href: '/documents#/board', type: ISidebarMenuItemType.Link },
+      { text: 'Quotations', href: '/documents#/list/quote', type: ISidebarMenuItemType.Link },
+      { text: 'Purchase orders', href: '/documents#/list/po', type: ISidebarMenuItemType.Link },
+      { text: 'Invoice documents', href: '/documents#/list/invoice', type: ISidebarMenuItemType.Link },
+      { text: 'Document settings', href: '/documents#/settings', type: ISidebarMenuItemType.Link },
+    ],
+  },
+  // ---------------
   // # Sales & Inventory
   // ---------------
   {

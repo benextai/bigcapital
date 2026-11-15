@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import '@/style/pages/Vendors/List.scss';
 
 import { DashboardPageContent } from '@/components';
+import { BxDocs, useNoHash } from '@/containers/Documents/BxDocs';
 
 import { VendorsListProvider } from './VendorsListProvider';
 import VendorActionsBar from './VendorActionsBar';
@@ -27,6 +28,8 @@ function VendorsList({
   resetVendorsSelectedRows,
 }) {
   // Resets the vendors table state once the page unmount.
+  useNoHash();
+
   useEffect(
     () => () => {
       resetVendorsTableState();
@@ -43,6 +46,8 @@ function VendorsList({
       <VendorActionsBar />
 
       <DashboardPageContent>
+        {/* where the projects stand, in money (Benextai Documents) */}
+        <BxDocs route="#/stats/vendor" className="bx-docs-stats" />
         <VendorsTable />
       </DashboardPageContent>
     </VendorsListProvider>

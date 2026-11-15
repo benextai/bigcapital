@@ -1,0 +1,24 @@
+// Benextai Documents (<bx-docs>, containers/Documents) inside the dashboard page. The app brings its own `.bx`-scoped styles.
+.bx-docs-host {
+  display: block;
+  min-height: calc(100vh - 120px);
+}
+.bx-docs-loading {
+  margin: 80px auto;
+}
+.bx-docs-unavailable {
+  margin: 48px auto;
+  max-width: 520px;
+  padding: 16px 20px;
+  border: 1px solid var(--bx-line, #e1e1e1);
+  border-radius: 8px;
+  color: var(--bx-muted, #666);
+}
+// the money tiles above Customers / Vendors, and a contact's projects in its details drawer
+.bx-docs-stats {
+  display: block;
+  padding: 16px 20px 4px;
+}
+.bx-docs-drawer {
+  display: block;
+}

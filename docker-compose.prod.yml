@@ -8,6 +8,7 @@ services:
     depends_on:
       - server
       - webapp
+      - docs
     ports:
       - '${PUBLIC_PROXY_PORT:-80}:80'
       - '${PUBLIC_PROXY_SSL_PORT:-443}:443'
@@ -69,6 +70,8 @@ services:
 
       # Authentication
       - JWT_SECRET=${JWT_SECRET}
+      # the server reads APP_JWT_SECRET (falls back to a public default when unset); the docs service checks sessions with the same one
+      - APP_JWT_SECRET=${APP_JWT_SECRET}
 
       # Application
       - BASE_URL=${BASE_URL}
@@ -127,6 +130,36 @@ services:
       - STRIPE_PAYMENT_CLIENT_ID=${STRIPE_PAYMENT_CLIENT_ID}
       - STRIPE_PAYMENT_WEBHOOKS_SECRET=${STRIPE_PAYMENT_WEBHOOKS_SECRET}
       - STRIPE_PAYMENT_REDIRECT_URL=${STRIPE_PAYMENT_REDIRECT_URL}
+
+  # Benextai Documents (erp-docs-generator in host mode): quotations, POs, invoices and the project board, stored in each
+  # organization's own tenant database (BX_* tables from the tenant migrations). Reached through the proxy at /docs/.
+  docs:
+    container_name: bigcapital-docs
+    image: ${BX_DOCS_IMAGE:-benextai/docs:latest}
+    build:
+      context: ${BX_DOCS_SOURCE:-../erp-docs-generator}
+    expose:
+      - '8787'
+    environment:
+      - BX_HOST=0.0.0.0
+      - BX_BIGCAPITAL_URL=http://server:3000
+      - BX_BIGCAPITAL_DB_HOST=mysql
+      - BX_BIGCAPITAL_DB_USER=${DB_USER}
+      - BX_BIGCAPITAL_DB_PASSWORD=${DB_PASSWORD}
+      - BX_BIGCAPITAL_SYSTEM_DB=${SYSTEM_DB_NAME}
+      - BX_BIGCAPITAL_TENANT_PREFIX=${TENANT_DB_NAME_PERFIX}
+      - BX_BIGCAPITAL_JWT_SECRET=${APP_JWT_SECRET}
+      - BX_MINIO_ENDPOINT=${S3_ENDPOINT}
+      - BX_MINIO_ACCESS_KEY=${S3_ACCESS_KEY_ID}
+      - BX_MINIO_SECRET_KEY=${S3_SECRET_ACCESS_KEY}
+      - BX_MINIO_BUCKET=${BX_DOCS_BUCKET:-bx-docs}
+      - BX_LOG_FORMAT=json
+    depends_on:
+      - server
+      - mysql
+    restart: on-failure
+    networks:
+      - bigcapital_network
 
   database_migration:
     container_name: bigcapital-database-migration

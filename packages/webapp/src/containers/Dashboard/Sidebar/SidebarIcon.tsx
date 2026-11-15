@@ -3,6 +3,21 @@ import React from 'react';
 
 // Outline icons (24px grid, 1.6 stroke) drawn in the same style as Benextai Documents.
 const PATHS = {
+  board: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M8 7v7" />
+      <path d="M12 7v4" />
+      <path d="M16 7v9" />
+    </>
+  ),
+  quote: (
+    <>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <path d="m9 15 2 2 4-4" />
+    </>
+  ),
   home: (
     <>
       <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -91,7 +106,15 @@ const BY_OVERLAY_ID = {
   Expenses: 'expenses',
   Reports: 'reports',
 };
-const BY_HREF = { '/': 'home', '/preferences': 'settings' };
+const BY_HREF = {
+  '/': 'home',
+  '/preferences': 'settings',
+  '/documents#/board': 'board',
+  '/documents#/list/quote': 'quote',
+  '/documents#/list/po': 'purchases',
+  '/documents#/list/invoice': 'sales',
+  '/documents#/settings': 'settings',
+};
 
 /**
  * Icon element for a sidebar menu item, or undefined when it has none.

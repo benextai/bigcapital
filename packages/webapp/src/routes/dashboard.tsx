@@ -584,6 +584,13 @@ export const getDashboardRoutes = () => [
     subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
   },
   {
+    path: `/documents`,
+    component: lazy(() => import('@/containers/Documents/DocumentsPage')),
+    breadcrumb: 'Projects & documents',
+    pageTitle: 'Projects & documents',
+    subscriptionActive: [SUBSCRIPTION_TYPE.MAIN],
+  },
+  {
     path: `/customers`,
     component: lazy(
       () => import('@/containers/Customers/CustomersLanding/CustomersList'),
