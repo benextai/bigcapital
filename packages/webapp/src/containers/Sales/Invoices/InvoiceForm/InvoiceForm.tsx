@@ -191,9 +191,6 @@ function InvoiceFormRoot({
                   <InvoiceFormActions />
                   <InvoiceItemsEntriesEditorField />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <InvoiceFormFooter />
                 </div>

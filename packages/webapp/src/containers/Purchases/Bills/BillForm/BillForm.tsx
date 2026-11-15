@@ -144,9 +144,6 @@ function BillForm({
                   <BillFormEntriesActions />
                   <BillItemsEntriesEditor />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <BillFormFooter />
                 </div>

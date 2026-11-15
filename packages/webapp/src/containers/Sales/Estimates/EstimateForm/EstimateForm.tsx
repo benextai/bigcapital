@@ -179,9 +179,6 @@ function EstimateForm({
                 <div className="txn-zone txn-zone--items">
                   <EstimateItemsEntriesField />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <EstimateFormFooter />
                 </div>

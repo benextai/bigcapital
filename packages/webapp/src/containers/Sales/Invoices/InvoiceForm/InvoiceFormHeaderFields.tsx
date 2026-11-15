@@ -19,6 +19,7 @@ import {
   Icon,
   FDateInput,
 } from '@/components';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { customerNameFieldShouldUpdate } from './utils';
 
 import { useInvoiceFormContext } from './InvoiceFormProvider';
@@ -68,64 +69,66 @@ export default function InvoiceFormHeaderFields() {
       {/* ----------- Exchange rate ----------- */}
       <InvoiceExchangeRateInputField />
 
-      {/* ----------- Invoice date ----------- */}
-      <FFormGroup
-        name={'invoice_date'}
-        label={<T id={'invoice_date'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline
-        fastField
-      >
-        <FDateInput
+      {/* ----------- Dates: invoice date + due date (same line) ----------- */}
+      <SettingsGrid>
+        <FFormGroup
           name={'invoice_date'}
-          formatDate={(date) => date.toLocaleDateString()}
-          parseDate={(str) => new Date(str)}
-          popoverProps={{
-            position: Position.BOTTOM_LEFT,
-            minimal: true,
-            fill: true,
-          }}
-          inputProps={{
-            leftIcon: <Icon icon={'date-range'} />,
-          }}
-          fill
+          label={<T id={'invoice_date'} />}
+          labelInfo={<FieldRequiredHint />}
+          inline
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'invoice_date'}
+            formatDate={(date) => date.toLocaleDateString()}
+            parseDate={(str) => new Date(str)}
+            popoverProps={{
+              position: Position.BOTTOM_LEFT,
+              minimal: true,
+              fill: true,
+            }}
+            inputProps={{
+              leftIcon: <Icon icon={'date-range'} />,
+            }}
+            fill
+            fastField
+          />
+        </FFormGroup>
 
-      {/* ----------- Due date ----------- */}
-      <FFormGroup
-        name={'due_date'}
-        label={<T id={'due_date'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline
-        fastField
-      >
-        <FDateInput
+        <FFormGroup
           name={'due_date'}
-          formatDate={(date) => date.toLocaleDateString()}
-          parseDate={(str) => new Date(str)}
-          popoverProps={{
-            position: Position.BOTTOM_LEFT,
-            minimal: true,
-            fill: true,
-          }}
-          inputProps={{
-            leftIcon: <Icon icon={'date-range'} />,
-            fill: true,
-          }}
-          fill
+          label={<T id={'due_date'} />}
+          labelInfo={<FieldRequiredHint />}
+          inline
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'due_date'}
+            formatDate={(date) => date.toLocaleDateString()}
+            parseDate={(str) => new Date(str)}
+            popoverProps={{
+              position: Position.BOTTOM_LEFT,
+              minimal: true,
+              fill: true,
+            }}
+            inputProps={{
+              leftIcon: <Icon icon={'date-range'} />,
+              fill: true,
+            }}
+            fill
+            fastField
+          />
+        </FFormGroup>
+      </SettingsGrid>
 
-      {/* ----------- Invoice number ----------- */}
-      <InvoiceFormInvoiceNumberField />
+      {/* ----------- Invoice number + reference (same line) ----------- */}
+      <SettingsGrid>
+        <InvoiceFormInvoiceNumberField />
 
-      {/* ----------- Reference ----------- */}
-      <FFormGroup name={'reference_no'} label={<T id={'reference'} />} inline>
-        <FInputGroup name={'reference_no'} minimal={true} />
-      </FFormGroup>
+        <FFormGroup name={'reference_no'} label={<T id={'reference'} />} inline>
+          <FInputGroup name={'reference_no'} minimal={true} />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/*------------ Project name -----------*/}
       <FeatureCan feature={Features.Projects}>

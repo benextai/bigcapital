@@ -16,6 +16,7 @@ import {
   Stack,
   FDateInput,
 } from '@/components';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { customersFieldShouldUpdate } from './utils';
 import { Features } from '@/constants';
 import { ProjectsSelect } from '@/containers/Projects/components';
@@ -62,56 +63,58 @@ export default function EstimateFormHeader() {
       {/* ----------- Exchange Rate ----------- */}
       <EstimateExchangeRateInputField />
 
-      {/* ----------- Estimate Date ----------- */}
-      <FFormGroup
-        name={'estimate_date'}
-        label={<T id={'estimate_date'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline
-        fastField
-      >
-        <FDateInput
+      {/* ----------- Estimate & expiration dates (same line) ----------- */}
+      <SettingsGrid>
+        <FFormGroup
           name={'estimate_date'}
-          formatDate={(date) => date.toLocaleDateString()}
-          parseDate={(str) => new Date(str)}
-          popoverProps={{ position: Position.BOTTOM_LEFT, minimal: true }}
-          inputProps={{
-            leftIcon: <Icon icon={'date-range'} />,
-            fill: true,
-          }}
-          fill
+          label={<T id={'estimate_date'} />}
+          labelInfo={<FieldRequiredHint />}
+          inline
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'estimate_date'}
+            formatDate={(date) => date.toLocaleDateString()}
+            parseDate={(str) => new Date(str)}
+            popoverProps={{ position: Position.BOTTOM_LEFT, minimal: true }}
+            inputProps={{
+              leftIcon: <Icon icon={'date-range'} />,
+              fill: true,
+            }}
+            fill
+            fastField
+          />
+        </FFormGroup>
 
-      {/* ----------- Expiration date ----------- */}
-      <FFormGroup
-        name={'expiration_date'}
-        label={<T id={'expiration_date'} />}
-        inline
-        fastField
-      >
-        <FDateInput
+        <FFormGroup
           name={'expiration_date'}
-          formatDate={(date) => date.toLocaleDateString()}
-          parseDate={(str) => new Date(str)}
-          popoverProps={{ position: Position.BOTTOM_LEFT, minimal: true }}
-          inputProps={{
-            leftIcon: <Icon icon={'date-range'} />,
-            fill: true,
-          }}
-          fill
+          label={<T id={'expiration_date'} />}
+          inline
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'expiration_date'}
+            formatDate={(date) => date.toLocaleDateString()}
+            parseDate={(str) => new Date(str)}
+            popoverProps={{ position: Position.BOTTOM_LEFT, minimal: true }}
+            inputProps={{
+              leftIcon: <Icon icon={'date-range'} />,
+              fill: true,
+            }}
+            fill
+            fastField
+          />
+        </FFormGroup>
+      </SettingsGrid>
 
-      {/* ----------- Estimate number ----------- */}
-      <EstimateFormEstimateNumberField />
+      {/* ----------- Estimate number + reference (same line) ----------- */}
+      <SettingsGrid>
+        <EstimateFormEstimateNumberField />
 
-      {/* ----------- Reference ----------- */}
-      <FFormGroup name={'reference'} label={<T id={'reference'} />} inline fill>
-        <FInputGroup name={'reference'} minimal={true} />
-      </FFormGroup>
+        <FFormGroup name={'reference'} label={<T id={'reference'} />} inline fill>
+          <FInputGroup name={'reference'} minimal={true} />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/*------------ Project name -----------*/}
       <FeatureCan feature={Features.Projects}>

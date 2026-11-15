@@ -172,9 +172,6 @@ function VendorCreditNoteForm({
                 <div className="txn-zone txn-zone--items">
                   <VendorCreditNoteItemsEntriesEditor />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <VendorCreditNoteFormFooter />
                 </div>

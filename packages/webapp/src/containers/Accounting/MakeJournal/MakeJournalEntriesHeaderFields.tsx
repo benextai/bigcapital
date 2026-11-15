@@ -19,6 +19,7 @@ import {
   FDateInput,
   Stack,
 } from '@/components';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useMakeJournalFormContext } from './MakeJournalProvider';
 import { JournalExchangeRateInputField } from './components';
 import { MakeJournalTransactionNoField } from './MakeJournalTransactionNoField';
@@ -76,24 +77,26 @@ export default function MakeJournalEntriesHeader({}) {
         />
       </FFormGroup>
 
-      {/*------------ Journal number -----------*/}
-      <MakeJournalTransactionNoField />
+      {/*------------ Journal number + reference (same line) -----------*/}
+      <SettingsGrid>
+        <MakeJournalTransactionNoField />
 
-      {/*------------ Reference -----------*/}
-      <FFormGroup
-        name={'reference'}
-        label={<T id={'reference'} />}
-        labelInfo={
-          <Hint
-            content={<T id={'journal_reference_hint'} />}
-            position={Position.RIGHT}
-          />
-        }
-        inline
-        fastField
-      >
-        <FInputGroup name={'reference'} minimal fill />
-      </FFormGroup>
+        {/*------------ Reference -----------*/}
+        <FFormGroup
+          name={'reference'}
+          label={<T id={'reference'} />}
+          labelInfo={
+            <Hint
+              content={<T id={'journal_reference_hint'} />}
+              position={Position.RIGHT}
+            />
+          }
+          inline
+          fastField
+        >
+          <FInputGroup name={'reference'} minimal fill />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/*------------ Journal type  -----------*/}
       <FFormGroup

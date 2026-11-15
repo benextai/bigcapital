@@ -35,6 +35,7 @@ import {
 } from '@/components';
 import { usePaymentReceiveFormContext } from './PaymentReceiveFormProvider';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { ProjectsSelect } from '@/containers/Projects/components';
 import {
   PaymentReceiveExchangeRateInputField,
@@ -180,8 +181,20 @@ export default function PaymentReceiveHeaderFields() {
         )}
       </FFormGroup>
 
-      {/* ------------ Payment receive no. ------------ */}
-      <PaymentReceivePaymentNoField />
+      {/* ------------ Payment receive no. + reference (same line) ------------ */}
+      <SettingsGrid>
+        <PaymentReceivePaymentNoField />
+
+        {/* ------------ Reference No. ------------ */}
+        <FFormGroup
+          name={'reference_no'}
+          label={<T id={'reference'} />}
+          inline
+          fastField
+        >
+          <InputGroup name={'reference_no'} minimal fastField />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/* ------------ Deposit account ------------ */}
       <FFormGroup
@@ -207,16 +220,6 @@ export default function PaymentReceiveHeaderFields() {
           fastField={true}
           fill={true}
         />
-      </FFormGroup>
-
-      {/* ------------ Reference No. ------------ */}
-      <FFormGroup
-        name={'reference_no'}
-        label={<T id={'reference'} />}
-        inline
-        fastField
-      >
-        <InputGroup name={'reference_no'} minimal fastField />
       </FFormGroup>
 
       {/*------------ Project name -----------*/}

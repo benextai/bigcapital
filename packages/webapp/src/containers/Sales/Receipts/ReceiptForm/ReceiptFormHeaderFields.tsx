@@ -22,6 +22,7 @@ import {
   Stack,
   FDateInput,
 } from '@/components';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { ProjectsSelect } from '@/containers/Projects/components';
 import { useReceiptFormContext } from './ReceiptFormProvider';
 import { accountsFieldShouldUpdate, customersFieldShouldUpdate } from './utils';
@@ -112,17 +113,18 @@ export default function ReceiptFormHeader() {
         />
       </FFormGroup>
 
-      {/* ----------- Receipt number ----------- */}
-      <ReceiptFormReceiptNumberField />
+      {/* ----------- Receipt number + reference (same line) ----------- */}
+      <SettingsGrid>
+        <ReceiptFormReceiptNumberField />
 
-      {/* ----------- Reference ----------- */}
-      <FFormGroup
-        label={<T id={'reference'} />}
-        inline={true}
-        name={'reference_no'}
-      >
-        <FInputGroup minimal={true} name={'reference_no'} />
-      </FFormGroup>
+        <FFormGroup
+          label={<T id={'reference'} />}
+          inline={true}
+          name={'reference_no'}
+        >
+          <FInputGroup minimal={true} name={'reference_no'} />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/*------------ Project name -----------*/}
       <FeatureCan feature={Features.Projects}>

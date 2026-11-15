@@ -201,9 +201,6 @@ function MakeJournalEntriesForm({
                   <div className="txn-zone txn-zone--items">
                     <MakeJournalEntriesField />
                   </div>
-                </SettingsSection>
-
-                <SettingsSection icon="annotation" title="Notes &amp; totals">
                   <div className="txn-zone txn-zone--footer">
                     <MakeJournalFormFooter />
                   </div>

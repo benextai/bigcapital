@@ -178,9 +178,6 @@ function PaymentMadeForm({
                   <div className="txn-zone txn-zone--items">
                     <PaymentMadeFormBody />
                   </div>
-                </SettingsSection>
-
-                <SettingsSection icon="annotation" title="Notes &amp; totals">
                   <div className="txn-zone txn-zone--footer">
                     <PaymentMadeFooter />
                   </div>

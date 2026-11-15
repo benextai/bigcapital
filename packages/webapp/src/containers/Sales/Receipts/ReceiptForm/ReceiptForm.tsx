@@ -181,9 +181,6 @@ function ReceiptFormRoot({
                 <div className="txn-zone txn-zone--items">
                   <ReceiptItemsEntriesEditor />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <ReceiptFormFooter />
                 </div>

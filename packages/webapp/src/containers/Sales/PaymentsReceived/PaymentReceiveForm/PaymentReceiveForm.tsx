@@ -193,9 +193,6 @@ function PaymentReceiveFormRoot({
                   <div className="txn-zone txn-zone--items">
                     <PaymentReceiveFormBody />
                   </div>
-                </SettingsSection>
-
-                <SettingsSection icon="annotation" title="Notes &amp; totals">
                   <div className="txn-zone txn-zone--footer">
                     <PaymentReceiveFormFooter />
                   </div>

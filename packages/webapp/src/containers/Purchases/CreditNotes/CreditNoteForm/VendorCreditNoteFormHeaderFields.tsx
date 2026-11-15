@@ -31,6 +31,7 @@ import {
   useObserveVendorCreditNoSettings,
 } from './utils';
 
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useVendorCreditNoteFormContext } from './VendorCreditNoteFormProvider';
 import { VendorCreditNoteExchangeRateInputField } from './components';
 import {
@@ -131,42 +132,44 @@ function VendorCreditNoteFormHeaderFields({
         />
       </FFormGroup>
 
-      {/* ----------- Vendor Credit No # ----------- */}
-      <FFormGroup
-        name={'vendor_credit_number'}
-        label={<T id={'credit_note.label_credit_note'} />}
-        inline={true}
-        labelInfo={<FieldRequiredHint />}
-        fastField
-      >
-        <ControlGroup fill={true}>
-          <FInputGroup
-            name={'vendor_credit_number'}
-            minimal={true}
-            asyncControl={true}
-            onBlur={handleVendorCreditNoBlur}
-            fastField
-          />
-          <InputPrependButton
-            buttonProps={{
-              onClick: handleVendorCreditNumberChange,
-              icon: <Icon icon={'settings-18'} />,
-            }}
-            tooltip={true}
-            tooltipProps={{
-              content: (
-                <T id={'setting_your_auto_generated_vendor_credit_number'} />
-              ),
-              position: Position.BOTTOM_LEFT,
-            }}
-          />
-        </ControlGroup>
-      </FFormGroup>
+      <SettingsGrid>
+        {/* ----------- Vendor Credit No # ----------- */}
+        <FFormGroup
+          name={'vendor_credit_number'}
+          label={<T id={'credit_note.label_credit_note'} />}
+          inline={true}
+          labelInfo={<FieldRequiredHint />}
+          fastField
+        >
+          <ControlGroup fill={true}>
+            <FInputGroup
+              name={'vendor_credit_number'}
+              minimal={true}
+              asyncControl={true}
+              onBlur={handleVendorCreditNoBlur}
+              fastField
+            />
+            <InputPrependButton
+              buttonProps={{
+                onClick: handleVendorCreditNumberChange,
+                icon: <Icon icon={'settings-18'} />,
+              }}
+              tooltip={true}
+              tooltipProps={{
+                content: (
+                  <T id={'setting_your_auto_generated_vendor_credit_number'} />
+                ),
+                position: Position.BOTTOM_LEFT,
+              }}
+            />
+          </ControlGroup>
+        </FFormGroup>
 
-      {/* ----------- Reference ----------- */}
-      <FFormGroup name={'reference_no'} label={<T id={'reference_no'} />} inline={true} fastField>
-        <FInputGroup name={'reference_no'} minimal={true} fastField />
-      </FFormGroup>
+        {/* ----------- Reference ----------- */}
+        <FFormGroup name={'reference_no'} label={<T id={'reference_no'} />} inline={true} fastField>
+          <FInputGroup name={'reference_no'} minimal={true} fastField />
+        </FFormGroup>
+      </SettingsGrid>
     </Stack>
   );
 }

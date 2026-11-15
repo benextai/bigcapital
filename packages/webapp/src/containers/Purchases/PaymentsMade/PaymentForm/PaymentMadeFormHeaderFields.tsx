@@ -39,6 +39,7 @@ import {
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
 import { usePaymentMadeFormContext } from './PaymentMadeFormProvider';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { PaymentMadeExchangeRateInputField } from './components';
 import {
   momentFormatter,
@@ -166,15 +167,27 @@ function PaymentMadeFormHeaderFields({ organization: { base_currency } }) {
         )}
       </FFormGroup>
 
-      {/* ------------ Payment number ------------ */}
-      <FFormGroup
-        name={'payment_number'}
-        label={<T id={'payment_no'} />}
-        inline={true}
-        fastField
-      >
-        <FInputGroup name={'payment_number'} minimal={true} fastField />
-      </FFormGroup>
+      {/* ------------ Payment number + reference (same line) ------------ */}
+      <SettingsGrid>
+        <FFormGroup
+          name={'payment_number'}
+          label={<T id={'payment_no'} />}
+          inline={true}
+          fastField
+        >
+          <FInputGroup name={'payment_number'} minimal={true} fastField />
+        </FFormGroup>
+
+        {/* ------------ Reference ------------ */}
+        <FFormGroup
+          name={'reference'}
+          label={<T id={'reference'} />}
+          inline={true}
+          fastField
+        >
+          <FInputGroup name={'reference'} minimal={true} fastField />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/* ------------ Payment account ------------ */}
       <FFormGroup
@@ -200,16 +213,6 @@ function PaymentMadeFormHeaderFields({ organization: { base_currency } }) {
           fastField={true}
           fill={true}
         />
-      </FFormGroup>
-
-      {/* ------------ Reference ------------ */}
-      <FFormGroup
-        name={'reference'}
-        label={<T id={'reference'} />}
-        inline={true}
-        fastField
-      >
-        <FInputGroup name={'reference'} minimal={true} fastField />
       </FFormGroup>
     </Stack>
   );

@@ -18,6 +18,7 @@ import {
   FInputGroup,
 } from '@/components';
 
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useBillFormContext } from './BillFormProvider';
 import { vendorsFieldShouldUpdate } from './utils';
 import {
@@ -71,66 +72,70 @@ function BillFormHeader() {
         formGroupProps={{ label: ' ', inline: true }}
       />
 
-      {/* ------- Bill date ------- */}
-      <FFormGroup
-        name={'bill_date'}
-        label={<T id={'bill_date'} />}
-        inline
-        labelInfo={<FieldRequiredHint />}
-        className={classNames(CLASSES.FILL)}
-        fastField
-      >
-        <FDateInput
+      <SettingsGrid>
+        {/* ------- Bill date ------- */}
+        <FFormGroup
           name={'bill_date'}
-          {...momentFormatter('YYYY/MM/DD')}
-          popoverProps={{ position: Position.BOTTOM, minimal: true }}
-          inputProps={{ leftIcon: <Icon icon={'date-range'} /> }}
-          fill
+          label={<T id={'bill_date'} />}
+          inline
+          labelInfo={<FieldRequiredHint />}
+          className={classNames(CLASSES.FILL)}
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'bill_date'}
+            {...momentFormatter('YYYY/MM/DD')}
+            popoverProps={{ position: Position.BOTTOM, minimal: true }}
+            inputProps={{ leftIcon: <Icon icon={'date-range'} /> }}
+            fill
+            fastField
+          />
+        </FFormGroup>
 
-      {/* ------- Due date ------- */}
-      <FFormGroup
-        name={'due_date'}
-        label={<T id={'due_date'} />}
-        inline
-        fill
-        fastField
-      >
-        <FDateInput
+        {/* ------- Due date ------- */}
+        <FFormGroup
           name={'due_date'}
-          {...momentFormatter('YYYY/MM/DD')}
-          popoverProps={{ position: Position.BOTTOM, minimal: true }}
-          inputProps={{
-            leftIcon: <Icon icon={'date-range'} />,
-          }}
+          label={<T id={'due_date'} />}
+          inline
           fill
           fastField
-        />
-      </FFormGroup>
+        >
+          <FDateInput
+            name={'due_date'}
+            {...momentFormatter('YYYY/MM/DD')}
+            popoverProps={{ position: Position.BOTTOM, minimal: true }}
+            inputProps={{
+              leftIcon: <Icon icon={'date-range'} />,
+            }}
+            fill
+            fastField
+          />
+        </FFormGroup>
+      </SettingsGrid>
 
-      {/* ------- Bill number ------- */}
-      <FFormGroup
-        name={'bill_number'}
-        label={<T id={'bill_number'} />}
-        inline
-        fill
-        fastField
-      >
-        <FInputGroup name={'bill_number'} minimal={true} fastField />
-      </FFormGroup>
+      <SettingsGrid>
+        {/* ------- Bill number ------- */}
+        <FFormGroup
+          name={'bill_number'}
+          label={<T id={'bill_number'} />}
+          inline
+          fill
+          fastField
+        >
+          <FInputGroup name={'bill_number'} minimal={true} fastField />
+        </FFormGroup>
 
-      {/* ------- Reference ------- */}
-      <FFormGroup
-        name={'reference_no'}
-        label={<T id={'reference'} />}
-        inline={true}
-        fill
-        fastField
-      >
-        <FInputGroup name={'reference_no'} minimal={true} fastField />
-      </FFormGroup>
+        {/* ------- Reference ------- */}
+        <FFormGroup
+          name={'reference_no'}
+          label={<T id={'reference'} />}
+          inline={true}
+          fill
+          fastField
+        >
+          <FInputGroup name={'reference_no'} minimal={true} fastField />
+        </FFormGroup>
+      </SettingsGrid>
 
       {/*------------ Project name -----------*/}
       <FeatureCan feature={Features.Projects}>

@@ -19,6 +19,7 @@ import {
   Stack,
   FDateInput,
 } from '@/components';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { customerNameFieldShouldUpdate } from './utils';
 
 import { useCreditNoteFormContext } from './CreditNoteFormProvider';
@@ -79,13 +80,14 @@ export default function CreditNoteFormHeaderFields() {
         />
       </FFormGroup>
 
-      {/* ----------- Credit note # ----------- */}
-      <CreditNoteTransactionNoField />
+      {/* ----------- Credit note # + reference (same line) ----------- */}
+      <SettingsGrid>
+        <CreditNoteTransactionNoField />
 
-      {/* ----------- Reference ----------- */}
-      <FormGroup label={<T id={'reference_no'} />} name={'reference_no'} inline>
-        <InputGroup name={'reference_no'} minimal />
-      </FormGroup>
+        <FormGroup label={<T id={'reference_no'} />} name={'reference_no'} inline>
+          <InputGroup name={'reference_no'} minimal />
+        </FormGroup>
+      </SettingsGrid>
     </Stack>
   );
 }

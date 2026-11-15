@@ -164,9 +164,6 @@ function ExpenseForm({
                 <div className="txn-zone txn-zone--items">
                   <ExpenseFormBody />
                 </div>
-              </SettingsSection>
-
-              <SettingsSection icon="annotation" title="Notes &amp; totals">
                 <div className="txn-zone txn-zone--footer">
                   <ExpenseFormFooter />
                 </div>
