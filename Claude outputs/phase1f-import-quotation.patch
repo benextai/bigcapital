@@ -1,0 +1,204 @@
+diff --git a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceForm.tsx b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceForm.tsx
+index 6cc35aa..e1ecb5e 100644
+--- a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceForm.tsx
++++ b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceForm.tsx
+@@ -114,7 +114,8 @@ function InvoiceFormRoot({
+     const form = {
+       ...transformValueToRequest(values),
+       delivered: submitPayload.deliver,
+-      from_estimate_id: estimateId,
++      // Opened from a quotation (route) or imported with the quotation picker.
++      from_estimate_id: estimateId || values.from_estimate_id || undefined,
+     };
+     // Handle the request success.
+     const onSuccess = () => {
+diff --git a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceFormHeaderFields.tsx b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceFormHeaderFields.tsx
+index 32bb66a..299a1e3 100644
+--- a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceFormHeaderFields.tsx
++++ b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceFormHeaderFields.tsx
+@@ -28,6 +28,7 @@ import {
+   InvoiceProjectSelectButton,
+ } from './components';
+ import { InvoiceFormInvoiceNumberField } from './InvoiceFormInvoiceNumberField';
++import { InvoiceImportQuotation } from './InvoiceImportQuotation';
+ import {
+   ProjectsSelect,
+   ProjectBillableEntriesLink,
+@@ -65,6 +66,9 @@ export default function InvoiceFormHeaderFields() {
+       {/* ----------- Customer name ----------- */}
+       <InvoiceFormCustomerSelect />
+ 
++      {/* ----------- Import from quotation ----------- */}
++      <InvoiceImportQuotation />
++
+       {/* ----------- Exchange rate ----------- */}
+       <InvoiceExchangeRateInputField />
+ 
+diff --git a/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceImportQuotation.tsx b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceImportQuotation.tsx
+new file mode 100644
+index 0000000..b1c6beb
+--- /dev/null
++++ b/packages/webapp/src/containers/Sales/Invoices/InvoiceForm/InvoiceImportQuotation.tsx
+@@ -0,0 +1,162 @@
++// @ts-nocheck
++import React from 'react';
++import { FormGroup, MenuItem } from '@blueprintjs/core';
++import { Select } from '@blueprintjs/select';
++import { useFormikContext } from 'formik';
++import { pick } from 'lodash';
++
++import { Money } from '@/components';
++import { SelectButton } from '@/components/Forms/Select';
++import { useEstimate, useEstimates } from '@/hooks/query';
++import { useInvoiceFormContext } from './InvoiceFormProvider';
++import { transformToEditForm } from './utils';
++
++/**
++ * A quotation can be turned into an invoice when it was sent, was not
++ * rejected and has not been converted yet.
++ */
++const isOpenQuotation = (estimate) =>
++  estimate.is_delivered &&
++  !estimate.is_rejected &&
++  !estimate.is_converted_to_invoice;
++
++const quotationLabel = (estimate) =>
++  [estimate.estimate_number, estimate.customer?.display_name]
++    .filter(Boolean)
++    .join(' · ');
++
++const quotationPredicate = (query, estimate) => {
++  const haystack = [
++    estimate.estimate_number,
++    estimate.reference,
++    estimate.customer?.display_name,
++  ]
++    .filter(Boolean)
++    .join(' ')
++    .toLowerCase();
++
++  return haystack.includes(query.toLowerCase());
++};
++
++/**
++ * "Import from quotation" picker of the new invoice form.
++ *
++ * Picking a quotation fills the customer, currency and line items the same way the
++ * "Convert to Invoice" action does, and links the invoice to the quotation
++ * (`from_estimate_id`) so the quotation is marked as converted when the invoice is saved.
++ * Hidden when editing an invoice or when the form was already opened from a quotation.
++ */
++export function InvoiceImportQuotation() {
++  const { isNewMode, estimateId } = useInvoiceFormContext();
++  const { values, setValues, setFieldValue } = useFormikContext();
++  const [pickedId, setPickedId] = React.useState(null);
++
++  const enabled = isNewMode && !estimateId;
++
++  const {
++    data: { estimates },
++  } = useEstimates({ page_size: 1000 }, { enabled });
++
++  const { data: picked } = useEstimate(pickedId, {
++    enabled: enabled && !!pickedId,
++  });
++
++  // Quotations that can be imported, narrowed to the chosen customer.
++  const options = React.useMemo(
++    () =>
++      estimates.filter(
++        (estimate) =>
++          isOpenQuotation(estimate) &&
++          (!values.customer_id || estimate.customer_id === values.customer_id),
++      ),
++    [estimates, values.customer_id],
++  );
++
++  // Fill the form once the picked quotation (with its entries) has loaded.
++  React.useEffect(() => {
++    if (!pickedId || picked?.id !== pickedId) return;
++
++    const imported = transformToEditForm(
++      pick(picked, ['customer_id', 'currency_code', 'entries']),
++    );
++    setValues({
++      ...values,
++      ...pick(imported, ['customer_id', 'currency_code', 'entries']),
++      from_estimate_id: pickedId,
++    });
++    // Only react to the quotation arriving, not to every later form edit.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [pickedId, picked?.id]);
++
++  // Changing to another customer afterwards breaks the link to the quotation.
++  React.useEffect(() => {
++    if (
++      values.from_estimate_id &&
++      picked?.id === values.from_estimate_id &&
++      values.customer_id !== picked.customer_id
++    ) {
++      setFieldValue('from_estimate_id', '');
++      setPickedId(null);
++    }
++  }, [values.customer_id, values.from_estimate_id, picked, setFieldValue]);
++
++  if (!enabled) return null;
++
++  // Label of the quotation the form is currently linked to (the list row has the number
++  // and customer name, the fetched quotation has the entries).
++  const linked =
++    values.from_estimate_id && picked?.id === values.from_estimate_id
++      ? estimates.find((estimate) => estimate.id === picked.id) || picked
++      : null;
++
++  return (
++    <FormGroup
++      label="Import from quotation"
++      inline
++      helperText={
++        linked
++          ? `Linked to quotation ${linked.estimate_number}. It is marked as converted when you save.`
++          : undefined
++      }
++    >
++      <Select
++        items={options}
++        itemPredicate={quotationPredicate}
++        itemRenderer={(estimate, { handleClick, modifiers }) => (
++          <MenuItem
++            key={estimate.id}
++            active={modifiers.active}
++            onClick={handleClick}
++            text={quotationLabel(estimate)}
++            label={
++              <Money
++                amount={estimate.amount}
++                currency={estimate.currency_code}
++              />
++            }
++          />
++        )}
++        noResults={
++          <MenuItem
++            disabled
++            text={
++              values.customer_id
++                ? 'No open quotations for this customer.'
++                : 'No open quotations.'
++            }
++          />
++        }
++        onItemSelect={(estimate) => setPickedId(estimate.id)}
++        popoverProps={{ minimal: true, matchTargetWidth: true }}
++        fill
++      >
++        <SelectButton
++          fill
++          alignText="left"
++          className={linked ? 'is-selected' : undefined}
++          text={linked ? quotationLabel(linked) : 'Select a quotation…'}
++        />
++      </Select>
++    </FormGroup>
++  );
++}

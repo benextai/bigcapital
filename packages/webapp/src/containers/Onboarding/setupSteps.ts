@@ -10,7 +10,12 @@
  * A screen that wants to warn about a missing link asks `missingSteps()`; it must warn, not block.
  */
 
-export type SetupStepId = 'company' | 'customer' | 'quotation' | 'bank' | 'logo';
+export type SetupStepId =
+  | 'company'
+  | 'customer'
+  | 'quotation'
+  | 'bank'
+  | 'logo';
 
 /** Everything the checklist needs to know, already reduced to plain facts. */
 export interface SetupSnapshot {
@@ -96,7 +101,10 @@ export function evaluateSetup(s: SetupSnapshot): EvaluatedStep[] {
  * What is still missing before the given steps can be relied on, prerequisites first.
  * Empty array = go ahead. This is the single check behind every "set X first" situation.
  */
-export function missingSteps(s: SetupSnapshot, ids: SetupStepId[]): SetupStep[] {
+export function missingSteps(
+  s: SetupSnapshot,
+  ids: SetupStepId[],
+): SetupStep[] {
   const out: SetupStep[] = [];
   const visit = (id: SetupStepId) => {
     const step = byId(id);

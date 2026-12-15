@@ -17,7 +17,7 @@ type FastFieldRenderProps = {
  */
 export function PaymentReceiveFormBody() {
   return (
-    <Box >
+    <Box>
       <FastField name={'entries'}>
         {({
           form: { values, setFieldValue },

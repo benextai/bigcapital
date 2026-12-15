@@ -9,7 +9,7 @@
     var(--homepage-card-padding)
   );
   border: 1px solid var(--homepage-border);
-  border-radius: 5px;
+  border-radius: 10px;
   background-color: var(--homepage-card);
 }
 

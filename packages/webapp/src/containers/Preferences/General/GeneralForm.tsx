@@ -87,10 +87,7 @@ export function PreferencesGeneralForm({
                 }
                 fastField={true}
               >
-                <FInputGroup
-                  name={'taxNumber'}
-                  fastField={true}
-                />
+                <FInputGroup name={'taxNumber'} fastField={true} />
               </FFormGroup>
             </div>
 
@@ -101,10 +98,7 @@ export function PreferencesGeneralForm({
                 label={<T id={'organization_industry'} />}
                 fastField={true}
               >
-                <FInputGroup
-                  name={'industry'}
-                  fastField={true}
-                />
+                <FInputGroup name={'industry'} fastField={true} />
               </FFormGroup>
             </SettingsFull>
 
@@ -173,7 +167,10 @@ export function PreferencesGeneralForm({
 
             <SettingsFull>
               {/* ---------- Document footer and billing email (saved as you type) ---------- */}
-              <BxDocs route="#/settings/footer" className="bx-docs-part bx-docs-part--flush" />
+              <BxDocs
+                route="#/settings/footer"
+                className="bx-docs-part bx-docs-part--flush"
+              />
             </SettingsFull>
           </SettingsGrid>
         </SettingsSection>

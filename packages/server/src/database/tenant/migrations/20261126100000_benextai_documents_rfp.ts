@@ -6,12 +6,20 @@
 const TYPES = "'quote', 'po', 'invoice', 'rquote', 'rpo', 'rinvoice'";
 
 exports.up = async function (knex) {
-  await knex.raw('ALTER TABLE BX_DOCUMENTS DROP CONSTRAINT documents_type_check');
-  await knex.raw(`ALTER TABLE BX_DOCUMENTS ADD CONSTRAINT documents_type_check CHECK (type IN (${TYPES}, 'rfp'))`);
+  await knex.raw(
+    'ALTER TABLE BX_DOCUMENTS DROP CONSTRAINT documents_type_check',
+  );
+  await knex.raw(
+    `ALTER TABLE BX_DOCUMENTS ADD CONSTRAINT documents_type_check CHECK (type IN (${TYPES}, 'rfp'))`,
+  );
 };
 
 exports.down = async function (knex) {
   await knex.raw("DELETE FROM BX_DOCUMENTS WHERE type = 'rfp'");
-  await knex.raw('ALTER TABLE BX_DOCUMENTS DROP CONSTRAINT documents_type_check');
-  await knex.raw(`ALTER TABLE BX_DOCUMENTS ADD CONSTRAINT documents_type_check CHECK (type IN (${TYPES}))`);
+  await knex.raw(
+    'ALTER TABLE BX_DOCUMENTS DROP CONSTRAINT documents_type_check',
+  );
+  await knex.raw(
+    `ALTER TABLE BX_DOCUMENTS ADD CONSTRAINT documents_type_check CHECK (type IN (${TYPES}))`,
+  );
 };

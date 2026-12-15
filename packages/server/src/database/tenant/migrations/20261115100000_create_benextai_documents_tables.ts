@@ -36,10 +36,21 @@ exports.up = async function (knex) {
 
   await knex.schema.createTable('bx_projects', (table) => {
     table.string('id', 80).primary();
-    table.integer('account_id').unsigned().notNullable().references('id').inTable('contacts').onDelete('RESTRICT');
+    table
+      .integer('account_id')
+      .unsigned()
+      .notNullable()
+      .references('id')
+      .inTable('contacts')
+      .onDelete('RESTRICT');
     table.string('name', 200).notNullable();
     table.tinyint('closed').notNullable().defaultTo(0);
-    table.string('for_project_id', 80).nullable().references('id').inTable('bx_projects').onDelete('SET NULL');
+    table
+      .string('for_project_id', 80)
+      .nullable()
+      .references('id')
+      .inTable('bx_projects')
+      .onDelete('SET NULL');
     table.string('tags', 2000).notNullable().defaultTo('[]');
     table.string('contact_name', 200).notNullable().defaultTo('');
     table.string('contact_email', 320).notNullable().defaultTo('');
@@ -53,7 +64,12 @@ exports.up = async function (knex) {
 
   await knex.schema.createTable('bx_documents', (table) => {
     table.string('id', 80).primary();
-    table.string('project_id', 80).notNullable().references('id').inTable('bx_projects').onDelete('RESTRICT');
+    table
+      .string('project_id', 80)
+      .notNullable()
+      .references('id')
+      .inTable('bx_projects')
+      .onDelete('RESTRICT');
     table.string('type', 10).notNullable();
     table.string('status', 20).notNullable();
     table.string('ref', 120).notNullable().defaultTo('');
@@ -63,7 +79,12 @@ exports.up = async function (knex) {
     table.string('currency', 3).notNullable().defaultTo('');
     table.string('doc_date', 10).notNullable().defaultTo('');
     table.string('due', 10).notNullable().defaultTo('');
-    table.string('revision_of', 80).nullable().references('id').inTable('bx_documents').onDelete('SET NULL');
+    table
+      .string('revision_of', 80)
+      .nullable()
+      .references('id')
+      .inTable('bx_documents')
+      .onDelete('SET NULL');
     table.integer('latest_version').notNullable().defaultTo(0);
     table.string('snap_hash', 64).notNullable().defaultTo('');
     table.integer('rev').notNullable().defaultTo(1);
@@ -84,7 +105,12 @@ exports.up = async function (knex) {
     ADD CONSTRAINT documents_rev_check CHECK (rev >= 1)`);
 
   await knex.schema.createTable('bx_doc_versions', (table) => {
-    table.string('doc_id', 80).notNullable().references('id').inTable('bx_documents').onDelete('CASCADE');
+    table
+      .string('doc_id', 80)
+      .notNullable()
+      .references('id')
+      .inTable('bx_documents')
+      .onDelete('CASCADE');
     table.integer('n').notNullable();
     table.string('at', 40).notNullable();
     table.string('kind', 10).notNullable();
@@ -101,7 +127,12 @@ exports.up = async function (knex) {
 
   await knex.schema.createTable('bx_attachments', (table) => {
     table.string('id', 80).primary();
-    table.string('doc_id', 80).notNullable().references('id').inTable('bx_documents').onDelete('CASCADE');
+    table
+      .string('doc_id', 80)
+      .notNullable()
+      .references('id')
+      .inTable('bx_documents')
+      .onDelete('CASCADE');
     table.string('name', 255).notNullable();
     table.string('mime', 100).notNullable();
     table.integer('size').notNullable();
@@ -114,7 +145,12 @@ exports.up = async function (knex) {
 
   await knex.schema.createTable('bx_project_emails', (table) => {
     table.string('id', 80).primary();
-    table.string('project_id', 80).notNullable().references('id').inTable('bx_projects').onDelete('CASCADE');
+    table
+      .string('project_id', 80)
+      .notNullable()
+      .references('id')
+      .inTable('bx_projects')
+      .onDelete('CASCADE');
     table.string('message_id', 300).notNullable().unique();
     table.string('sender', 320).notNullable();
     table.string('subject', 500).notNullable().defaultTo('');

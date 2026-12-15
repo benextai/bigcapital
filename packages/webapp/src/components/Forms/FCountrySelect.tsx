@@ -9,7 +9,9 @@ const countries = getAllCountries();
 // ponytail: emoji flags don't render on Windows Chrome; swap for flag-icons CSS if that matters.
 export const countryFlag = (code) =>
   code
-    ? String.fromCodePoint(...[...code.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)))
+    ? String.fromCodePoint(
+        ...[...code.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)),
+      )
     : '';
 
 const itemRenderer = (item, { handleClick, modifiers }) =>

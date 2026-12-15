@@ -70,11 +70,7 @@ export function CustomerBillingAddress() {
       </div>
 
       <div>
-        <FFormGroup
-          name={'billingAddressPhone'}
-          label={intl.get('phone')}
-          fill
-        >
+        <FFormGroup name={'billingAddressPhone'} label={intl.get('phone')} fill>
           <FInputGroup name={'billingAddressPhone'} fill />
         </FFormGroup>
       </div>

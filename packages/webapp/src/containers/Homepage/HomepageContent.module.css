@@ -19,9 +19,31 @@
   --homepage-balance-track: #ced6e0;
   --homepage-balance-overdue: #6496d3;
 
+  --homepage-hairline: #e3e8ee;
+  --homepage-line-strong: #cfd6de;
+  --homepage-surface-2: #f6f8fa;
+  --homepage-hover: rgba(0, 0, 0, 0.04);
+  --homepage-active: rgba(0, 0, 0, 0.07);
+  --homepage-track: #e3e8ee;
+  --homepage-action-bg: #252c36;
+  --homepage-action-ink: #ffffff;
+  --homepage-ok: #15834b;
+  --homepage-ok-soft: #e6f4ec;
+  --homepage-warn: #9b501d;
+  --homepage-warn-soft: #fbeedf;
+  --homepage-danger: #c0392f;
+  --homepage-danger-soft: #fbeaea;
+  --homepage-info: #255ea5;
+  --homepage-info-soft: #e7effa;
+  --homepage-neutral-soft: #eef1f4;
+  --homepage-stage-draft: #8b95a1;
+  --homepage-stage-unpaid: #d98a2b;
+  --homepage-stage-partial: #4f7fd1;
+  --homepage-stage-paid: #2f9e5f;
+
   flex: 1 0 auto;
   min-inline-size: 0;
-  padding: 22px 24px 44px;
+  padding: 24px 28px 48px;
   background-color: var(--homepage-background);
   color: var(--homepage-text);
   container-type: inline-size;
@@ -47,26 +69,25 @@
   --homepage-overdue-bar: #836451;
   --homepage-balance-track: #44505f;
   --homepage-balance-overdue: var(--homepage-accent);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-block-end: 18px;
-}
-
-.period {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.toolbarStatus {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  --homepage-hairline: var(--bx-line, #222);
+  --homepage-line-strong: var(--bx-line-strong, #484848);
+  --homepage-surface-2: var(--bx-surface-2, #1b1b1b);
+  --homepage-hover: var(--bx-hover, rgba(255, 255, 255, 0.06));
+  --homepage-active: var(--bx-active, rgba(255, 255, 255, 0.1));
+  --homepage-track: #262626;
+  --homepage-action-bg: var(--bx-accent, #ebebeb);
+  --homepage-action-ink: var(--bx-accent-ink, #171717);
+  --homepage-ok: #4cb782;
+  --homepage-ok-soft: rgba(76, 183, 130, 0.14);
+  --homepage-warn: #e0913a;
+  --homepage-warn-soft: rgba(224, 145, 58, 0.14);
+  --homepage-danger: #ea6b66;
+  --homepage-danger-soft: rgba(234, 107, 102, 0.14);
+  --homepage-info: #8fa5ee;
+  --homepage-info-soft: rgba(129, 150, 238, 0.14);
+  --homepage-neutral-soft: rgba(255, 255, 255, 0.07);
+  --homepage-stage-draft: #7a7a7a;
+  --homepage-stage-unpaid: #e0913a;
+  --homepage-stage-partial: #6d8fe0;
+  --homepage-stage-paid: #4cb782;
 }

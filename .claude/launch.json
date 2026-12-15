@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "docs-demo",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd ../erp-docs-generator && pnpm run dev:demo -- --port 5173"],
+      "port": 5173
+    }
+  ]
+}

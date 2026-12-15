@@ -73,7 +73,12 @@ function AccountFormDialogContent({
       if (values.accountType === 'bank') {
         window.dispatchEvent(
           new CustomEvent('bx-docs:bank-commit', {
-            detail: { id: payload.accountId ?? (res as { data?: { id?: number } })?.data?.id, name: values.name },
+            detail: {
+              id:
+                payload.accountId ??
+                (res as { data?: { id?: number } })?.data?.id,
+              name: values.name,
+            },
           }),
         );
       }

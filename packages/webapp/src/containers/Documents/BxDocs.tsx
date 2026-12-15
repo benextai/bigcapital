@@ -42,14 +42,22 @@ export function BxDocs({ route, className = 'bx-docs-host' }) {
   const [state, setState] = React.useState('loading');
 
   React.useEffect(() => {
-    loadScript().then(() => setState('ready'), () => setState('error'));
+    loadScript().then(
+      () => setState('ready'),
+      () => setState('error'),
+    );
   }, []);
   React.useEffect(() => {
     // the app asks to open a Bigcapital page (e.g. Preferences → General)
     const open = (e) => history.push(e.detail);
     window.addEventListener('bx-docs:open', open);
     if (!route) return () => window.removeEventListener('bx-docs:open', open);
-    const go = (e) => history.push(String(e.detail).startsWith('#/settings') ? '/preferences/documents' : '/documents' + e.detail);
+    const go = (e) =>
+      history.push(
+        String(e.detail).startsWith('#/settings')
+          ? '/preferences/documents'
+          : '/documents' + e.detail,
+      );
     window.addEventListener('bx-docs:navigate', go);
     return () => {
       window.removeEventListener('bx-docs:open', open);
@@ -60,11 +68,13 @@ export function BxDocs({ route, className = 'bx-docs-host' }) {
   if (state === 'error') {
     return (
       <div className="bx-docs-unavailable">
-        The documents service is not reachable. Check that the <code>docs</code> container is running.
+        The documents service is not reachable. Check that the <code>docs</code>{' '}
+        container is running.
       </div>
     );
   }
-  if (state === 'loading') return <Spinner size={route ? 20 : 30} className="bx-docs-loading" />;
+  if (state === 'loading')
+    return <Spinner size={route ? 20 : 30} className="bx-docs-loading" />;
   return (
     <bx-docs
       class={className}

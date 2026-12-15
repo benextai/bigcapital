@@ -72,11 +72,7 @@ export function CustomerFormBasicSection() {
 
       {/*----------- Company Name -----------*/}
       <div>
-        <FFormGroup
-          name={'companyName'}
-          label={intl.get('company_name')}
-          fill
-        >
+        <FFormGroup name={'companyName'} label={intl.get('company_name')} fill>
           <FInputGroup
             name={'companyName'}
             data-testId={'customer-company-name-input'}

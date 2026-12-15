@@ -364,4 +364,8 @@ function SidebarHeadJSX({
   );
 }
 
-export const SidebarHead = FF.pipe(SidebarHeadJSX, withDrawerActions, withDialogActions);
+export const SidebarHead = FF.pipe(
+  SidebarHeadJSX,
+  withDrawerActions,
+  withDialogActions,
+);

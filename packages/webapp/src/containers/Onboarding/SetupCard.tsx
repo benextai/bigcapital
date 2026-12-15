@@ -19,12 +19,29 @@ const readHidden = (orgId) => {
 };
 
 const Check = () => (
-  <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    viewBox="0 0 24 24"
+    width="9"
+    height="9"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
 const Close = () => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+  <svg
+    viewBox="0 0 24 24"
+    width="14"
+    height="14"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+  >
     <path d="M18 6 6 18M6 6l12 12" />
   </svg>
 );
@@ -56,12 +73,20 @@ export function SetupCard() {
         <span>
           {progress.doneCount} of {progress.total}
         </span>
-        <button type="button" className="bx-setup__x" title="Hide" aria-label="Hide this list" onClick={hide}>
+        <button
+          type="button"
+          className="bx-setup__x"
+          title="Hide"
+          aria-label="Hide this list"
+          onClick={hide}
+        >
           <Close />
         </button>
       </div>
       <div className="bx-setup__bar">
-        <i style={{ width: `${(progress.doneCount / progress.total) * 100}%` }} />
+        <i
+          style={{ width: `${(progress.doneCount / progress.total) * 100}%` }}
+        />
       </div>
       {progress.steps.map((s) => (
         <button
@@ -69,12 +94,24 @@ export function SetupCard() {
           type="button"
           className={`bx-setup__step${s.done ? ' is-done' : ''}${!s.done && s.blockedBy.length ? ' is-later' : ''}`}
           disabled={s.done}
-          title={!s.done && s.blockedBy.length ? `${s.why} Usually after: ${s.blockedBy[0].label.toLowerCase()}.` : s.why}
+          title={
+            !s.done && s.blockedBy.length
+              ? `${s.why} Usually after: ${s.blockedBy[0].label.toLowerCase()}.`
+              : s.why
+          }
           onClick={() => open(s)}
         >
           <span className="bx-setup__tick">{s.done ? <Check /> : null}</span>
           {s.label}
-          {!s.done && s.blockedBy.length > 0 && <small className="bx-setup__after">after: {s.blockedBy[0].label.replace(/^(Add|Create|Name|Upload) (a |an |your )?/i, '')}</small>}
+          {!s.done && s.blockedBy.length > 0 && (
+            <small className="bx-setup__after">
+              after:{' '}
+              {s.blockedBy[0].label.replace(
+                /^(Add|Create|Name|Upload) (a |an |your )?/i,
+                '',
+              )}
+            </small>
+          )}
         </button>
       ))}
     </div>

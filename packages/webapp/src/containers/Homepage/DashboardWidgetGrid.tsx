@@ -9,7 +9,6 @@ import {
 } from './_constants';
 import { AgingWidgetCard } from './AgingWidgetCard/AgingWidgetCard';
 import { CashFlowWidgetCard } from './CashFlowWidgetCard/CashFlowWidgetCard';
-import { DashboardBalanceSummaryWidgetCards } from './DashboardBalanceSummaryWidgetCards';
 import { DashboardBankAccountWidgetCards } from './DashboardBankAccountWidgetCards';
 import { payables, receivables, taskGroups } from './dashboardData';
 import styles from './DashboardWidgetGrid.module.css';
@@ -25,7 +24,6 @@ export function DashboardWidgetGrid() {
       {SHOW_NET_PROFIT && <NetProfitWidgetCard />}
       {SHOW_INCOME_AND_EXPENSES && <IncomeExpensesWidgetCard />}
       {SHOW_INVOICES_OWED_TO_YOU && <AgingWidgetCard balance={receivables} />}
-      <DashboardBalanceSummaryWidgetCards />
       {SHOW_TASKS && <TasksWidgetCard groups={taskGroups} />}
       {SHOW_BILLS_YOU_OWE && <AgingWidgetCard balance={payables} />}
     </div>

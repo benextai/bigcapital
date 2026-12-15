@@ -77,11 +77,31 @@ export const SidebarMenu: SidebarMenuItem[] = [
     text: 'Projects & documents',
     type: ISidebarMenuItemType.Group,
     children: [
-      { text: 'Board', href: '/documents#/board', type: ISidebarMenuItemType.Link },
-      { text: 'RFPs', href: '/documents#/list/rfp', type: ISidebarMenuItemType.Link },
-      { text: 'Quotations', href: '/documents#/list/quote', type: ISidebarMenuItemType.Link },
-      { text: 'Purchase orders', href: '/documents#/list/po', type: ISidebarMenuItemType.Link },
-      { text: 'Invoice documents', href: '/documents#/list/invoice', type: ISidebarMenuItemType.Link },
+      {
+        text: 'Board',
+        href: '/documents#/board',
+        type: ISidebarMenuItemType.Link,
+      },
+      {
+        text: 'Proposals Requests',
+        href: '/documents#/list/rfp',
+        type: ISidebarMenuItemType.Link,
+      },
+      {
+        text: 'Quotations',
+        href: '/documents#/list/quote',
+        type: ISidebarMenuItemType.Link,
+      },
+      {
+        text: 'Purchase orders',
+        href: '/documents#/list/po',
+        type: ISidebarMenuItemType.Link,
+      },
+      {
+        text: 'Invoice documents',
+        href: '/documents#/list/invoice',
+        type: ISidebarMenuItemType.Link,
+      },
     ],
   },
   // ---------------

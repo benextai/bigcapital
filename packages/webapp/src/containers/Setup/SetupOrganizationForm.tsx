@@ -18,7 +18,6 @@ import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
 import { useIsDarkMode } from '@/hooks/useDarkMode';
 
-
 /**
  * Setup organization form.
  */
