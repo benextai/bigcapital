@@ -68,12 +68,12 @@ function AccountFormDialogContent({
       : values.name;
 
     // Handle request success.
-    const handleSuccess = (res) => {
+    const handleSuccess = (res?: unknown) => {
       // bank details typed in the dialog (Documents) are saved under this account
-      if (values.account_type === 'bank') {
+      if (values.accountType === 'bank') {
         window.dispatchEvent(
           new CustomEvent('bx-docs:bank-commit', {
-            detail: { id: payload.accountId ?? res?.data?.id, name: values.name },
+            detail: { id: payload.accountId ?? (res as { data?: { id?: number } })?.data?.id, name: values.name },
           }),
         );
       }

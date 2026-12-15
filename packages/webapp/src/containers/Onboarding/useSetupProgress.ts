@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useMemo } from 'react';
 import { useCurrentOrganization, useCustomers, useEstimates } from '@/hooks/query';
-import { useCashflowAccounts } from '@/hooks/query/cashflowAccounts';
+import { useCashflowAccounts } from '@/hooks/query/cashflow-accounts';
 import { evaluateSetup } from './setupSteps';
 
 /**
@@ -13,8 +13,8 @@ import { evaluateSetup } from './setupSteps';
 export function useSetupProgress({ enabled = true } = {}) {
   const opts = { enabled };
   const org = useCurrentOrganization(opts);
-  const customers = useCustomers({ page: 1, page_size: 1 }, opts);
-  const estimates = useEstimates({ page: 1, page_size: 1 }, opts);
+  const customers = useCustomers({ page: 1, pageSize: 1 }, opts);
+  const estimates = useEstimates({ page: 1, pageSize: 1 }, opts);
   const banks = useCashflowAccounts({}, opts);
 
   const queries = [org, customers, estimates, banks];
@@ -25,8 +25,8 @@ export function useSetupProgress({ enabled = true } = {}) {
     const meta = org.data?.metadata ?? {};
     const snapshot = {
       orgName: String(meta.name ?? ''),
-      hasCustomer: (customers.data?.customers?.length ?? 0) > 0,
-      hasQuotation: (estimates.data?.estimates?.length ?? 0) > 0,
+      hasCustomer: (customers.data?.data?.length ?? 0) > 0,
+      hasQuotation: (estimates.data?.data?.length ?? 0) > 0,
       hasBankAccount: (banks.data?.length ?? 0) > 0,
       hasLogo: !!(meta.logo_uri ?? meta.logoUri),
     };

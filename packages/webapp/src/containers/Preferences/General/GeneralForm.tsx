@@ -73,7 +73,7 @@ export function PreferencesGeneralForm({
                 }
                 fastField={true}
               >
-                <FInputGroup medium={'true'} name={'name'} fastField={true} />
+                <FInputGroup name={'name'} fastField={true} />
               </FFormGroup>
             </div>
 
@@ -88,7 +88,6 @@ export function PreferencesGeneralForm({
                 fastField={true}
               >
                 <FInputGroup
-                  medium={'true'}
                   name={'taxNumber'}
                   fastField={true}
                 />
@@ -104,7 +103,6 @@ export function PreferencesGeneralForm({
               >
                 <FInputGroup
                   name={'industry'}
-                  medium={'true'}
                   fastField={true}
                 />
               </FFormGroup>
@@ -190,8 +188,7 @@ export function PreferencesGeneralForm({
               {/* ----------  Base currency ----------  */}
               <FFormGroup
                 name={'baseCurrency'}
-                baseCurrencyDisabled={baseCurrencyDisabled}
-                label={<T id={'baseCurrency'} />}
+                label={<T id={'base_currency'} />}
                 labelInfo={<FieldRequiredHint />}
                 helperText={
                   <T
@@ -201,7 +198,6 @@ export function PreferencesGeneralForm({
                   />
                 }
                 fastField={true}
-                shouldUpdate={shouldBaseCurrencyUpdate}
               >
                 <FSelect
                   name={'baseCurrency'}
@@ -223,7 +219,7 @@ export function PreferencesGeneralForm({
               {/* --------- Fiscal Year ----------- */}
               <FFormGroup
                 name={'fiscalYear'}
-                label={<T id={'fiscalYear'} />}
+                label={<T id={'fiscal_year'} />}
                 labelInfo={<FieldRequiredHint />}
                 helperText={
                   <T id={'for_reporting_you_can_specify_any_month'} />
@@ -245,10 +241,8 @@ export function PreferencesGeneralForm({
             <div>
               {/* ---------- Language ---------- */}
               <FormGroup
-                name={'language'}
                 label={<T id={'language'} />}
                 labelInfo={<FieldRequiredHint />}
-                fastField={true}
               >
                 <FSelect
                   name={'language'}
@@ -271,7 +265,7 @@ export function PreferencesGeneralForm({
               {/* --------- Data format ----------- */}
               <FFormGroup
                 name={'dateFormat'}
-                label={<T id={'dateFormat'} />}
+                label={<T id={'date_format'} />}
                 labelInfo={<FieldRequiredHint />}
                 helperText={<ErrorMessage name="dateFormat" />}
                 fastField={true}

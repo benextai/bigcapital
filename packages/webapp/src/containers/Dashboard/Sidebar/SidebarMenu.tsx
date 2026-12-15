@@ -13,6 +13,7 @@ interface SidebarMenuItemProps {
 
 interface SidebarMenuItemComponentProps {
   text?: React.ReactNode;
+  icon?: React.ReactNode;
   disabled?: boolean;
   dropdownType?: string;
   onClick?: (event: React.MouseEvent) => void;

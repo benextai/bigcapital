@@ -324,7 +324,7 @@ function SidebarHeadJSX({
               <MenuDivider />
               <MenuItem
                 text={<T id={'keyboard_shortcuts'} />}
-                onClick={() => openDialog(DialogsName.KeyboardShortcutForm)}
+                onClick={() => openDialog?.(DialogsName.KeyboardShortcutForm)}
               />
               <MenuItem
                 text={<T id={'preferences'} />}
