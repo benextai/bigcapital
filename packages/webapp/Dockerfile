@@ -24,6 +24,8 @@ RUN pnpm install --frozen-lockfile
 COPY --chown=node:node ./packages/webapp ./packages/webapp
 
 # Build webapp package
+# The vite build exceeds node's default heap on larger machines' defaults inside Docker.
+ENV NODE_OPTIONS=--max-old-space-size=6144
 RUN pnpm run build:webapp
 
 # Stage 2: Nginx

@@ -1,0 +1,7 @@
+# Runs the merged upstream-sync build (images built from branch sync/upstream-main-2026-12-15).
+#   docker compose -f docker-compose.prod.yml -f docker-compose.sync.yml up -d --no-deps server webapp
+services:
+  server:
+    image: bigcapital-server:sync
+  webapp:
+    image: bigcapital-webapp:sync
