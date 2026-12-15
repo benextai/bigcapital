@@ -1,10 +1,21 @@
 // @ts-nocheck
-import { Button, Popover, Menu, Position } from '@blueprintjs/core';
+import { useHistory } from 'react-router-dom';
+import {
+  Button,
+  Popover,
+  Menu,
+  MenuItem,
+  MenuDivider,
+  Position,
+} from '@blueprintjs/core';
 
-import { Icon } from '@/components';
+import { Icon, FormattedMessage as T } from '@/components';
 
 import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
+import { withDialogActions } from '@/containers/Dialog/withDialogActions';
 import { useAuthenticatedAccount } from '@/hooks/query';
+import { useAuthActions } from '@/hooks/state';
+import { DialogsName } from '@/constants/dialogs';
 import { compose, firstLettersArgs } from '@/utils';
 
 // Popover modifiers.
@@ -18,7 +29,12 @@ const POPOVER_MODIFIERS = {
 function SidebarHeadJSX({
   // #withCurrentOrganization
   organization,
+  // #withDialogActions
+  openDialog,
 }) {
+  const history = useHistory();
+  const { setLogout } = useAuthActions();
+
   // Retrieve authenticated user information.
   const { data: user } = useAuthenticatedAccount();
 
@@ -36,6 +52,25 @@ function SidebarHeadJSX({
                 </div>
                 <div class="org-item__name">{organization.name}</div>
               </div>
+              <MenuDivider />
+              <div class="org-item__user">
+                <div class="org-item__user-name">
+                  {user.first_name} {user.last_name}
+                </div>
+                <div class="org-item__user-org">
+                  <T id="organization_id" />: {user.tenant_id}
+                </div>
+              </div>
+              <MenuDivider />
+              <MenuItem
+                text={<T id={'keyboard_shortcuts'} />}
+                onClick={() => openDialog(DialogsName.KeyboardShortcutForm)}
+              />
+              <MenuItem
+                text={<T id={'preferences'} />}
+                onClick={() => history.push('/preferences')}
+              />
+              <MenuItem text={<T id={'logout'} />} onClick={() => setLogout()} />
             </Menu>
           }
           position={Position.BOTTOM}
@@ -68,4 +103,5 @@ function SidebarHeadJSX({
 
 export const SidebarHead = compose(
   withCurrentOrganization(({ organization }) => ({ organization })),
+  withDialogActions,
 )(SidebarHeadJSX);

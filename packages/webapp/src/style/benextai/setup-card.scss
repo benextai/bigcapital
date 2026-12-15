@@ -1,0 +1,81 @@
+// "Get set up" card (sidebar bottom) and the "One thing first" dialog. Same look as Benextai Documents' .setup.
+.sidebar__setup {
+  margin: 12px 12px 8px;
+  padding: 10px 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--bx-line);
+  border-radius: 10px;
+  background: var(--bx-surface-2);
+  font-family: var(--bx-font);
+}
+.bx-setup__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 6px;
+  font-size: 12px;
+
+  b { color: var(--bx-ink); font-weight: 600; }
+  span { color: var(--bx-faint); }
+}
+.bx-setup__x {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--bx-faint);
+  cursor: pointer;
+
+  &:hover { background: var(--bx-hover); color: var(--bx-ink); }
+}
+.bx-setup__bar {
+  height: 4px;
+  margin: 0 4px 6px;
+  border-radius: 2px;
+  background: var(--bx-line);
+  overflow: hidden;
+
+  i { display: block; height: 100%; background: var(--bx-blue); transition: width 0.25s; }
+}
+.bx-setup__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--bx-ink);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: var(--bx-hover); }
+  &.is-later { color: var(--bx-muted); }
+  &.is-done { color: var(--bx-faint); text-decoration: line-through; cursor: default; }
+}
+.bx-setup__tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--bx-line-strong);
+  border-radius: 50%;
+  color: #fff;
+
+  .is-done & { background: var(--bx-blue); border-color: var(--bx-blue); }
+}
+
+// Mini sidebar: show only while it is expanded by hover, like the menu.
+.sidebar--mini-sidebar .sidebar__scroll-wrapper:not(:hover) .sidebar__setup { display: none; }
+.bx-setup__after { margin-left: auto; color: var(--bx-faint); font-size: 11px; }

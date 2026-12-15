@@ -22,33 +22,6 @@
     }
   }
 
-  &__user {
-    display: flex;
-    align-items: center;
-    margin-right: 14px;
-
-    .bp4-button:not([class*='bp4-intent-']):not(.bp4-minimal) {
-      padding: 0;
-      background-size: contain;
-      background-color: #eed1f2;
-      border-radius: 50%;
-      height: 32px;
-      width: 32px;
-
-      .user-text {
-        font-size: 12px;
-        color: #fff;
-      }
-      &,
-      &:hover,
-      &:focus {
-        background-color: #cb20e5;
-        border: 0;
-        box-shadow: none;
-      }
-    }
-  }
-
   &__actions {
     margin-left: auto;
     padding-right: 15px;

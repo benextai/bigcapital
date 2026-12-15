@@ -64,7 +64,15 @@ function AccountFormDialogContent({
       : values.name;
 
     // Handle request success.
-    const handleSuccess = () => {
+    const handleSuccess = (res) => {
+      // bank details typed in the dialog (Documents) are saved under this account
+      if (values.account_type === 'bank') {
+        window.dispatchEvent(
+          new CustomEvent('bx-docs:bank-commit', {
+            detail: { id: payload.accountId ?? res?.data?.id, name: values.name },
+          }),
+        );
+      }
       closeDialog(dialogName);
 
       AppToaster.show({

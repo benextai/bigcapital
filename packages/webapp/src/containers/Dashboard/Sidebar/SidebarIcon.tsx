@@ -11,6 +11,14 @@ const PATHS = {
       <path d="M16 7v9" />
     </>
   ),
+  rfp: (
+    <>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <path d="M9 13h6" />
+      <path d="M9 17h6" />
+    </>
+  ),
   quote: (
     <>
       <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
@@ -110,10 +118,10 @@ const BY_HREF = {
   '/': 'home',
   '/preferences': 'settings',
   '/documents#/board': 'board',
+  '/documents#/list/rfp': 'rfp',
   '/documents#/list/quote': 'quote',
   '/documents#/list/po': 'purchases',
   '/documents#/list/invoice': 'sales',
-  '/documents#/settings': 'settings',
 };
 
 /**

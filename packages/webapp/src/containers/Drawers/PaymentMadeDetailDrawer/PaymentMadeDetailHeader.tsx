@@ -14,6 +14,7 @@ import {
   ExchangeRateDetailItem,
   VendorDrawerLink,
 } from '@/components';
+import { VendorBankDetailItems } from '@/containers/Vendors/VendorBankDetailItems';
 import { usePaymentMadeDetailContext } from './PaymentMadeDetailProvider';
 
 /**
@@ -48,6 +49,7 @@ export default function PaymentMadeDetailHeader() {
                 {paymentMade.vendor?.display_name}
               </VendorDrawerLink>
             </DetailItem>
+            <VendorBankDetailItems vendor={paymentMade.vendor} />
             <DetailItem
               label={intl.get('payment_account')}
               children={paymentMade.payment_account?.name}

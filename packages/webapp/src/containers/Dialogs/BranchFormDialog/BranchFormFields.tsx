@@ -8,6 +8,7 @@ import {
   FormattedMessage as T,
   FFormGroup,
   FInputGroup,
+  FCountrySelect,
 } from '@/components';
 
 /**
@@ -60,7 +61,7 @@ function BranchFormFields() {
               name={'city'}
               placeholder={intl.get('branch.dialog.label.city')}
             />
-            <FInputGroup
+            <FCountrySelect
               name={'country'}
               placeholder={intl.get('branch.dialog.label.country')}
             />

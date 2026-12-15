@@ -122,6 +122,13 @@ export const getPreferenceRoutes = () => [
     exact: true,
   },
   {
+    path: `${BASE_URL}/documents`,
+    component: lazy(
+      () => import('@/containers/Preferences/Documents/PreferencesDocuments'),
+    ),
+    exact: true,
+  },
+  {
     path: `${BASE_URL}/api-keys`,
     component: lazy(() => import('@/containers/Preferences/ApiKeys/ApiKeys')),
     exact: true,

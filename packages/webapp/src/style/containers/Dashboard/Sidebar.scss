@@ -362,6 +362,19 @@
       font-weight: 600;
     }
 
+    &__user {
+      padding: 4px 7px;
+    }
+
+    &__user-name {
+      font-weight: 500;
+    }
+
+    &__user-org {
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
     &__divider {
       margin: 4px 0;
       height: 1px;

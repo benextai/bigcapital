@@ -16,6 +16,7 @@ import {
   ExchangeRateDetailItem,
 } from '@/components';
 
+import { VendorBankDetailItems } from '@/containers/Vendors/VendorBankDetailItems';
 import { useBillDrawerContext } from './BillDrawerProvider';
 import { BillDetailsStatus } from './utils';
 
@@ -53,6 +54,8 @@ export default function BillDetailHeader() {
                 {bill.vendor?.display_name}
               </VendorDrawerLink>
             </DetailItem>
+
+            <VendorBankDetailItems vendor={bill.vendor} />
 
             <DetailItem label={intl.get('bill.details.bill_number')}>
               {defaultTo(bill.bill_number, '-')}

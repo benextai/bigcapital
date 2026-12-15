@@ -22,3 +22,15 @@
 .bx-docs-drawer {
   display: block;
 }
+// a piece of the document settings inside one of Bigcapital's own forms (General, Branding, API keys, the account dialog)
+.bx-docs-part {
+  display: block;
+  margin-top: 24px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+// inside a grid that already spaces its rows (General → Organization)
+.bx-docs-part--flush {
+  margin-top: 0;
+}

@@ -1,9 +1,9 @@
-import { ContactAddressDto } from '@/modules/Customers/dtos/ContactAddress.dto';
+import { VendorBankDetailsDto } from './VendorBankDetails.dto';
 import { IsEmail, IsString, IsBoolean } from 'class-validator';
 import { IsOptional } from '@/common/decorators/Validators';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class EditVendorDto extends ContactAddressDto {
+export class EditVendorDto extends VendorBankDetailsDto {
   @ApiProperty({ required: false, description: 'Vendor salutation' })
   @IsOptional()
   @IsString()

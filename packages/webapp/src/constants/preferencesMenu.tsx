@@ -63,6 +63,11 @@ export const PreferencesMenu = [
     disabled: false,
     href: '/preferences/items',
   },
+  {
+    text: 'Documents',
+    disabled: false,
+    href: '/preferences/documents',
+  },
   // {
   //   text: 'Integrations',
   //   disabled: false,

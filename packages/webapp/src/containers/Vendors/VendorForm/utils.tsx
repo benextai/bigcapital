@@ -38,6 +38,12 @@ export const defaultInitialValues = {
   shipping_address_postcode: '',
   shipping_address_phone: '',
 
+  bank_account_holder_name: '',
+  bank_name: '',
+  bank_account_number: '',
+  bank_branch: '',
+  bank_code: '',
+
   currency_code: '',
 
   opening_balance: '',

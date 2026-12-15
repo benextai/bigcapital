@@ -169,30 +169,5 @@ body.bp4-dark {
         }
       }
     }
-
-    // User avatar: neutral 32px tile instead of the purple one.
-    .dashboard__topbar-user {
-      .bp4-button:not([class*='bp4-intent-']):not(.bp4-minimal) {
-        &,
-        &:hover,
-        &:focus,
-        &:active {
-          width: 32px;
-          height: 32px;
-          padding: 0;
-          border: 0;
-          box-shadow: none;
-          border-radius: 50%;
-          background-color: var(--bx-accent-soft);
-          color: var(--bx-ink);
-        }
-
-        .user-text {
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--bx-ink);
-        }
-      }
-    }
   }
 }

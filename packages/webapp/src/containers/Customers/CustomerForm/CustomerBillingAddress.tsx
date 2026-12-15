@@ -4,6 +4,7 @@ import {
   FormattedMessage as T,
   FFormGroup,
   FInputGroup,
+  FCountrySelect,
   FTextArea,
 } from '@/components';
 import {
@@ -20,7 +21,7 @@ export function CustomerBillingAddress() {
           label={<T id={'country'} />}
           fill
         >
-          <FInputGroup name={'billing_address_country'} fill />
+          <FCountrySelect name={'billing_address_country'} />
         </FFormGroup>
       </div>
 

@@ -9,6 +9,7 @@ import {
   FormattedMessage as T,
   FFormGroup,
   FInputGroup,
+  FCountrySelect,
 } from '@/components';
 
 /**
@@ -65,7 +66,7 @@ export default function WarehouseFormFields() {
               name={'city'}
               placeholder={intl.get('warehouse.dialog.label.city')}
             />
-            <FInputGroup
+            <FCountrySelect
               name={'country'}
               placeholder={intl.get('warehouse.dialog.label.country')}
             />

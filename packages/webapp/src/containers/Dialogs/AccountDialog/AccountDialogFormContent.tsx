@@ -15,6 +15,7 @@ import {
   FCheckbox,
   FTextArea,
 } from '@/components';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 import { withAccounts } from '@/containers/Accounts/withAccounts';
 
 import { FOREIGN_CURRENCY_ACCOUNTS } from '@/constants/accountTypes';
@@ -37,7 +38,7 @@ function AccountFormDialogFields({
   const accountNameFieldRef = useAutofocus();
 
   // Account form context.
-  const { fieldsDisabled, accounts, accountsTypes, currencies } =
+  const { fieldsDisabled, accounts, accountsTypes, currencies, payload } =
     useAccountDialogContext();
 
   return (
@@ -141,6 +142,16 @@ function AccountFormDialogFields({
               fill={true}
             />
           </FFormGroup>
+        </If>
+
+        <If condition={values.account_type === 'bank'}>
+          {/* Bank details printed on invoices; saved with the account */}
+          <h4 style={{ margin: '12px 0 0' }}>Bank details</h4>
+          <BxDocs
+            key={payload?.accountId || 'new'}
+            route={`#/settings/bank/${payload?.accountId || 'new'}`}
+            className="bx-docs-part"
+          />
         </If>
 
         <FFormGroup

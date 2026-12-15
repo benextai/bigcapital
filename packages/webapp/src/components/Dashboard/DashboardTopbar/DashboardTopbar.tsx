@@ -17,7 +17,6 @@ import { Popover2 } from '@blueprintjs/popover2';
 
 import { FormattedMessage as T, Icon, Hint, If } from '@/components';
 
-import DashboardTopbarUser from '@/components/Dashboard/TopbarUser';
 import DashboardBreadcrumbs from '@/components/Dashboard/DashboardBreadcrumbs';
 import DashboardBackLink from '@/components/Dashboard/DashboardBackLink';
 
@@ -162,10 +161,6 @@ function DashboardTopbar({
             <NavbarDivider />
           </NavbarGroup>
         </Navbar>
-
-        <div class="dashboard__topbar-user">
-          <DashboardTopbarUser />
-        </div>
       </div>
     </div>
   );

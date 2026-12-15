@@ -32,6 +32,11 @@ const Schema = Yup.object().shape({
   shipping_address_state: Yup.string().trim(),
   shipping_address_postcode: Yup.string().nullable(),
   shipping_address_phone: Yup.string().nullable(),
+  bank_account_holder_name: Yup.string().trim().nullable(),
+  bank_name: Yup.string().trim().nullable(),
+  bank_account_number: Yup.string().trim().nullable(),
+  bank_branch: Yup.string().trim().nullable(),
+  bank_code: Yup.string().trim().nullable(),
 
   opening_balance: Yup.number().nullable(),
   currency_code: Yup.string(),

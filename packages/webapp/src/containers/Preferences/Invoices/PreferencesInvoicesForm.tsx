@@ -5,6 +5,7 @@ import { Button, Intent } from '@blueprintjs/core';
 import { useHistory } from 'react-router-dom';
 
 import { FormattedMessage as T, FFormGroup, FTextArea } from '@/components';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 
 /**
  * Invoices preferences form.
@@ -46,6 +47,10 @@ export function PreferencesInvoicesForm({ isSubmitting }) {
           fill={true}
         />
       </FFormGroup>
+
+      {/* Signatory, signature, stamp and default payment days of invoice and quotation documents (saved as you type) */}
+      <h3 style={{ margin: '24px 0 0' }}>Signatory and defaults</h3>
+      <BxDocs route="#/settings/signatory" className="bx-docs-part" />
 
       <CardFooterActions>
         <Button loading={isSubmitting} intent={Intent.PRIMARY} type="submit">

@@ -4,12 +4,12 @@ import { FastField, Form, ErrorMessage } from 'formik';
 import { Button, Intent, FormGroup, Classes } from '@blueprintjs/core';
 import classNames from 'classnames';
 import { TimezonePicker } from '@blueprintjs/timezone';
-import { getAllCountries } from '@bigcapital/utils';
 import { x } from '@xstyled/emotion';
 import {
   FFormGroup,
   FInputGroup,
   FSelect,
+  FCountrySelect,
   FTimezoneSelect,
   FormattedMessage as T,
 } from '@/components';
@@ -22,7 +22,6 @@ import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
 import { getAllCurrenciesOptions } from '@/constants/currencies';
 
-const countries = getAllCountries();
 
 /**
  * Setup organization form.
@@ -57,13 +56,10 @@ export default function SetupOrganizationForm({ isSubmitting, values }) {
         label={<T id={'business_location'} />}
         fastField={true}
       >
-        <FSelect
+        <FCountrySelect
           name={'location'}
-          items={countries}
           valueAccessor={'countryCode'}
-          textAccessor={'name'}
           placeholder={<T id={'select_business_location'} />}
-          popoverProps={{ minimal: true }}
           buttonProps={{ large: true }}
           fastField
         />

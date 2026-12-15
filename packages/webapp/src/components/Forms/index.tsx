@@ -7,3 +7,4 @@ export * from './InputPrependButton';
 export * from './MoneyInputGroup';
 export * from './FRichEditor';
 export * from './Select';
+export * from './FCountrySelect';

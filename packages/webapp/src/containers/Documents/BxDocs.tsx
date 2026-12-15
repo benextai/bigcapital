@@ -45,10 +45,16 @@ export function BxDocs({ route, className = 'bx-docs-host' }) {
     loadScript().then(() => setState('ready'), () => setState('error'));
   }, []);
   React.useEffect(() => {
-    if (!route) return;
-    const go = (e) => history.push('/documents' + e.detail);
+    // the app asks to open a Bigcapital page (e.g. Preferences → General)
+    const open = (e) => history.push(e.detail);
+    window.addEventListener('bx-docs:open', open);
+    if (!route) return () => window.removeEventListener('bx-docs:open', open);
+    const go = (e) => history.push(String(e.detail).startsWith('#/settings') ? '/preferences/documents' : '/documents' + e.detail);
     window.addEventListener('bx-docs:navigate', go);
-    return () => window.removeEventListener('bx-docs:navigate', go);
+    return () => {
+      window.removeEventListener('bx-docs:open', open);
+      window.removeEventListener('bx-docs:navigate', go);
+    };
   }, [route, history]);
 
   if (state === 'error') {

@@ -68,6 +68,12 @@ export class Vendor extends TenantBaseModel {
   shippingAddressPhone: string;
   shippingAddressState: string;
 
+  bankAccountHolderName?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankBranch?: string;
+  bankCode?: string;
+
   note: string;
   active: boolean;
 

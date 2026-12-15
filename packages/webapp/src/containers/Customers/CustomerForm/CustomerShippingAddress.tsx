@@ -5,6 +5,7 @@ import {
   FormattedMessage as T,
   FFormGroup,
   FInputGroup,
+  FCountrySelect,
   FTextArea,
 } from '@/components';
 import { CustomerFormSectionTitle } from './CustomerFormSectionTitle';
@@ -21,7 +22,7 @@ export function CustomerShippingAddress() {
         inline
         fill
       >
-        <FInputGroup name={'shipping_address_country'} fill />
+        <FCountrySelect name={'shipping_address_country'} />
       </FFormGroup>
 
       <FFormGroup

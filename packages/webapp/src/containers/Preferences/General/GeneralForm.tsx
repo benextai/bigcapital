@@ -7,7 +7,6 @@ import { Button, FormGroup, Intent } from '@blueprintjs/core';
 import { TimezonePicker, getTimezoneMetadata } from '@blueprintjs/timezone';
 import { ErrorMessage } from 'formik';
 import { useHistory } from 'react-router-dom';
-import { getAllCountries } from '@bigcapital/utils';
 
 import {
   FieldRequiredHint,
@@ -15,6 +14,7 @@ import {
   FFormGroup,
   FInputGroup,
   FSelect,
+  FCountrySelect,
   Stack,
   Group,
 } from '@/components';
@@ -26,10 +26,10 @@ import { getLanguages } from '@/constants/languagesOptions';
 import { useGeneralFormContext } from './GeneralFormProvider';
 import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
 
+import { BxDocs } from '@/containers/Documents/BxDocs';
 import { shouldBaseCurrencyUpdate } from './utils';
 import { SelectButton } from '@/components/Forms/Select';
 
-const Countries = getAllCountries();
 /**
  * Preferences general form.
  */
@@ -113,12 +113,9 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
                 label={<T id={'business_location'} />}
                 fastField={true}
               >
-                <FSelect
+                <FCountrySelect
                   name={'location'}
-                  items={Countries}
                   valueAccessor={'countryCode'}
-                  labelAccessor={'countryCode'}
-                  textAccessor={'name'}
                   placeholder={<T id={'select_business_location'} />}
                   popoverProps={{ minimal: true }}
                   fastField={true}
@@ -170,6 +167,11 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
                   </Group>
                 </Stack>
               </FFormGroup>
+            </SettingsFull>
+
+            <SettingsFull>
+              {/* ---------- Document footer and billing email (saved as you type) ---------- */}
+              <BxDocs route="#/settings/footer" className="bx-docs-part bx-docs-part--flush" />
             </SettingsFull>
           </SettingsGrid>
         </SettingsSection>

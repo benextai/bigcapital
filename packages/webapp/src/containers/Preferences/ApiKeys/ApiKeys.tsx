@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import styled from 'styled-components';
 
 import { Card } from '@/components';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 import { CLASSES } from '@/constants/classes';
 import { withDashboardActions } from '@/containers/Dashboard/withDashboardActions';
 import ApiKeysDataTable from './ApiKeysDataTable';
@@ -31,12 +32,29 @@ function ApiKeysPreferences({
       <ApiKeysPreferencesCard>
         <ApiKeysDataTable />
       </ApiKeysPreferencesCard>
+      <AiCard>
+        <h3 style={{ margin: 0 }}>AI assistant</h3>
+        <BxDocs route="#/settings/ai" className="bx-docs-part" />
+      </AiCard>
     </div>
   );
 }
 
+// Both cards stay inside the page: only the keys table scrolls sideways, the AI text wraps.
+const AiCard = styled(Card)`
+  margin-top: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+`;
+
 const ApiKeysPreferencesCard = styled(Card)`
   padding: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 `;
 
 export default compose(withDashboardActions)(ApiKeysPreferences);

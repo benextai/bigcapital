@@ -1,0 +1,7 @@
+# Runs the server from a locally built image (so it has the vendor bank-details DTO and migration).
+#   docker build -f packages/server/Dockerfile -t bigcapital-server:local .
+#   docker compose -f docker-compose.prod.yml -f docker-compose.server-local.yml up -d server
+#   docker compose -f docker-compose.prod.yml -f docker-compose.server-local.yml exec server node packages/server/dist/cli.js tenants:migrate:latest
+services:
+  server:
+    image: bigcapital-server:local

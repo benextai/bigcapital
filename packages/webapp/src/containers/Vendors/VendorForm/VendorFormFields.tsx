@@ -6,7 +6,7 @@ import { Box } from '@/components';
 import { VendorFormBasicSection } from './VendorFormBasicSection';
 import { VendorFormFinancialSection } from './VendorFormFinancialSection';
 import { VendorBillingAddress } from './VendorBillingAddress';
-import { VendorShippingAddress } from './VendorShippingAddress';
+import { VendorBankDetails } from './VendorBankDetails';
 import { VendorFormNotesSection } from './VendorFormNotesSection';
 
 const vendorFormSectionDividerClass = css`
@@ -25,7 +25,7 @@ export function VendorFormSections() {
       <VendorBillingAddress />
       <Divider className={vendorFormSectionDividerClass} />
 
-      <VendorShippingAddress />
+      <VendorBankDetails />
       <Divider className={vendorFormSectionDividerClass} />
 
       <VendorFormNotesSection />

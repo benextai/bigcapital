@@ -4,6 +4,7 @@ import {
   FormattedMessage as T,
   FFormGroup,
   FInputGroup,
+  FCountrySelect,
   FTextArea,
 } from '@/components';
 import { VendorFormSectionTitle } from './VendorFormSectionTitle';
@@ -21,7 +22,7 @@ export function VendorBillingAddress() {
         fill
         fastField
       >
-        <FInputGroup name={'billing_address_country'} fill fastField />
+        <FCountrySelect name={'billing_address_country'} fastField />
       </FFormGroup>
 
       <FFormGroup
