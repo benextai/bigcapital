@@ -1,0 +1,19 @@
+// Homepage widgets: upstream hard-codes a blue-grey dark palette (HomepageContent.module.css, `.bp6-dark .root`).
+// Re-point those variables at the Benextai neutral tokens. The module's own rule has specificity (0,2,0),
+// so this one (class + class + element) wins without touching hashed class names.
+.bp6-dark .dashboard__insider--homepage > main {
+  --homepage-background: var(--bx-surface);
+  --homepage-card: var(--bx-surface);
+  --homepage-text: var(--bx-ink);
+  --homepage-muted: var(--bx-muted);
+  --homepage-caption: var(--bx-faint);
+  --homepage-border: var(--bx-line-strong);
+  --homepage-divider: var(--bx-line-strong);
+  --homepage-chart-grid: var(--bx-line);
+  --homepage-accent: var(--bx-blue-ink);
+  --homepage-chart-line: var(--bx-blue);
+  --homepage-cash-fill: var(--bx-surface-3);
+  --homepage-previous-period: var(--bx-light);
+  --homepage-current-bar: var(--bx-blue);
+  --homepage-balance-track: var(--bx-line-strong);
+}
