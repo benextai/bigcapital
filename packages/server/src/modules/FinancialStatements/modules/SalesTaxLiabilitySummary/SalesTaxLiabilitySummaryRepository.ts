@@ -1,6 +1,7 @@
 import { ACCOUNT_TYPE } from '@/constants/accounts';
 import {
   SalesTaxLiabilitySummaryPayableById,
+  SalesTaxLiabilitySummaryQuery,
   SalesTaxLiabilitySummarySalesById,
 } from './SalesTaxLiability.types';
 import { Inject, Injectable, Scope } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction
 import { Account } from '@/modules/Accounts/models/Account.model';
 import { ModelObject } from 'objection';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
 
 @Injectable({ scope: Scope.TRANSIENT })
 export class SalesTaxLiabilitySummaryRepository {
@@ -17,7 +19,9 @@ export class SalesTaxLiabilitySummaryRepository {
   private readonly taxRateModel: TenantModelProxy<typeof TaxRateModel>;
 
   @Inject(AccountTransaction.name)
-  private readonly accountTransactionModel: TenantModelProxy<typeof AccountTransaction>;
+  private readonly accountTransactionModel: TenantModelProxy<
+    typeof AccountTransaction
+  >;
 
   @Inject(Account.name)
   private readonly accountModel: TenantModelProxy<typeof Account>;
@@ -38,9 +42,17 @@ export class SalesTaxLiabilitySummaryRepository {
   taxRates: Array<ModelObject<TaxRateModel>>;
 
   /**
-   * Load data.
+   * @param {SalesTaxLiabilitySummaryQuery}
    */
-  async load() {
+  private filter: WithAccountingBasis<SalesTaxLiabilitySummaryQuery>;
+
+  /**
+   * Load data.
+   * @param {SalesTaxLiabilitySummaryQuery} filter
+   */
+  async load(filter: WithAccountingBasis<SalesTaxLiabilitySummaryQuery>) {
+    this.filter = filter;
+
     await this.initTaxRates();
     await this.initTaxesPayableByTaxRateId();
     await this.initAccountTransactionsByTaxRateId();
@@ -97,6 +109,8 @@ export class SalesTaxLiabilitySummaryRepository {
       .query()
       .whereIn('account_id', payableAccountsIds)
       .whereNot('tax_rate_id', null)
+      .modify('filterDateRange', this.filter.fromDate, this.filter.toDate)
+      .modify('filterByBasis', this.filter.basis)
       .groupBy('tax_rate_id')
       .select(['tax_rate_id'])
       .sum('credit as credit')
@@ -123,6 +137,8 @@ export class SalesTaxLiabilitySummaryRepository {
         .query()
         .whereIn('account_id', incomeAccountsIds)
         .whereNot('tax_rate_id', null)
+        .modify('filterDateRange', this.filter.fromDate, this.filter.toDate)
+        .modify('filterByBasis', this.filter.basis)
         .groupBy('tax_rate_id')
         .select(['tax_rate_id'])
         .sum('credit as credit')

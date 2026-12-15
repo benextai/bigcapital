@@ -1,52 +1,41 @@
-// @ts-nocheck
-import React from 'react';
-import { Formik } from 'formik';
-import { FormattedMessage as T } from '@/components';
 import { x } from '@xstyled/emotion';
-
-import SetupOrganizationForm from './SetupOrganizationForm';
-
+import { Formik, FormikHelpers } from 'formik';
+import {
+  getSetupOrganizationValidation,
+  initialOrganizationValues,
+} from './SetupOrganization.schema';
+import { SetupOrganizationForm } from './SetupOrganizationForm';
+import type { SetupOrganizationFormValues } from './SetupOrganization.schema';
 import { useOrganizationSetup } from '@/hooks/query';
-import { withSettingsActions } from '@/containers/Settings/withSettingsActions';
+import { setCookie, transfromToSnakeCase } from '@/utils';
 
-import { getSetupOrganizationValidation } from './SetupOrganization.schema';
-import { setCookie, compose, transfromToSnakeCase } from '@/utils';
-
-// Initial values.
-const defaultValues = {
-  name: '',
-  location: '',
-  baseCurrency: '',
-  language: 'en',
-  fiscalYear: '',
-  timezone: '',
-};
+export interface SetupOrganizationPageProps {
+  wizard?: {
+    next?: () => void;
+  };
+}
 
 /**
  * Setup organization form.
  */
-function SetupOrganizationPage({ wizard }) {
+export function SetupOrganizationPage({ wizard }: SetupOrganizationPageProps) {
   const { mutateAsync: organizationSetupMutate } = useOrganizationSetup();
 
   // Validation schema.
   const validationSchema = getSetupOrganizationValidation();
 
-  // Initialize values.
-  const initialValues = {
-    ...defaultValues,
-  };
-
   // Handle the form submit.
-  const handleSubmit = (values, { setSubmitting, setErrors }) => {
+  const handleSubmit = (
+    values: SetupOrganizationFormValues,
+    { setSubmitting }: FormikHelpers<SetupOrganizationFormValues>,
+  ) => {
     organizationSetupMutate({ ...transfromToSnakeCase(values) })
-      .then((response) => {
-        setSubmitting(false);
-
+      .then(() => {
         // Sets locale cookie to next boot cycle.
         setCookie('locale', values.language);
-        wizard.next();
+        wizard?.next?.();
       })
-      .catch((erros) => {
+      .catch(() => {
         setSubmitting(false);
       });
   };
@@ -62,12 +51,10 @@ function SetupOrganizationPage({ wizard }) {
     >
       <Formik
         validationSchema={validationSchema}
-        initialValues={initialValues}
+        initialValues={initialOrganizationValues}
         component={SetupOrganizationForm}
         onSubmit={handleSubmit}
       />
     </x.div>
   );
 }
-
-export default compose(withSettingsActions)(SetupOrganizationPage);

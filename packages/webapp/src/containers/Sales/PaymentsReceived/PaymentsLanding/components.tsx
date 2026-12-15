@@ -1,7 +1,3 @@
-// @ts-nocheck
-import React from 'react';
-import intl from 'react-intl-universal';
-import clsx from 'classnames';
 import {
   Intent,
   Button,
@@ -11,22 +7,40 @@ import {
   MenuDivider,
   Position,
 } from '@blueprintjs/core';
-
-import { Money, Icon, Can } from '@/components';
-import { safeCallback } from '@/utils';
-import { CLASSES } from '@/constants/classes';
+import { createColumnHelper } from '@tanstack/react-table';
+import React from 'react';
+import intl from 'react-intl-universal';
+import type { PaymentsReceivedListResponse } from '@bigcapital/sdk-ts';
+import type { BP_TableFeatures } from '@bigcapitalhq/blueprintjs-react-table';
+import { Icon, Can } from '@/components';
+import { MoneyDisplay } from '@/components/Money/MoneyDisplay';
 import {
   PaymentReceiveAction,
   AbilitySubject,
 } from '@/constants/abilityOption';
+import { CLASSES } from '@/constants/classes';
+import { safeCallback } from '@/utils';
 
-/**
- * Table actions menu.
- */
+export type PaymentReceiveTableRow = NonNullable<
+  PaymentsReceivedListResponse['data']
+>[number];
+
+interface PaymentReceiveActionsPayload {
+  onEdit: (paymentReceive: PaymentReceiveTableRow) => void;
+  onDelete: (paymentReceive: PaymentReceiveTableRow) => void;
+  onViewDetails: (paymentReceive: PaymentReceiveTableRow) => void;
+  onSendMail: (paymentReceive: PaymentReceiveTableRow) => void;
+}
+
+interface ActionsMenuProps {
+  row: { original: PaymentReceiveTableRow };
+  payload: PaymentReceiveActionsPayload;
+}
+
 export function ActionsMenu({
   row: { original: paymentReceive },
   payload: { onEdit, onDelete, onViewDetails, onSendMail },
-}) {
+}: ActionsMenuProps) {
   return (
     <Menu>
       <MenuItem
@@ -60,17 +74,13 @@ export function ActionsMenu({
   );
 }
 
-/**
- * Amount accessor.
- */
-export function AmountAccessor(row) {
-  return <Money amount={row.amount} currency={row.currency_code} />;
+interface ActionsCellProps {
+  row: { original: PaymentReceiveTableRow };
+  payload: PaymentReceiveActionsPayload;
+  [key: string]: any;
 }
 
-/**
- * Actions cell.
- */
-export function ActionsCell(props) {
+export function ActionsCell(props: ActionsCellProps) {
   return (
     <Popover
       content={<ActionsMenu {...props} />}
@@ -81,70 +91,49 @@ export function ActionsCell(props) {
   );
 }
 
-/**
- * Retrieve payment receives columns.
- */
+const column = createColumnHelper<BP_TableFeatures, PaymentReceiveTableRow>();
+
 export function usePaymentReceivesColumns() {
   return React.useMemo(
-    () => [
-      {
-        id: 'payment_date',
-        Header: intl.get('payment_date'),
-        accessor: 'formatted_payment_date',
-        width: 140,
-        className: 'payment_date',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'customer',
-        Header: intl.get('customer_name'),
-        accessor: 'customer.display_name',
-        width: 160,
-        className: 'customer_id',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'amount',
-        Header: intl.get('amount'),
-        accessor: AmountAccessor,
-        width: 120,
-        align: 'right',
-        clickable: true,
-        textOverview: true,
-        money: true,
-        className: clsx(CLASSES.FONT_BOLD),
-      },
-      {
-        id: 'payment_receive_no',
-        Header: intl.get('payment_received_no'),
-        accessor: (row) =>
-          row.payment_receive_no ? `${row.payment_receive_no}` : null,
-        width: 140,
-        className: 'payment_receive_no',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'deposit_account',
-        Header: intl.get('deposit_account'),
-        accessor: 'deposit_account.name',
-        width: 140,
-        className: 'deposit_account_id',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'reference_no',
-        Header: intl.get('reference_no'),
-        accessor: 'reference_no',
-        width: 140,
-        className: 'reference_no',
-        clickable: true,
-        textOverview: true,
-      },
-    ],
+    () =>
+      column.columns([
+        column.accessor('formattedPaymentDate', {
+          id: 'payment_date',
+          header: intl.get('payment_date'),
+          size: 200,
+        }),
+        column.accessor((row) => row.customer?.displayName, {
+          id: 'customer',
+          header: intl.get('customer_name'),
+          size: 200,
+        }),
+        column.accessor('formattedAmount', {
+          id: 'amount',
+          header: intl.get('amount'),
+          size: 200,
+          cell: ({ getValue }) => <MoneyDisplay>{getValue()}</MoneyDisplay>,
+          meta: {
+            textAlign: 'right',
+          },
+        }),
+        column.accessor('paymentReceiveNo', {
+          id: 'payment_receive_no',
+          header: intl.get('payment_received_no'),
+          size: 200,
+          meta: { bodyCellInnerClassName: CLASSES.TEXT_MUTED },
+        }),
+        column.accessor((row) => row.depositAccount?.name, {
+          id: 'deposit_account',
+          header: intl.get('deposit_account'),
+          size: 200,
+        }),
+        column.accessor('referenceNo', {
+          id: 'reference_no',
+          header: intl.get('reference_no'),
+          size: 150,
+          meta: { bodyCellInnerClassName: CLASSES.TEXT_MUTED },
+        }),
+      ]),
     [],
   );
 }

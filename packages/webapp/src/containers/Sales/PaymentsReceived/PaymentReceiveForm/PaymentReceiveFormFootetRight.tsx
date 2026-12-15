@@ -1,6 +1,9 @@
-// @ts-nocheck
 import React from 'react';
 import styled from 'styled-components';
+import {
+  usePaymentReceiveTotals,
+  usePaymentReceivedTotalExceededAmount,
+} from './utils';
 import {
   T,
   TotalLines,
@@ -9,10 +12,7 @@ import {
   TotalLineTextStyle,
   FormatNumber,
 } from '@/components';
-import {
-  usePaymentReceiveTotals,
-  usePaymentReceivedTotalExceededAmount,
-} from './utils';
+import { NS } from '@/constants/classes';
 
 export function PaymentReceiveFormFootetRight() {
   const { formattedSubtotal, formattedTotal } = usePaymentReceiveTotals();
@@ -32,7 +32,7 @@ export function PaymentReceiveFormFootetRight() {
       />
       <TotalLine
         title={'Exceeded Amount'}
-        value={<FormatNumber value={exceededAmount} />}
+        value={<FormatNumber value={exceededAmount} noZero={false} />}
         textStyle={TotalLineTextStyle.Regular}
       />
     </PaymentReceiveTotalLines>
@@ -42,7 +42,7 @@ export function PaymentReceiveFormFootetRight() {
 const PaymentReceiveTotalLines = styled(TotalLines)`
   --x-color-text: #555;
 
-  .bp4-dark & {
+  .${NS}-dark & {
     --x-color-text: var(--color-light-gray4);
   }
   width: 100%;

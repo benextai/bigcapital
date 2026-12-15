@@ -4,6 +4,8 @@ import { ItemEntryTransformer } from '../../TransactionItemEntry/ItemEntry.trans
 import { AttachmentTransformer } from '../../Attachments/Attachment.transformer';
 import { SaleInvoiceTaxEntryTransformer } from './SaleInvoiceTaxEntry.transformer';
 import { DiscountType } from '@/common/types/Discount';
+import { transformEntriesToDocumentBatches } from '@/modules/TransactionItemEntry/utils';
+import type { IDocumentBatch } from '@/modules/TransactionItemEntry/ItemEntry.types';
 
 export class SaleInvoiceTransformer extends Transformer {
   /**
@@ -11,7 +13,7 @@ export class SaleInvoiceTransformer extends Transformer {
    * @returns {Array}
    */
   public includeAttributes = (): string[] => {
-    return [
+    const attributes = [
       'invoiceDateFormatted',
       'dueDateFormatted',
       'createdAtFormatted',
@@ -33,6 +35,10 @@ export class SaleInvoiceTransformer extends Transformer {
       'entries',
       'attachments',
     ];
+
+    return this.options?.includeBatches
+      ? [...attributes, 'batches']
+      : attributes;
   };
 
   /**
@@ -70,7 +76,7 @@ export class SaleInvoiceTransformer extends Transformer {
   protected dueAmountFormatted = (invoice: SaleInvoice): string => {
     return this.formatNumber(invoice.dueAmount, {
       currencyCode: invoice.currencyCode,
-      money: true
+      money: true,
     });
   };
 
@@ -156,7 +162,9 @@ export class SaleInvoiceTransformer extends Transformer {
    * @param invoice
    * @returns {string}
    */
-  protected taxAmountWithheldLocalFormatted = (invoice: SaleInvoice): string => {
+  protected taxAmountWithheldLocalFormatted = (
+    invoice: SaleInvoice,
+  ): string => {
     return this.formatNumber(invoice.taxAmountWithheldLocal, {
       currencyCode: this.context.organization.baseCurrency,
     });
@@ -170,7 +178,7 @@ export class SaleInvoiceTransformer extends Transformer {
   protected totalFormatted = (invoice: SaleInvoice): string => {
     return this.formatNumber(invoice.total, {
       currencyCode: invoice.currencyCode,
-      money: true
+      money: true,
     });
   };
 
@@ -209,14 +217,14 @@ export class SaleInvoiceTransformer extends Transformer {
 
   /**
    * Retrieves formatted adjustment amount.
-   * @param invoice 
+   * @param invoice
    * @returns {string}
    */
   protected adjustmentFormatted = (invoice: SaleInvoice): string => {
     return this.formatNumber(invoice.adjustment, {
       currencyCode: invoice.currencyCode,
-    })
-  }
+    });
+  };
 
   /**
    * Retrieve the taxes lines of sale invoice.
@@ -239,6 +247,15 @@ export class SaleInvoiceTransformer extends Transformer {
     return this.item(invoice.entries, new ItemEntryTransformer(), {
       currencyCode: invoice.currencyCode,
     });
+  };
+
+  /**
+   * Retrieves the batch movements of the sale invoice.
+   * @param {SaleInvoice} invoice
+   * @returns {IDocumentBatch[]}
+   */
+  protected batches = (invoice: SaleInvoice): IDocumentBatch[] => {
+    return transformEntriesToDocumentBatches(invoice.entries ?? [], 'out');
   };
 
   /**

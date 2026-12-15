@@ -1,3 +1,8 @@
+import type { Knex } from 'knex';
+import {
+  Idempotent,
+  IdempotencyTransaction,
+} from '@/modules/Idempotency/Idempotency.decorator';
 import {
   Body,
   Controller,
@@ -42,7 +47,7 @@ import { ExpenseAction } from './Expenses.types';
 @ApiCommonHeaders()
 @UseGuards(AuthorizationGuard, PermissionGuard)
 export class ExpensesController {
-  constructor(private readonly expensesApplication: ExpensesApplication) { }
+  constructor(private readonly expensesApplication: ExpensesApplication) {}
 
   @Post('validate-bulk-delete')
   @RequirePermission(ExpenseAction.Delete, AbilitySubject.Expense)
@@ -72,9 +77,7 @@ export class ExpensesController {
     status: 200,
     description: 'Expenses deleted successfully',
   })
-  public bulkDeleteExpenses(
-    @Body() bulkDeleteDto: BulkDeleteDto,
-  ) {
+  public bulkDeleteExpenses(@Body() bulkDeleteDto: BulkDeleteDto) {
     return this.expensesApplication.bulkDeleteExpenses(bulkDeleteDto.ids, {
       skipUndeletable: bulkDeleteDto.skipUndeletable ?? false,
     });
@@ -85,10 +88,15 @@ export class ExpensesController {
    * @param {IExpenseCreateDTO} expenseDTO
    */
   @Post()
+  @Idempotent()
   @RequirePermission(ExpenseAction.Create, AbilitySubject.Expense)
   @ApiOperation({ summary: 'Create a new expense transaction.' })
-  public createExpense(@Body() expenseDTO: CreateExpenseDto) {
-    return this.expensesApplication.createExpense(expenseDTO);
+  @ApiResponse({ status: 201 })
+  public createExpense(
+    @Body() expenseDTO: CreateExpenseDto,
+    @IdempotencyTransaction() trx?: Knex.Transaction,
+  ) {
+    return this.expensesApplication.createExpense(expenseDTO, trx);
   }
 
   /**

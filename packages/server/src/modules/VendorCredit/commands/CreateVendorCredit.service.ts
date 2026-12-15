@@ -55,9 +55,14 @@ export class CreateVendorCreditService {
       .findById(vendorCreditCreateDTO.vendorId)
       .throwIfNotFound();
 
-    // Validate items should be sellable items.
-    await this.itemsEntriesService.validateNonSellableEntriesItems(
+    // Validate items should be purchasable items.
+    await this.itemsEntriesService.validateNonPurchasableEntriesItems(
       vendorCreditCreateDTO.entries,
+    );
+    // Validate entries have an item or a description with a cost account.
+    await this.itemsEntriesService.validateEntriesItemOrAccount(
+      vendorCreditCreateDTO.entries,
+      'costAccountId',
     );
     // Transforms the credit DTO to storage layer.
     const vendorCreditModel =

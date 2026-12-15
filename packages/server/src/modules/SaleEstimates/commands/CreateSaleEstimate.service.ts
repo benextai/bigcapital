@@ -3,7 +3,6 @@ import { Knex } from 'knex';
 import {
   ISaleEstimateCreatedPayload,
   ISaleEstimateCreatingPayload,
-  ISaleEstimateDTO,
 } from '../types/SaleEstimates.types';
 import { SaleEstimateDTOTransformer } from './SaleEstimateDTOTransformer.service';
 import { SaleEstimateValidators } from './SaleEstimateValidators.service';
@@ -47,6 +46,12 @@ export class CreateSaleEstimate {
       .findById(estimateDTO.customerId)
       .throwIfNotFound();
 
+    // Validate the expiration date is not before the estimate date.
+    this.validators.validateExpirationDate(
+      estimateDTO.estimateDate,
+      estimateDTO.expirationDate,
+    );
+
     // Transform DTO object to model object.
     const estimateObj = await this.transformerDTO.transformDTOToModel(
       estimateDTO,
@@ -63,6 +68,11 @@ export class CreateSaleEstimate {
     // Validate non-sellable items.
     await this.itemsEntriesService.validateNonSellableEntriesItems(
       estimateDTO.entries,
+    );
+    // Validate entries have an item or a description with a sell account.
+    await this.itemsEntriesService.validateEntriesItemOrAccount(
+      estimateDTO.entries,
+      'sellAccountId',
     );
     // Creates a sale estimate transaction with associated transactions as UOW.
     return this.uow.withTransaction(async (trx: Knex.Transaction) => {

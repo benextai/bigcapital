@@ -1,41 +1,52 @@
-// @ts-nocheck
-import React from 'react';
+import * as FF from 'fp-ts/function';
 import { useHistory } from 'react-router-dom';
-
-import CustomersEmptyStatus from './CustomersEmptyStatus';
-
-import { TABLES } from '@/constants/tables';
-import {
-  DataTable,
-  DashboardContentTable,
-  TableSkeletonRows,
-  TableSkeletonHeader,
-} from '@/components';
 import { ActionsMenu, useCustomersTableColumns } from './components';
-
+import { CustomersEmptyStatus } from './CustomersEmptyStatus';
+import { useCustomersListContext } from './CustomersListProvider';
 import { withCustomers } from './withCustomers';
 import { withCustomersActions } from './withCustomersActions';
+import type { WithCustomersProps } from './withCustomers';
+import type { WithCustomersActionsProps } from './withCustomersActions';
+import type { WithAlertActionsProps } from '@/containers/Alert/withAlertActions';
+import type { WithDialogActionsProps } from '@/containers/Dialog/withDialogActions';
+import type { WithDrawerActionsProps } from '@/containers/Drawer/withDrawerActions';
+import type { Customer } from '@bigcapital/sdk-ts';
+import { createDashboardListTable } from '@/components/Datatable/DashboardListTable';
+import { DRAWERS } from '@/constants/drawers';
+import { isSmallTableSize, TABLES } from '@/constants/tables';
 import { withAlertActions } from '@/containers/Alert/withAlertActions';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
 import { withDrawerActions } from '@/containers/Drawer/withDrawerActions';
-import { withSettings } from '@/containers/Settings/withSettings';
 
-import { useCustomersListContext } from './CustomersListProvider';
-import { useMemorizedColumnsWidths } from '@/hooks';
+const Table = createDashboardListTable({
+  tableName: TABLES.CUSTOMER,
+  rowName: 'customer',
+  identifierColumn: 'display_name',
+  ActionsMenu,
+});
 
-import { compose } from '@/utils';
-import { DRAWERS } from '@/constants/drawers';
+interface CustomersTableInnerProps
+  extends Pick<
+      WithCustomersProps,
+      'customersTableState' | 'customersSelectedRows'
+    >,
+    WithCustomersActionsProps,
+    WithAlertActionsProps,
+    WithDialogActionsProps,
+    WithDrawerActionsProps {}
 
+type CustomerRow = Pick<Customer, 'id'>;
 /**
  * Customers table.
  */
-function CustomersTable({
+function CustomersTableInner({
   // #withCustomersActions
   setCustomersTableState,
   setCustomersSelectedRows,
 
   // #withCustomers
   customersTableState,
+  customersSelectedRows,
 
   // #withAlerts
   openAlert,
@@ -45,14 +56,8 @@ function CustomersTable({
 
   // #withDialogActions
   openDialog,
-
-  // #withSettings
-  customersTableSize,
-}) {
+}: CustomersTableInnerProps) {
   const history = useHistory();
-
-  // Customers table columns.
-  const columns = useCustomersTableColumns();
 
   // Customers list context.
   const {
@@ -61,69 +66,38 @@ function CustomersTable({
     pagination,
     isCustomersLoading,
     isCustomersFetching,
+    customersSettings,
   } = useCustomersListContext();
-
-  // Local storage memorizing columns widths.
-  const [initialColumnsWidths, , handleColumnResizing] =
-    useMemorizedColumnsWidths(TABLES.CUSTOMERS);
-
-  // Handle fetch data once the page index, size or sort by of the table change.
-  const handleFetchData = React.useCallback(
-    ({ pageSize, pageIndex, sortBy }) => {
-      setCustomersTableState({
-        pageIndex,
-        pageSize,
-        sortBy,
-      });
-    },
-    [setCustomersTableState],
-  );
-
-  const handleSelectedRowsChange = React.useCallback(
-    (selectedFlatRows) => {
-      const selectedIds = selectedFlatRows?.map((row) => row.original.id) || [];
-      setCustomersSelectedRows(selectedIds);
-    },
-    [setCustomersSelectedRows],
-  );
+  const compact = isSmallTableSize(customersSettings?.tableSize);
+  const columns = useCustomersTableColumns(compact ? 'small' : 'medium');
 
   // Handles the customer delete action.
-  const handleCustomerDelete = ({ id }) => {
+  const handleCustomerDelete = ({ id }: CustomerRow) => {
     openAlert('customer-delete', { contactId: id });
   };
 
   // Handle the customer edit action.
-  const handleCustomerEdit = (customer) => {
+  const handleCustomerEdit = (customer: CustomerRow) => {
     history.push(`/customers/${customer.id}/edit`);
   };
 
-  const handleContactDuplicate = ({ id }) => {
+  const handleContactDuplicate = ({ id }: CustomerRow) => {
     openDialog('contact-duplicate', { contactId: id });
   };
 
   // Handle cancel/confirm inactive.
-  const handleInactiveCustomer = ({ id, contact_service }) => {
-    openAlert('customer-inactivate', {
-      customerId: id,
-    });
+  const handleInactiveCustomer = ({ id }: CustomerRow) => {
+    openAlert('customer-inactivate', { customerId: id });
   };
 
-  // Handle cancel/confirm  activate.
-  const handleActivateCustomer = ({ id, contact_service }) => {
-    openAlert('customer-activate', {
-      customerId: id,
-      service: contact_service,
-    });
+  // Handle cancel/confirm activate.
+  const handleActivateCustomer = ({ id }: CustomerRow) => {
+    openAlert('customer-activate', { customerId: id });
   };
 
   // Handle view detail contact.
-  const handleViewDetailCustomer = ({ id }) => {
+  const handleViewDetailCustomer = ({ id }: CustomerRow) => {
     openDrawer(DRAWERS.CUSTOMER_DETAILS, { customerId: id });
-  };
-
-  // Handle cell click.
-  const handleCellClick = (cell, event) => {
-    openDrawer(DRAWERS.CUSTOMER_DETAILS, { customerId: cell.row.original.id });
   };
 
   if (isEmptyStatus) {
@@ -131,55 +105,37 @@ function CustomersTable({
   }
 
   return (
-    <DashboardContentTable>
-      <DataTable
-        noInitialFetch={true}
-        columns={columns}
-        data={customers}
-        loading={isCustomersLoading}
-        headerLoading={isCustomersLoading}
-        progressBarLoading={isCustomersFetching}
-        onFetchData={handleFetchData}
-        selectionColumn={true}
-        expandable={false}
-        sticky={true}
-        spinnerProps={{ size: 30 }}
-        pagination={true}
-        initialPageSize={customersTableState.pageSize}
-        manualSortBy={true}
-        manualPagination={true}
-        pagesCount={pagination.pagesCount}
-        onSelectedRowsChange={handleSelectedRowsChange}
-        autoResetSelectedRows={false}
-        autoResetSortBy={false}
-        autoResetPage={false}
-        TableLoadingRenderer={TableSkeletonRows}
-        TableHeaderSkeletonRenderer={TableSkeletonHeader}
-        onCellClick={handleCellClick}
-        initialColumnsWidths={initialColumnsWidths}
-        onColumnResizing={handleColumnResizing}
-        size={customersTableSize}
-        payload={{
-          onDelete: handleCustomerDelete,
-          onEdit: handleCustomerEdit,
-          onDuplicate: handleContactDuplicate,
-          onInactivate: handleInactiveCustomer,
-          onActivate: handleActivateCustomer,
-          onViewDetails: handleViewDetailCustomer,
-        }}
-        ContextMenu={ActionsMenu}
-      />
-    </DashboardContentTable>
+    <Table
+      columns={columns}
+      data={customers}
+      total={pagination?.total}
+      loading={isCustomersLoading}
+      fetching={isCustomersFetching}
+      compact={compact}
+      query={customersTableState}
+      setQuery={setCustomersTableState}
+      selectedIds={customersSelectedRows}
+      setSelectedIds={setCustomersSelectedRows}
+      actions={{
+        onDelete: handleCustomerDelete,
+        onEdit: handleCustomerEdit,
+        onDuplicate: handleContactDuplicate,
+        onInactivate: handleInactiveCustomer,
+        onActivate: handleActivateCustomer,
+        onViewDetails: handleViewDetailCustomer,
+      }}
+    />
   );
 }
 
-export default compose(
-  withAlertActions,
-  withDialogActions,
-  withCustomersActions,
-  withDrawerActions,
-  withCustomers(({ customersTableState }) => ({ customersTableState })),
-  withSettings(({ customersSettings }) => ({
-    customersTableSize: customersSettings?.tableSize,
+export const CustomersTable = FF.pipe(
+  CustomersTableInner,
+  withCustomers(({ customersTableState, customersSelectedRows }) => ({
+    customersTableState,
+    customersSelectedRows,
   })),
-)(CustomersTable);
+  withDrawerActions,
+  withCustomersActions,
+  withDialogActions,
+  withAlertActions,
+);

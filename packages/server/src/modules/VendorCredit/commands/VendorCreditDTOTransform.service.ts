@@ -31,7 +31,7 @@ export class VendorCreditDTOTransformService {
     private branchDTOTransform: BranchTransactionDTOTransformer,
     private warehouseDTOTransform: WarehouseTransactionDTOTransform,
     private vendorCreditAutoIncrement: VendorCreditAutoIncrementService,
-  ) { }
+  ) {}
 
   /**
    * Transforms the credit/edit vendor credit DTO to model.
@@ -49,16 +49,20 @@ export class VendorCreditDTOTransformService {
     const amount = this.itemsEntriesService.getTotalItemsEntries(
       vendorCreditDTO.entries,
     );
+    const entriesWithDefaults =
+      await this.itemsEntriesService.setPurchaseEntriesDefaultAccounts(
+        vendorCreditDTO.entries.map((entry: VendorCreditEntryDto) => ({
+          referenceType: 'VendorCredit',
+          ...entry,
+          batches: entry.batches ?? [],
+          batchId: entry.batchId ?? null,
+        })),
+      );
+
     const entries = R.compose(
       // Associate the default index to each item entry.
       assocItemEntriesDefaultIndex,
-
-      // Associate the reference type to item entries.
-      R.map((entry: VendorCreditEntryDto) => ({
-        referenceType: 'VendorCredit',
-        ...entry,
-      })),
-    )(vendorCreditDTO.entries);
+    )(entriesWithDefaults);
 
     // Retreive the next vendor credit number.
     const autoNextNumber =
@@ -71,10 +75,9 @@ export class VendorCreditDTOTransformService {
       autoNextNumber;
 
     const initialDTO = {
-      ...formatDateFields(
-        omit(vendorCreditDTO, ['open', 'attachments']),
-        ['vendorCreditDate'],
-      ),
+      ...formatDateFields(omit(vendorCreditDTO, ['open', 'attachments']), [
+        'vendorCreditDate',
+      ]),
       amount,
       currencyCode: vendorCurrencyCode,
       exchangeRate: vendorCreditDTO.exchangeRate || 1,
@@ -82,8 +85,8 @@ export class VendorCreditDTOTransformService {
       entries,
       ...(vendorCreditDTO.open &&
         !oldVendorCredit?.openedAt && {
-        openedAt: moment().toMySqlDateTime(),
-      }),
+          openedAt: moment().toMySqlDateTime(),
+        }),
     };
     return composeAsync(
       this.branchDTOTransform.transformDTO<VendorCredit>,
@@ -102,6 +105,24 @@ export class VendorCreditDTOTransformService {
   ) => {
     if (vendorCredit.creditsRemaining < amount) {
       throw new ServiceError(ERRORS.VENDOR_CREDIT_HAS_NO_REMAINING_AMOUNT);
+    }
+  };
+
+  /**
+   * Validates the new vendor credit amount is not smaller than the already
+   * refunded and applied-to-bills amounts.
+   * @param {VendorCredit} vendorCredit
+   * @param {number} newAmount
+   */
+  public validateCreditAmountNotBelowUsed = (
+    vendorCredit: VendorCredit,
+    newAmount: number,
+  ) => {
+    const usedAmount =
+      vendorCredit.refundedAmount + vendorCredit.invoicedAmount;
+
+    if (newAmount < usedAmount) {
+      throw new ServiceError(ERRORS.VENDOR_CREDIT_AMOUNT_SMALLER_THAN_USED);
     }
   };
 }

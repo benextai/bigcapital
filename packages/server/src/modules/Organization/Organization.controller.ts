@@ -3,7 +3,6 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBody,
-  ApiOkResponse,
   ApiExtraModels,
   getSchemaPath,
   ApiParam,
@@ -18,6 +17,7 @@ import {
   Param,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { ClsService } from 'nestjs-cls';
 import { BuildOrganizationService } from './commands/BuildOrganization.service';
 import {
   BuildOrganizationDto,
@@ -38,14 +38,18 @@ import {
 import { GetCurrentOrganizationResponseDto } from './dtos/GetCurrentOrganizationResponse.dto';
 import { OrganizationBuildJobResponseDto } from './dtos/OrganizationBuildJobResponse.dto';
 import { ApiCommonHeaders } from '@/common/decorators/ApiCommonHeaders';
+import { SkipSubscriptionCheck } from '@/modules/Subscription/decorators/SkipSubscriptionCheck.decorator';
+import { OrgBaseCurrencyMutateAbilitiesResponseDto } from './dtos/OrgBaseCurrencyMutateAbilitiesResponse.dto';
 
 @ApiTags('Organization')
 @Controller('organization')
 @IgnoreTenantInitializedRoute()
 @IgnoreTenantSeededRoute()
 @IgnoreTenantModelsInitialize()
+@SkipSubscriptionCheck()
 @ApiExtraModels(GetCurrentOrganizationResponseDto)
 @ApiExtraModels(OrganizationBuildJobResponseDto)
+@ApiExtraModels(OrgBaseCurrencyMutateAbilitiesResponseDto)
 @ApiCommonHeaders()
 export class OrganizationController {
   constructor(
@@ -54,6 +58,7 @@ export class OrganizationController {
     private readonly updateOrganizationService: UpdateOrganizationService,
     private readonly getBuildOrganizationJobService: GetBuildOrganizationBuildJob,
     private readonly orgBaseCurrencyLockingService: OrganizationBaseCurrencyLocking,
+    private readonly cls: ClsService,
   ) {}
 
   @Post('build')
@@ -98,7 +103,11 @@ export class OrganizationController {
     },
   })
   async buildJob(@Param('buildJobId') buildJobId: string) {
-    return this.getBuildOrganizationJobService.getJobDetails(buildJobId);
+    const userId = this.cls.get<number>('userId');
+    return this.getBuildOrganizationJobService.getJobDetails(
+      buildJobId,
+      userId,
+    );
   }
 
   @Get('current')
@@ -120,6 +129,14 @@ export class OrganizationController {
   }
 
   @Get('base-currency-mutate')
+  @ApiOperation({
+    summary: 'Retrieves the base currency mutation lock abilities.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'The base currency mutation abilities.',
+    schema: { $ref: getSchemaPath(OrgBaseCurrencyMutateAbilitiesResponseDto) },
+  })
   async baseCurrencyMutate() {
     const abilities =
       await this.orgBaseCurrencyLockingService.baseCurrencyMutateLocks();

@@ -1,25 +1,28 @@
-// @ts-nocheck
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { ModelObject } from 'objection';
 import { castArray } from 'lodash';
-import * as R from 'ramda';
-import { Knex } from 'knex';
-import { isEmpty } from 'lodash';
+import { flow } from 'fp-ts/function';
+import * as A from 'fp-ts/Array';
 import * as moment from 'moment';
 import { transformToMapBy } from '@/utils/transform-to-map-by';
 import { ProfitLossSheetQuery } from './ProfitLossSheetQuery';
 import { Ledger } from '@/modules/Ledger/Ledger';
 import { IProfitLossSheetQuery } from './ProfitLossSheet.types';
 import { IAccountTransactionsGroupBy } from '../BalanceSheet/BalanceSheet.types';
+import { IFinancialDatePeriodsUnit } from '../../types/Report.types';
 import { Account } from '@/modules/Accounts/models/Account.model';
 import { FinancialDatePeriods } from '../../common/FinancialDatePeriods';
 import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction.model';
 import { TenancyContext } from '@/modules/Tenancy/TenancyContext.service';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import { GConstructor } from '@/common/types/Constructor';
+import { FinancialSheet } from '../../common/FinancialSheet';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
+import { statementTransactionsQuery } from '../../common/statementTransactionsQuery';
 
 @Injectable({ scope: Scope.TRANSIENT })
-export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
-  class {},
+export class ProfitLossSheetRepository extends flow(FinancialDatePeriods)(
+  class {} as GConstructor<FinancialSheet>,
 ) {
   @Inject(Account.name)
   public accountModel: TenantModelProxy<typeof Account>;
@@ -45,6 +48,19 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
    * @param {ModelObject<Account>[]}
    */
   public accounts: ModelObject<Account>[];
+
+  /**
+   * Retrieves the given account id with its children account ids.
+   * @param {number} accountId
+   * @returns {number[]}
+   */
+  public getAccountsIdsIncludingChildren = (
+    accountId: number | string,
+  ): number[] => {
+    const childrenAccountIds = this.accountsGraph.dependenciesOf(accountId);
+
+    return [...new Set([...childrenAccountIds, accountId])];
+  };
 
   /**
    * Accounts graph.
@@ -134,22 +150,15 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
    */
   public PPTotalAccountsLedger: Ledger;
 
-  /**
-   * Set the filter of the report.
-   * @param {IBalanceSheetQuery} query
-   */
-  setFilter(query: IProfitLossSheetQuery) {
+  public asyncInitialize = async (
+    query: WithAccountingBasis<IProfitLossSheetQuery>,
+  ) => {
     this.query = new ProfitLossSheetQuery(query);
 
     this.transactionsGroupType = this.getGroupByFromDisplayColumnsBy(
-      this.query.displayColumnsBy,
+      this.query.displayColumnsBy as IFinancialDatePeriodsUnit,
     );
-  }
 
-  /**
-   * Async report repository.
-   */
-  public asyncInitialize = async () => {
     await this.initBaseCurrency();
     await this.initAccounts();
     await this.initAccountsGraph();
@@ -187,7 +196,6 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
    */
   async initBaseCurrency() {
     const metadata = await this.tenancyContext.getTenantMetadata();
-
     this.baseCurrency = metadata.baseCurrency;
   }
 
@@ -312,21 +320,12 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
   public accountsTotal = async (
     fromDate: moment.MomentInput,
     toDate: moment.MomentInput,
-  ) => {
-    return this.accountTransactionModel()
-      .query()
-      .onBuild((query) => {
-        query.sum('credit as credit');
-        query.sum('debit as debit');
-        query.groupBy('accountId');
-        query.select(['accountId']);
-
-        query.modify('filterDateRange', fromDate, toDate);
-        query.withGraphFetched('account');
-
-        this.commonFilterBranchesQuery(query);
-      });
-  };
+  ) =>
+    statementTransactionsQuery(this.accountTransactionModel, {
+      ...this.transactionFilters,
+      fromDate,
+      toDate,
+    });
 
   /**
    * Closing accounts date periods.
@@ -337,33 +336,22 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
   public accountsDatePeriods = async (
     fromDate: moment.MomentInput,
     toDate: moment.MomentInput,
-    datePeriodsType,
-  ) => {
-    return this.accountTransactionModel()
-      .query()
-      .onBuild((query) => {
-        query.sum('credit as credit');
-        query.sum('debit as debit');
-        query.groupBy('accountId');
-        query.select(['accountId']);
+    datePeriodsType: string,
+  ) =>
+    statementTransactionsQuery(this.accountTransactionModel, {
+      ...this.transactionFilters,
+      fromDate,
+      toDate,
+      groupBy: datePeriodsType ?? 'month',
+    });
 
-        query.modify('groupByDateFormat', datePeriodsType);
-        query.modify('filterDateRange', fromDate, toDate);
-        query.withGraphFetched('account');
-
-        this.commonFilterBranchesQuery(query);
-      });
-  };
-
-  /**
-   * Common branches filter query.
-   * @param {Knex.QueryBuilder} query
-   */
-  private commonFilterBranchesQuery = (query: Knex.QueryBuilder) => {
-    if (!isEmpty(this.query.query.branchesIds)) {
-      query.modify('filterByBranches', this.query.query.branchesIds);
-    }
-  };
+  /** Applies the same ledger scope to report totals and period columns. */
+  private get transactionFilters() {
+    return {
+      branchesIds: this.query.query.branchesIds,
+      basis: this.query.basis,
+    };
+  }
 
   /**
    * Retrieve accounts of the report.
@@ -379,12 +367,10 @@ export class ProfitLossSheetRepository extends R.compose(FinancialDatePeriods)(
    * @returns
    */
   public getAccountsByType = (type: string[] | string) => {
-    return R.compose(
-      R.flatten,
-      R.map((accountType) =>
-        R.defaultTo([], this.accountsByType.get(accountType)),
-      ),
-      castArray,
-    )(type);
+    return A.flatten(
+      A.map(
+        (accountType: string) => this.accountsByType.get(accountType) ?? [],
+      )(castArray<string>(type)),
+    );
   };
 }

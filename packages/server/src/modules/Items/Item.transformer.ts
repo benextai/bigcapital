@@ -4,6 +4,14 @@ import { Item } from './models/Item';
 
 export class ItemTransformer extends Transformer {
   /**
+   * Exclude internal attributes from the item response.
+   * @returns {string[]}
+   */
+  public excludeAttributes = (): string[] => {
+    return ['reorderPointNotified'];
+  };
+
+  /**
    * Include these attributes to sale invoice object.
    * @returns {Array}
    */
@@ -31,9 +39,7 @@ export class ItemTransformer extends Transformer {
    * @returns {string}
    */
   public sellPriceFormatted(item: Item): string {
-    return this.formatNumber(item.sellPrice, {
-      currencyCode: this.context.organization.baseCurrency,
-    });
+    return this.formatMoney(item.sellPrice);
   }
 
   /**
@@ -42,9 +48,7 @@ export class ItemTransformer extends Transformer {
    * @returns {string}
    */
   public costPriceFormatted(item: Item): string {
-    return this.formatNumber(item.costPrice, {
-      currencyCode: this.context.organization.baseCurrency,
-    });
+    return this.formatMoney(item.costPrice);
   }
 
   /**

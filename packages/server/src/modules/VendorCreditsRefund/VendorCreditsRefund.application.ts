@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import { Injectable } from '@nestjs/common';
 import { DeleteRefundVendorCreditService } from './commands/DeleteRefundVendorCredit.service';
 import { RefundVendorCredit } from './models/RefundVendorCredit';
@@ -20,7 +21,7 @@ export class VendorCreditsRefundApplication {
     private readonly deleteRefundVendorCreditService: DeleteRefundVendorCreditService,
     private readonly getRefundVendorCreditsService: GetRefundVendorCreditsService,
     private readonly getRefundVendorCreditService: GetRefundVendorCreditService,
-  ) { }
+  ) {}
 
   /**
    * Retrieve the vendor credit refunds graph.
@@ -44,10 +45,12 @@ export class VendorCreditsRefundApplication {
   public async createRefundVendorCredit(
     vendorCreditId: number,
     refundVendorCreditDTO: RefundVendorCreditDto,
+    trx?: Knex.Transaction,
   ): Promise<RefundVendorCredit> {
     return this.createRefundVendorCreditService.createRefund(
       vendorCreditId,
       refundVendorCreditDTO,
+      trx,
     );
   }
 

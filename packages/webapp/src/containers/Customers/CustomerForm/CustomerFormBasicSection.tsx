@@ -1,26 +1,24 @@
-// @ts-nocheck
-import React from 'react';
-import intl from 'react-intl-universal';
 import { ControlGroup, Icon as BlueprintIcon } from '@blueprintjs/core';
+import intl from 'react-intl-universal';
+import { CustomerTypeRadioField } from './CustomerTypeRadioField';
 import {
-  Hint,
-  FieldRequiredHint,
   SalutationList,
+  SalutationItem,
   DisplayNameList,
-  FormattedMessage as T,
+  useDisplayNameSynchronizer,
   FInputGroup,
   FFormGroup,
   Icon,
 } from '@/components';
-import { CustomerTypeRadioField } from './CustomerTypeRadioField';
 import {
   SettingsGrid,
   SettingsFull,
 } from '@/containers/Preferences/General/SettingsSection';
 import { useAutofocus } from '@/hooks';
 
-export function CustomerFormBasicSection({}) {
-  const firstNameFieldRef = useAutofocus();
+export function CustomerFormBasicSection() {
+  const firstNameFieldRef = useAutofocus<HTMLInputElement>();
+  const { syncDisplayName, createFieldOnChange } = useDisplayNameSynchronizer();
 
   return (
     <SettingsGrid>
@@ -31,21 +29,30 @@ export function CustomerFormBasicSection({}) {
 
       {/**----------- Contact name -----------*/}
       <SettingsFull>
-        <FFormGroup name={'salutation'} label={<T id={'contact_name'} />} fill>
+        <FFormGroup name={'salutation'} label={intl.get('contact_name')} fill>
           <ControlGroup fill>
             <SalutationList
               name={'salutation'}
               popoverProps={{ minimal: true }}
+              onItemChange={(item: SalutationItem) =>
+                syncDisplayName({ salutation: item.key })
+              }
             />
             <FInputGroup
-              name={'first_name'}
+              name={'firstName'}
               placeholder={intl.get('first_name')}
-              inputRef={(ref) => (firstNameFieldRef.current = ref)}
+              inputRef={(ref: HTMLInputElement | null) => {
+                if (ref) firstNameFieldRef.current = ref;
+              }}
+              data-testId={'customer-first-name-input'}
+              onChange={createFieldOnChange('firstName')}
               fill
             />
             <FInputGroup
-              name={'last_name'}
+              name={'lastName'}
               placeholder={intl.get('last_name')}
+              data-testId={'customer-last-name-input'}
+              onChange={createFieldOnChange('lastName')}
               fill
             />
           </ControlGroup>
@@ -59,40 +66,48 @@ export function CustomerFormBasicSection({}) {
           helperText="A unique account number to identify and search for the contact."
           fill
         >
-          <FInputGroup name={'code'} fill />
+          <FInputGroup name={'code'} data-testId={'customer-code-input'} fill />
         </FFormGroup>
       </div>
 
       {/*----------- Company Name -----------*/}
       <div>
         <FFormGroup
-          name={'company_name'}
-          label={<T id={'company_name'} />}
+          name={'companyName'}
+          label={intl.get('company_name')}
           fill
         >
-          <FInputGroup name={'company_name'} fill />
+          <FInputGroup
+            name={'companyName'}
+            data-testId={'customer-company-name-input'}
+            onChange={createFieldOnChange('companyName')}
+            fill
+          />
         </FFormGroup>
       </div>
 
       {/*----------- Display Name -----------*/}
       <SettingsFull>
         <FFormGroup
-          name={'display_name'}
-          label={<T id={'display_name'} />}
+          name={'displayName'}
+          label={intl.get('display_name')}
           helperText="This is the name that appears on invoices and emails."
           fill
         >
           <DisplayNameList
-            name={'display_name'}
+            name={'displayName'}
             popoverProps={{ minimal: true }}
-            buttonProps={{ fill: true }}
+            buttonProps={{
+              fill: true,
+              'data-testId': 'customer-display-name-select',
+            }}
           />
         </FFormGroup>
       </SettingsFull>
 
       {/*------------ Vendor email -----------*/}
       <div>
-        <FFormGroup name={'email'} label={<T id={'vendor_email'} />} fill>
+        <FFormGroup name={'email'} label={intl.get('vendor_email')} fill>
           <FInputGroup
             name={'email'}
             leftIcon={<Icon icon="envelope" />}
@@ -103,7 +118,7 @@ export function CustomerFormBasicSection({}) {
 
       {/*------------ Vendor website -----------*/}
       <div>
-        <FFormGroup name={'website'} label={<T id={'website'} />} fill>
+        <FFormGroup name={'website'} label={intl.get('website')} fill>
           <FInputGroup
             name={'website'}
             placeholder={'http://'}
@@ -115,14 +130,14 @@ export function CustomerFormBasicSection({}) {
 
       {/*------------ Phone numbers -----------*/}
       <div>
-        <FFormGroup name={'work_phone'} label={'Work phone'} fill>
-          <FInputGroup name={'work_phone'} leftIcon="phone" fill />
+        <FFormGroup name={'workPhone'} label={'Work phone'} fill>
+          <FInputGroup name={'workPhone'} leftIcon="phone" fill />
         </FFormGroup>
       </div>
 
       <div>
-        <FFormGroup name={'personal_phone'} label={'Mobile phone'} fill>
-          <FInputGroup name={'personal_phone'} fill />
+        <FFormGroup name={'personalPhone'} label={'Mobile phone'} fill>
+          <FInputGroup name={'personalPhone'} fill />
         </FFormGroup>
       </div>
     </SettingsGrid>

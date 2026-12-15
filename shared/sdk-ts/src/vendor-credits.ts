@@ -1,4 +1,5 @@
 import type { ApiFetcher } from './fetch-utils';
+import { withIdempotencyKey } from './fetch-utils';
 import { paths } from './schema';
 import {
   OpForPath,
@@ -27,6 +28,18 @@ export type VendorCreditsListResponse = OpResponseBody<
 export type VendorCredit = OpResponseBody<
   OpForPath<typeof VENDOR_CREDITS_ROUTES.BY_ID, 'get'>
 >;
+export type VendorCreditRefund = OpResponseBody<
+  OpForPath<typeof VENDOR_CREDITS_ROUTES.REFUND, 'get'>
+>[number];
+export type RefundVendorCreditTransaction = OpResponseBody<
+  OpForPath<typeof VENDOR_CREDITS_ROUTES.REFUND_BY_ID, 'get'>
+>;
+export type VendorCreditAppliedBill = OpResponseBody<
+  OpForPath<typeof VENDOR_CREDITS_ROUTES.APPLIED_BILLS, 'get'>
+>[number];
+export type VendorCreditBillToApply = OpResponseBody<
+  OpForPath<typeof VENDOR_CREDITS_ROUTES.BILLS_TO_APPLY, 'get'>
+>[number];
 export type CreateVendorCreditBody = OpRequestBody<
   OpForPath<typeof VENDOR_CREDITS_ROUTES.LIST, 'post'>
 >;
@@ -131,7 +144,7 @@ export async function validateBulkDeleteVendorCredits(
 export async function fetchVendorCreditRefunds(
   fetcher: ApiFetcher,
   vendorCreditId: number
-): Promise<unknown> {
+): Promise<VendorCreditRefund[]> {
   const get = fetcher.path(VENDOR_CREDITS_ROUTES.REFUND).method('get').create();
   const { data } = await get({ vendorCreditId: String(vendorCreditId) });
   return data;
@@ -140,16 +153,20 @@ export async function fetchVendorCreditRefunds(
 export async function createRefundVendorCredit(
   fetcher: ApiFetcher,
   vendorCreditId: number,
-  values: CreateRefundVendorCreditBody
+  values: CreateRefundVendorCreditBody,
+  idempotencyKey?: string
 ): Promise<void> {
   const post = fetcher.path(VENDOR_CREDITS_ROUTES.REFUND).method('post').create();
-  await post({ vendorCreditId: String(vendorCreditId), ...values });
+  await post(
+    { vendorCreditId: String(vendorCreditId), ...values },
+    withIdempotencyKey(idempotencyKey)
+  );
 }
 
 export async function fetchRefundVendorCreditTransaction(
   fetcher: ApiFetcher,
   refundCreditId: number
-): Promise<unknown> {
+): Promise<RefundVendorCreditTransaction> {
   const get = fetcher
     .path(VENDOR_CREDITS_ROUTES.REFUND_BY_ID)
     .method('get')
@@ -173,7 +190,7 @@ export async function deleteRefundVendorCredit(
 export async function fetchVendorCreditToApplyBills(
   fetcher: ApiFetcher,
   vendorCreditId: number
-): Promise<unknown> {
+): Promise<VendorCreditBillToApply[]> {
   const get = fetcher
     .path(VENDOR_CREDITS_ROUTES.BILLS_TO_APPLY)
     .method('get')
@@ -185,19 +202,20 @@ export async function fetchVendorCreditToApplyBills(
 export async function applyVendorCreditToBills(
   fetcher: ApiFetcher,
   vendorCreditId: number,
-  body: ApplyVendorCreditToBillsBody
+  body: ApplyVendorCreditToBillsBody,
+  idempotencyKey?: string
 ): Promise<void> {
   const post = fetcher
     .path(VENDOR_CREDITS_ROUTES.APPLY_TO_BILLS)
     .method('post')
     .create();
-  await post({ vendorCreditId, ...body });
+  await post({ vendorCreditId, ...body }, withIdempotencyKey(idempotencyKey));
 }
 
 export async function fetchAppliedBillsToVendorCredit(
   fetcher: ApiFetcher,
   vendorCreditId: number
-): Promise<unknown> {
+): Promise<VendorCreditAppliedBill[]> {
   const get = fetcher
     .path(VENDOR_CREDITS_ROUTES.APPLIED_BILLS)
     .method('get')

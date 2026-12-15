@@ -1,4 +1,3 @@
-
 import {
   IPaymentReceivedCreatedPayload,
   IPaymentReceivedDeletedPayload,
@@ -12,7 +11,7 @@ import { events } from '@/common/events/events';
 @Injectable()
 export class PaymentReceivedSyncInvoicesSubscriber {
   /**
-   * @param {PaymentReceivedInvoiceSync} paymentSyncInvoice - 
+   * @param {PaymentReceivedInvoiceSync} paymentSyncInvoice -
    */
   constructor(
     private readonly paymentSyncInvoice: PaymentReceivedInvoiceSync,
@@ -22,7 +21,7 @@ export class PaymentReceivedSyncInvoicesSubscriber {
    * Handle sale invoice increment/decrement payment amount
    * once created, edited or deleted.
    */
-  @OnEvent(events.paymentReceive.onCreated)
+  @OnEvent(events.paymentReceive.onCreated, { suppressErrors: false })
   private async handleInvoiceIncrementPaymentOnceCreated({
     paymentReceive,
     trx,
@@ -30,7 +29,7 @@ export class PaymentReceivedSyncInvoicesSubscriber {
     await this.paymentSyncInvoice.saveChangeInvoicePaymentAmount(
       paymentReceive.entries,
       null,
-      trx
+      trx,
     );
   }
 
@@ -46,7 +45,7 @@ export class PaymentReceivedSyncInvoicesSubscriber {
     await this.paymentSyncInvoice.saveChangeInvoicePaymentAmount(
       paymentReceive.entries,
       oldPaymentReceive?.entries || null,
-      trx
+      trx,
     );
   }
 
@@ -55,7 +54,6 @@ export class PaymentReceivedSyncInvoicesSubscriber {
    */
   @OnEvent(events.paymentReceive.onDeleted)
   private async handleInvoiceDecrementPaymentAmount({
-    paymentReceiveId,
     oldPaymentReceive,
     trx,
   }: IPaymentReceivedDeletedPayload) {
@@ -65,7 +63,7 @@ export class PaymentReceivedSyncInvoicesSubscriber {
         paymentAmount: 0,
       })),
       oldPaymentReceive.entries,
-      trx
+      trx,
     );
-  };
+  }
 }

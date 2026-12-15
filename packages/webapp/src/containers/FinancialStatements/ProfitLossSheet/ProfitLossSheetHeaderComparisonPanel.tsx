@@ -1,17 +1,7 @@
-// @ts-nocheck
-import React from 'react';
-import styled from 'styled-components';
 import { useFormikContext } from 'formik';
-
-import {
-  Flex,
-  FlexItem,
-  FieldHint,
-  FormattedMessage as T,
-  FFormGroup,
-  FCheckbox,
-} from '@/components';
-
+import React from 'react';
+import intl from 'react-intl-universal';
+import styled from 'styled-components';
 import {
   handlePreviousYearCheckBoxChange,
   handlePreviousPeriodCheckBoxChange,
@@ -20,6 +10,8 @@ import {
   handlePreviousPeriodChangeCheckboxChange,
   handlePreviousPeriodPercentageCheckboxChange,
 } from './utils';
+import { Flex, FlexItem, FieldHint, FFormGroup, FCheckbox } from '@/components';
+import { NS } from '@/constants/classes';
 
 /**
  * Profit/loss comparisons panel fields.
@@ -34,8 +26,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'previousYear'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.previous_year'} />}
+          label={intl.get('profit_loss_sheet.previous_year')}
           name={'previousYear'}
           onChange={handlePreviousYearCheckBoxChange(form)}
         />
@@ -49,8 +40,7 @@ function ProfitLossComaprsionPanelFields() {
           >
             <FCheckbox
               inline={true}
-              small={true}
-              label={<T id={'profit_loss_sheet.total_change'} />}
+              label={intl.get('profit_loss_sheet.total_change')}
               name={'previousYearAmountChange'}
               onChange={handlePreviousYearChangeCheckboxChange(form)}
             />
@@ -63,8 +53,7 @@ function ProfitLossComaprsionPanelFields() {
           >
             <FCheckbox
               inline={true}
-              small={true}
-              label={<T id={'profit_loss_sheet.perentage_change'} />}
+              label={intl.get('profit_loss_sheet.perentage_change')}
               name={'previousYearPercentageChange'}
               onChange={handlePreviousYearPercentageCheckboxChange(form)}
             />
@@ -76,8 +65,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'previousPeriod'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.previous_period'} />}
+          label={intl.get('profit_loss_sheet.previous_period')}
           name={'previousPeriod'}
           onChange={handlePreviousPeriodCheckBoxChange(form)}
         />
@@ -91,8 +79,7 @@ function ProfitLossComaprsionPanelFields() {
           >
             <FCheckbox
               inline={true}
-              small={true}
-              label={<T id={'profit_loss_sheet.total_change'} />}
+              label={intl.get('profit_loss_sheet.total_change')}
               name={'previousPeriodAmountChange'}
               onChange={handlePreviousPeriodChangeCheckboxChange(form)}
             />
@@ -105,8 +92,7 @@ function ProfitLossComaprsionPanelFields() {
           >
             <FCheckbox
               inline={true}
-              small={true}
-              label={<T id={'profit_loss_sheet.perentage_change'} />}
+              label={intl.get('profit_loss_sheet.perentage_change')}
               name={'previousPeriodPercentageChange'}
               onChange={handlePreviousPeriodPercentageCheckboxChange(form)}
             />
@@ -118,8 +104,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'percentageColumn'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.percentage_of_column'} />}
+          label={intl.get('profit_loss_sheet.percentage_of_column')}
           name={'percentageColumn'}
         />
       </FFormGroup>
@@ -128,8 +113,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'percentageRow'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.percentage_of_row'} />}
+          label={intl.get('profit_loss_sheet.percentage_of_row')}
           name={'percentageRow'}
         />
       </FFormGroup>
@@ -138,8 +122,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'percentageExpense'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.percentage_of_expense'} />}
+          label={intl.get('profit_loss_sheet.percentage_of_expense')}
           name={'percentageExpense'}
         />
       </FFormGroup>
@@ -148,8 +131,7 @@ function ProfitLossComaprsionPanelFields() {
       <FFormGroup name={'percentageIncome'} labelInfo={<FieldHint />}>
         <FCheckbox
           inline={true}
-          small={true}
-          label={<T id={'profit_loss_sheet.percentage_of_income'} />}
+          label={intl.get('profit_loss_sheet.percentage_of_income')}
           name={'percentageIncome'}
         />
       </FFormGroup>
@@ -160,7 +142,7 @@ function ProfitLossComaprsionPanelFields() {
 /**
  * ProfitLoss sheet header -comparison panel.
  */
-export default function ProfitLossSheetHeaderComparisonPanel() {
+export function ProfitLossSheetHeaderComparisonPanel() {
   return (
     <ProfitLossSheetComparisonWrap>
       <ProfitLossComaprsionFieldsWrap>
@@ -171,7 +153,7 @@ export default function ProfitLossSheetHeaderComparisonPanel() {
 }
 
 const ProfitLossSheetComparisonWrap = styled.div`
-  .bp4-form-group {
+  .${NS}-form-group {
     margin-bottom: 3px;
   }
 `;

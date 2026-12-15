@@ -1,5 +1,3 @@
-// @ts-nocheck
-import React, { useMemo } from 'react';
 import {
   Button,
   NavbarGroup,
@@ -16,8 +14,20 @@ import {
   Tooltip,
   MenuDivider,
 } from '@blueprintjs/core';
-import { useHistory } from 'react-router-dom';
+import * as FF from 'fp-ts/function';
 import { isEmpty } from 'lodash';
+import React, { useMemo } from 'react';
+import intl from 'react-intl-universal';
+import { useHistory } from 'react-router-dom';
+import { withBanking } from '../withBanking';
+import { withBankingActions } from '../withBankingActions';
+import { useAccountTransactionsContext } from './AccountTransactionsProvider';
+import { CashFlowMenuItems } from './utils';
+import type { CashFlowMenuItem } from './utils';
+import type { WithBankingProps } from '../withBanking';
+import type { WithBankingActionsProps } from '../withBankingActions';
+import type { WithAlertActionsProps } from '@/containers/Alert/withAlertActions';
+import type { WithDialogActionsProps } from '@/containers/Dialog/withDialogActions';
 import {
   Icon,
   DashboardActionsBar,
@@ -25,42 +35,40 @@ import {
   FormattedMessage as T,
   AppToaster,
   If,
+  Can,
 } from '@/components';
-
-import { CashFlowMenuItems } from './utils';
+import { useAppShellContext } from '@/components/AppShell/AppContentShell/AppContentShellProvider';
+import { AbilitySubject, CashflowAction } from '@/constants/abilityOption';
 import {
   getAddMoneyOutOptions,
   getAddMoneyInOptions,
 } from '@/constants/cashflowOptions';
-import { useRefreshCashflowTransactions } from '@/hooks/query';
-import { useAccountTransactionsContext } from './AccountTransactionsProvider';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useAppShellContext } from '@/components/AppShell/AppContentShell/AppContentShellProvider';
-
-import { withDialogActions } from '@/containers/Dialog/withDialogActions';
-import { withSettings } from '@/containers/Settings/withSettings';
-import { withSettingsActions } from '@/containers/Settings/withSettingsActions';
-import { withBankingActions } from '../withBankingActions';
-import { withBanking } from '../withBanking';
+import { DialogsName } from '@/constants/dialogs';
 import { withAlertActions } from '@/containers/Alert/withAlertActions';
+import { withDialogActions } from '@/containers/Dialog/withDialogActions';
+import { useRefreshCashflowTransactions, useSaveSettings } from '@/hooks/query';
 import {
   useUpdateBankAccount,
   useExcludeUncategorizedTransactions,
   useUnexcludeUncategorizedTransactions,
-} from '@/hooks/query/bank-rules';
+} from '@/hooks/query/banking';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-import { DialogsName } from '@/constants/dialogs';
-import { compose } from '@/utils';
+interface AccountTransactionsActionsBarInnerProps
+  extends Pick<WithDialogActionsProps, 'openDialog'>,
+    Pick<
+      WithBankingProps,
+      | 'uncategorizedTransationsIdsSelected'
+      | 'excludedTransactionsIdsSelected'
+      | 'openMatchingTransactionAside'
+      | 'categorizedTransactionsSelected'
+    >,
+    Pick<WithBankingActionsProps, 'enableMultipleCategorization'>,
+    Pick<WithAlertActionsProps, 'openAlert'> {}
 
-function AccountTransactionsActionsBar({
+function AccountTransactionsActionsBarInner({
   // #withDialogActions
   openDialog,
-
-  // #withSettings
-  cashflowTansactionsTableSize,
-
-  // #withSettingsActions
-  addSetting,
 
   // #withBanking
   uncategorizedTransationsIdsSelected,
@@ -73,9 +81,15 @@ function AccountTransactionsActionsBar({
 
   // #withAlerts
   openAlert,
-}) {
+}: AccountTransactionsActionsBarInnerProps) {
+  // Settings hook.
+  const { mutateAsync: saveSettings } = useSaveSettings();
+
   const history = useHistory();
-  const { accountId, currentAccount } = useAccountTransactionsContext();
+  const { accountId, currentAccount, cashflowTransactionsSettings } =
+    useAccountTransactionsContext();
+  const cashflowTansactionsTableSize =
+    cashflowTransactionsSettings?.tableSize as string | undefined;
 
   // Refresh cashflow infinity transactions hook.
   const { refresh } = useRefreshCashflowTransactions();
@@ -86,16 +100,20 @@ function AccountTransactionsActionsBar({
   const addMoneyInOptions = useMemo(() => getAddMoneyInOptions(), []);
   const addMoneyOutOptions = useMemo(() => getAddMoneyOutOptions(), []);
 
-  const isFeedsActive = !!currentAccount.is_feeds_active;
-  const isFeedsPaused = currentAccount.is_feeds_paused;
-  const isSyncingOwner = currentAccount.is_syncing_owner;
+  const isFeedsActive = !!currentAccount?.isFeedsActive;
+  const isFeedsPaused = !!currentAccount?.isFeedsPaused;
+  const isSyncingOwner = !!currentAccount?.isSyncingOwner;
 
   // Handle table row size change.
-  const handleTableRowSizeChange = (size) => {
-    addSetting('cashflowTransactions', 'tableSize', size);
+  const handleTableRowSizeChange = (size: unknown) => {
+    saveSettings({
+      options: [
+        { group: 'cashflowTransactions', key: 'tableSize', value: size },
+      ],
+    });
   };
   // Handle money in form
-  const handleMoneyInFormTransaction = (account) => {
+  const handleMoneyInFormTransaction = (account: CashFlowMenuItem) => {
     openDialog('money-in', {
       account_id: accountId,
       account_type: account.value,
@@ -103,7 +121,7 @@ function AccountTransactionsActionsBar({
     });
   };
   // Handle money out form
-  const handlMoneyOutFormTransaction = (account) => {
+  const handlMoneyOutFormTransaction = (account: CashFlowMenuItem) => {
     openDialog('money-out', {
       account_id: accountId,
       account_type: account.value,
@@ -112,11 +130,19 @@ function AccountTransactionsActionsBar({
   };
   // Handle import button click.
   const handleImportBtnClick = () => {
-    history.push(`/cashflow-accounts/${accountId}/import`);
+    history.push(`/bank-accounts/${accountId}/import`);
   };
   // Handle bank rules click.
   const handleBankRulesClick = () => {
     history.push(`/bank-rules?accountId=${accountId}`);
+  };
+  // Handle reconciliation click.
+  const handleReconcileClick = () => {
+    history.push(`/reconcile?accountId=${accountId}`);
+  };
+  // Handle reconciliation history click.
+  const handleReconciliationsClick = () => {
+    history.push(`/bank-accounts/${accountId}/reconciliations`);
   };
 
   // Handles the bank account disconnect click.
@@ -143,23 +169,23 @@ function AccountTransactionsActionsBar({
   };
   // Handle the refresh button click.
   const handleRefreshBtnClick = () => {
-    refresh(accountId);
+    refresh();
   };
 
   const {
     mutateAsync: excludeUncategorizedTransactions,
-    isLoading: isExcludingLoading,
+    isPending: isExcludingLoading,
   } = useExcludeUncategorizedTransactions();
 
   const {
     mutateAsync: unexcludeUncategorizedTransactions,
-    isLoading: isUnexcludingLoading,
+    isPending: isUnexcludingLoading,
   } = useUnexcludeUncategorizedTransactions();
 
   // Handles the exclude uncategorized transactions in bulk.
   const handleExcludeUncategorizedBtnClick = () => {
     excludeUncategorizedTransactions({
-      ids: uncategorizedTransationsIdsSelected,
+      ids: uncategorizedTransationsIdsSelected as number[],
     })
       .then(() => {
         AppToaster.show({
@@ -178,7 +204,7 @@ function AccountTransactionsActionsBar({
   // Handles the unexclude categorized button click.
   const handleUnexcludeUncategorizedBtnClick = () => {
     unexcludeUncategorizedTransactions({
-      ids: excludedTransactionsIdsSelected,
+      ids: excludedTransactionsIdsSelected as number[],
     })
       .then(() => {
         AppToaster.show({
@@ -186,7 +212,7 @@ function AccountTransactionsActionsBar({
           intent: Intent.SUCCESS,
         });
       })
-      .catch((error) => {
+      .catch(() => {
         AppToaster.show({
           message: 'Something went wrong',
           intent: Intent.DANGER,
@@ -195,7 +221,9 @@ function AccountTransactionsActionsBar({
   };
 
   // Handle multi select transactions for categorization or matching.
-  const handleMultipleCategorizingSwitch = (event) => {
+  const handleMultipleCategorizingSwitch = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     enableMultipleCategorization(event.currentTarget.checked);
   };
   // Handle resume bank feeds syncing.
@@ -310,7 +338,7 @@ function AccountTransactionsActionsBar({
             interactionKind={PopoverInteractionKind.CLICK}
             position={Position.BOTTOM_LEFT}
             modifiers={{
-              offset: { offset: '0, 4' },
+              offset: { options: { offset: [0, 4] } },
             }}
             content={
               <Menu>
@@ -389,17 +417,22 @@ function AccountTransactionsActionsBar({
           interactionKind={PopoverInteractionKind.CLICK}
           position={Position.BOTTOM_RIGHT}
           modifiers={{
-            offset: { offset: '0, 4' },
+            offset: { options: { offset: [0, 4] } },
           }}
           content={
             <Menu>
               <If condition={isSyncingOwner && isFeedsActive}>
-                <MenuItem onClick={handleBankUpdateClick} text={'Update'} />
+                <MenuItem
+                  icon={<Icon icon="refresh-16" iconSize={16} />}
+                  onClick={handleBankUpdateClick}
+                  text={'Update'}
+                />
                 <MenuDivider />
               </If>
 
               <If condition={isSyncingOwner && isFeedsActive && !isFeedsPaused}>
                 <MenuItem
+                  icon={<Icon icon="pause-16" iconSize={16} />}
                   onClick={handlePauseFeedsSyncing}
                   text={'Pause bank feeds'}
                 />
@@ -408,22 +441,43 @@ function AccountTransactionsActionsBar({
 
               <If condition={isSyncingOwner && isFeedsActive && isFeedsPaused}>
                 <MenuItem
+                  icon={<Icon icon="play-16" iconSize={16} />}
                   onClick={handleResumeFeedsSyncing}
                   text={'Resume bank feeds'}
                 />
                 <MenuDivider />
               </If>
 
-              <MenuItem onClick={handleBankRulesClick} text={'Bank rules'} />
+              {currentAccount?.accountType === 'bank' && (
+                <Can I={CashflowAction.Reconcile} a={AbilitySubject.Cashflow}>
+                  <MenuItem
+                    icon={<Icon icon="form" iconSize={16} />}
+                    onClick={handleReconcileClick}
+                    text={intl.get('banking.reconciliation.action')}
+                  />
+                  <MenuItem
+                    icon={<Icon icon="time-24" iconSize={16} />}
+                    onClick={handleReconciliationsClick}
+                    text={intl.get('banking.reconciliation.history')}
+                  />
+                </Can>
+              )}
+              <MenuItem
+                icon={<Icon icon="flow-branch" iconSize={16} />}
+                onClick={handleBankRulesClick}
+                text={'Bank rules'}
+              />
               <MenuDivider />
               <If condition={isSyncingOwner && isFeedsActive}>
                 <MenuItem
+                  icon={<Icon icon="unlink" iconSize={16} />}
                   intent={Intent.DANGER}
                   onClick={handleDisconnectClick}
                   text={'Disconnect'}
                 />
               </If>
               <MenuItem
+                icon={<Icon icon="trash-16" iconSize={16} />}
                 intent={Intent.DANGER}
                 onClick={handleDeleteAccountClick}
                 text={'Delete'}
@@ -444,13 +498,9 @@ function AccountTransactionsActionsBar({
   );
 }
 
-export default compose(
-  withDialogActions,
-  withAlertActions,
-  withSettingsActions,
-  withSettings(({ cashflowTransactionsSettings }) => ({
-    cashflowTansactionsTableSize: cashflowTransactionsSettings?.tableSize,
-  })),
+export const AccountTransactionsActionsBar = FF.pipe(
+  AccountTransactionsActionsBarInner,
+  withBankingActions,
   withBanking(
     ({
       uncategorizedTransationsIdsSelected,
@@ -464,5 +514,6 @@ export default compose(
       categorizedTransactionsSelected,
     }),
   ),
-  withBankingActions,
-)(AccountTransactionsActionsBar);
+  withAlertActions,
+  withDialogActions,
+);

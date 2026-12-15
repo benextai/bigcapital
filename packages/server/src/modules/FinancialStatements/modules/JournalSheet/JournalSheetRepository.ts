@@ -7,11 +7,13 @@ import { TenancyContext } from '@/modules/Tenancy/TenancyContext.service';
 import { transformToMap } from '@/utils/transform-to-key';
 import { Inject } from '@nestjs/common';
 import { ModelObject } from 'objection';
+import type { IJournalReportQuery } from './JournalSheet.types';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
 
 export class JournalSheetRepository {
   @Inject(TenancyContext)
   private tenancyContext: TenancyContext;
-  
+
   @Inject(AccountRepository)
   private accountRepository: AccountRepository;
 
@@ -25,43 +27,34 @@ export class JournalSheetRepository {
   private accountTransactions: Array<ModelObject<AccountTransaction>>;
 
   /**
-   * 
-   */
-  public filter: any;
-
-  /**
-   * 
+   *
    */
   public accountsGraph: any;
 
   /**
-   * 
+   *
    */
-  public contacts: Array<ModelObject<Contact>>
+  public contacts: Array<ModelObject<Contact>>;
 
   /**
    * Contacts by id map.
    */
   public contactsById: Map<number, ModelObject<Contact>>;
-  
+
   /**
-   * 
+   *
    */
   public ledger: Ledger;
 
   public baseCurrency: string;
 
-  setFilter(filter: any) {
-    this.filter = filter;
-  }
-
   /**
    * Loads the journal sheet data.
    */
-  async load() {
+  async load(filter: WithAccountingBasis<IJournalReportQuery>) {
     await this.initBaseCurrency();
     await this.initAccountsGraph();
-    await this.initAccountTransactions();
+    await this.initAccountTransactions(filter);
     await this.initContacts();
     await this.initLedger();
   }
@@ -69,7 +62,7 @@ export class JournalSheetRepository {
   /**
    * Initialize base currency.
    */
-  async initBaseCurrency () {
+  async initBaseCurrency() {
     const metadata = await this.tenancyContext.getTenantMetadata();
 
     this.baseCurrency = metadata.baseCurrency;
@@ -87,31 +80,26 @@ export class JournalSheetRepository {
   /**
    * Initialize account transactions.
    */
-  async initAccountTransactions() {
+  async initAccountTransactions(
+    filter: WithAccountingBasis<IJournalReportQuery>,
+  ) {
     // Retrieve all journal transactions based on the given query.
     const transactions = await this.accountTransaction()
       .query()
       .onBuild((query) => {
-        if (this.filter.fromRange || this.filter.toRange) {
-          query.modify(
-            'filterAmountRange',
-            this.filter.fromRange,
-            this.filter.toRange,
-          );
+        if (filter.fromRange || filter.toRange) {
+          query.modify('filterAmountRange', filter.fromRange, filter.toRange);
         }
-        query.modify(
-          'filterDateRange',
-          this.filter.fromDate,
-          this.filter.toDate,
-        );
+        query.modify('filterDateRange', filter.fromDate, filter.toDate);
         query.orderBy(['date', 'createdAt', 'indexGroup', 'index']);
 
-        if (this.filter.transactionType) {
-          query.where('reference_type', this.filter.transactionType);
+        if (filter.transactionType) {
+          query.where('reference_type', filter.transactionType);
         }
-        if (this.filter.transactionType && this.filter.transactionId) {
-          query.where('reference_id', this.filter.transactionId);
+        if (filter.transactionType && filter.transactionId) {
+          query.where('reference_id', filter.transactionId);
         }
+        query.modify('filterByBasis', filter.basis);
         query.withGraphFetched('account');
       });
     this.accountTransactions = transactions;
@@ -127,8 +115,7 @@ export class JournalSheetRepository {
     this.contactsById = transformToMap(contacts, 'id');
   }
 
-  async initLedger(){
+  async initLedger() {
     this.ledger = Ledger.fromTransactions(this.accountTransactions);
   }
-  
 }

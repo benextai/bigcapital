@@ -1,21 +1,36 @@
-import { ItemAction } from "@/interfaces/Item";
-import { ReportsAction } from "../FinancialStatements/types/Report.types";
-import { InventoryAdjustmentAction } from "../InventoryAdjutments/types/InventoryAdjustments.types";
-import { CashflowAction } from "../BankingTransactions/types/BankingTransactions.types";
-import { ManualJournalAction } from "../ManualJournals/types/ManualJournals.types";
-import { AccountAction } from "@/interfaces/Account";
-import { VendorCreditAction } from "../VendorCredit/types/VendorCredit.types";
-import { IPaymentMadeAction } from "../BillPayments/types/BillPayments.types";
-import { ExpenseAction } from "../Expenses/Expenses.types";
-import { CustomerAction, VendorAction } from "../Customers/types/Customers.types";
-import { SaleEstimateAction } from "../SaleEstimates/types/SaleEstimates.types";
-import { SaleInvoiceAction } from "../SaleInvoices/SaleInvoice.types";
-import { CreditNoteAction } from "../CreditNotes/types/CreditNotes.types";
-import { SaleReceiptAction } from "../SaleReceipts/types/SaleReceipts.types";
-import { BillAction } from "../Bills/Bills.types";
-import { AbilitySubject, ISubjectAbilitiesSchema, ISubjectAbilitySchema } from "./Roles.types";
-import { PaymentReceiveAction } from "../PaymentReceived/types/PaymentReceived.types";
-import { PreferencesAction } from "../Settings/Settings.types";
+import { ItemAction } from '@/interfaces/Item';
+import { ReportsAction } from '../FinancialStatements/types/Report.types';
+import { InventoryAdjustmentAction } from '../InventoryAdjutments/types/InventoryAdjustments.types';
+import { CashflowAction } from '../BankingTransactions/types/BankingTransactions.types';
+import { ManualJournalAction } from '../ManualJournals/types/ManualJournals.types';
+import { AccountAction } from '@/interfaces/Account';
+import { VendorCreditAction } from '../VendorCredit/types/VendorCredit.types';
+import { IPaymentMadeAction } from '../BillPayments/types/BillPayments.types';
+import { ExpenseAction } from '../Expenses/Expenses.types';
+import {
+  CustomerAction,
+  VendorAction,
+} from '../Customers/types/Customers.types';
+import { SaleEstimateAction } from '../SaleEstimates/types/SaleEstimates.types';
+import { SaleInvoiceAction } from '../SaleInvoices/SaleInvoice.types';
+import { RecurringInvoiceAction } from '../RecurringInvoices/RecurringInvoice.types';
+import { CreditNoteAction } from '../CreditNotes/types/CreditNotes.types';
+import { SaleReceiptAction } from '../SaleReceipts/types/SaleReceipts.types';
+import { BillAction } from '../Bills/Bills.types';
+import {
+  AbilitySubject,
+  ISubjectAbilitiesSchema,
+  ISubjectAbilitySchema,
+  RecurringJournalAction,
+  RoleAction,
+} from './Roles.types';
+import { PaymentReceiveAction } from '../PaymentReceived/types/PaymentReceived.types';
+import { PreferencesAction } from '../Settings/Settings.types';
+import { AuditLogAction } from '../EE/AuditLogs/types/AuditLogs.types';
+import { AttachmentAction } from '../Attachments/Attachments.types';
+import { WarehouseTransferAction } from '../Warehouses/Warehouse.types';
+import { BudgetAction } from '../Budgets/types/Budgets.types';
+import { Features } from '@/common/types/Features';
 
 export const AbilitySchema: ISubjectAbilitiesSchema[] = [
   {
@@ -45,12 +60,30 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
     ],
   },
   {
+    subject: AbilitySubject.Budget,
+    subjectLabel: 'ability.budgets',
+    feature: Features.BUDGETING,
+    abilities: [
+      { key: BudgetAction.View, label: 'ability.view', default: true },
+      { key: BudgetAction.Create, label: 'ability.create', default: true },
+      { key: BudgetAction.Edit, label: 'ability.edit', default: true },
+      { key: BudgetAction.Delete, label: 'ability.delete' },
+    ],
+  },
+  {
     subject: AbilitySubject.Cashflow,
     subjectLabel: 'ability.cashflow',
     abilities: [
       { key: CashflowAction.View, label: 'ability.view' },
       { key: CashflowAction.Create, label: 'ability.create' },
       { key: CashflowAction.Delete, label: 'ability.delete' },
+    ],
+    extraAbilities: [
+      { key: CashflowAction.Reconcile, label: 'ability.reconcile' },
+      {
+        key: CashflowAction.UndoReconciliation,
+        label: 'ability.undo_reconciliation',
+      },
     ],
   },
   {
@@ -133,7 +166,61 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
       { key: SaleInvoiceAction.Edit, label: 'ability.edit', default: true },
       { key: SaleInvoiceAction.Delete, label: 'ability.delete', default: true },
     ],
-    extraAbilities: [{ key: 'bad-debt', label: 'Due amount to bad debit' }],
+    extraAbilities: [
+      { key: SaleInvoiceAction.Writeoff, label: 'Due amount to bad debit' },
+    ],
+  },
+  {
+    subject: AbilitySubject.RecurringInvoice,
+    subjectLabel: 'ability.recurring_invoices',
+    abilities: [
+      {
+        key: RecurringInvoiceAction.View,
+        label: 'ability.view',
+        default: true,
+      },
+      {
+        key: RecurringInvoiceAction.Create,
+        label: 'ability.create',
+        default: true,
+      },
+      {
+        key: RecurringInvoiceAction.Edit,
+        label: 'ability.edit',
+        default: true,
+      },
+      {
+        key: RecurringInvoiceAction.Delete,
+        label: 'ability.delete',
+        default: true,
+      },
+    ],
+  },
+  {
+    subject: AbilitySubject.RecurringJournal,
+    subjectLabel: 'ability.recurring_journals',
+    abilities: [
+      {
+        key: RecurringJournalAction.View,
+        label: 'ability.view',
+        default: true,
+      },
+      {
+        key: RecurringJournalAction.Create,
+        label: 'ability.create',
+        default: true,
+      },
+      {
+        key: RecurringJournalAction.Edit,
+        label: 'ability.edit',
+        default: true,
+      },
+      {
+        key: RecurringJournalAction.Delete,
+        label: 'ability.delete',
+        default: true,
+      },
+    ],
   },
   {
     subject: AbilitySubject.SaleReceipt,
@@ -244,6 +331,10 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
         label: 'ability.balance_sheet_report',
       },
       {
+        key: ReportsAction.READ_TRIAL_BALANCE_SHEET,
+        label: 'ability.trial_balance_sheet_report',
+      },
+      {
         key: ReportsAction.READ_PROFIT_LOSS,
         label: 'ability.profit_loss_sheet',
       },
@@ -251,6 +342,10 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
       {
         key: ReportsAction.READ_GENERAL_LEDGET,
         label: 'ability.general_ledger',
+      },
+      {
+        key: ReportsAction.READ_RECONCILIATION_STATUS,
+        label: 'ability.reconciliation_status',
       },
       { key: ReportsAction.READ_CASHFLOW, label: 'ability.cashflow_report' },
       {
@@ -290,8 +385,29 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
         label: 'ability.inventory_valuation_summary',
       },
       {
+        key: ReportsAction.READ_INVENTORY_SUMMARY,
+        label: 'ability.inventory_summary',
+      },
+      {
         key: ReportsAction.READ_INVENTORY_ITEM_DETAILS,
         label: 'ability.inventory_items_details',
+      },
+      {
+        key: ReportsAction.READ_BATCH_DETAILS,
+        label: 'ability.batch_details',
+      },
+      {
+        key: ReportsAction.READ_CASHFLOW_ACCOUNT_TRANSACTION,
+        label: 'ability.cashflow_account_transactions',
+      },
+      {
+        key: ReportsAction.READ_SALES_TAX_LIABILITY_SUMMARY,
+        label: 'ability.sales_tax_liability_summary_report',
+      },
+      {
+        key: ReportsAction.READ_BUDGET_VS_ACTUAL,
+        label: 'ability.budget_vs_actual_report',
+        feature: Features.BUDGETING,
       },
     ],
   },
@@ -305,6 +421,56 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
       },
     ],
   },
+  {
+    subject: AbilitySubject.AuditLog,
+    subjectLabel: 'ability.audit_log',
+    abilities: [{ key: AuditLogAction.View, label: 'ability.view' }],
+  },
+  {
+    subject: AbilitySubject.Attachment,
+    subjectLabel: 'ability.attachments',
+    abilities: [
+      { key: AttachmentAction.View, label: 'ability.view', default: true },
+      { key: AttachmentAction.Create, label: 'ability.create', default: true },
+      { key: AttachmentAction.Delete, label: 'ability.delete', default: true },
+    ],
+  },
+  {
+    subject: AbilitySubject.Role,
+    subjectLabel: 'ability.roles',
+    abilities: [
+      { key: RoleAction.View, label: 'ability.view', default: false },
+      { key: RoleAction.Create, label: 'ability.create', default: false },
+      { key: RoleAction.Edit, label: 'ability.edit', default: false },
+      { key: RoleAction.Delete, label: 'ability.delete', default: false },
+    ],
+  },
+  {
+    subject: AbilitySubject.Warehouse,
+    subjectLabel: 'ability.warehouse_transfers',
+    abilities: [
+      {
+        key: WarehouseTransferAction.VIEW,
+        label: 'ability.view',
+        default: true,
+      },
+      {
+        key: WarehouseTransferAction.CREATE,
+        label: 'ability.create',
+        default: true,
+      },
+      {
+        key: WarehouseTransferAction.EDIT,
+        label: 'ability.edit',
+        default: true,
+      },
+      {
+        key: WarehouseTransferAction.DELETE,
+        label: 'ability.delete',
+        default: true,
+      },
+    ],
+  },
 ];
 
 /**
@@ -313,7 +479,7 @@ export const AbilitySchema: ISubjectAbilitiesSchema[] = [
  * @returns {ISubjectAbilitiesSchema | null}
  */
 export const getPermissionsSubject = (
-  key: string
+  key: string,
 ): ISubjectAbilitiesSchema | null => {
   return AbilitySchema.find((subject) => subject.subject === key);
 };
@@ -326,7 +492,7 @@ export const getPermissionsSubject = (
  */
 export const getPermissionAbility = (
   subjectKey: string,
-  abilityKey: string
+  abilityKey: string,
 ): ISubjectAbilitySchema | null => {
   const subject = getPermissionsSubject(subjectKey);
 

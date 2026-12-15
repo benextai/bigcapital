@@ -2,11 +2,11 @@
 import { DetailItem } from '@/components';
 
 const FIELDS = [
-  ['bank_account_holder_name', 'Account holder'],
-  ['bank_name', 'Bank'],
-  ['bank_account_number', 'Account number'],
-  ['bank_branch', 'Branch'],
-  ['bank_code', 'IFSC / SWIFT / Routing code'],
+  ['bankAccountHolderName', 'Account holder'],
+  ['bankName', 'Bank'],
+  ['bankAccountNumber', 'Account number'],
+  ['bankBranch', 'Branch'],
+  ['bankCode', 'IFSC / SWIFT / Routing code'],
 ];
 
 /**

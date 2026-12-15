@@ -3,6 +3,7 @@ import { PlaidSyncDb } from './PlaidSyncDB';
 import { PlaidFetchedTransactionsUpdates } from '../types/BankingPlaid.types';
 import { PlaidItem } from '../models/PlaidItem';
 import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
 import {
   CountryCode,
@@ -21,6 +22,7 @@ export class PlaidUpdateTransactions {
    * @param {UnitOfWork} uow - Unit of work.
    * @param {TenantModelProxy<typeof PlaidItem>} plaidItemModel - Plaid item model.
    * @param {PlaidApi} plaidClient - Plaid client.
+   * @param {ConfigService} configService - Config service.
    */
   constructor(
     private readonly plaidSync: PlaidSyncDb,
@@ -31,6 +33,8 @@ export class PlaidUpdateTransactions {
 
     @Inject(PLAID_CLIENT)
     private readonly plaidClient: PlaidApi,
+
+    private readonly configService: ConfigService,
   ) {}
 
   /**
@@ -62,9 +66,25 @@ export class PlaidUpdateTransactions {
     modifiedCount: number;
     removedCount: number;
   }> {
+    // Lock the Plaid item row (FOR UPDATE) to serialize concurrent syncs for
+    // the same item across the webhook and the background job, then use the
+    // locked row's cursor so the second run only fetches the pending delta.
+    const plaidItem = await this.plaidItemModel()
+      .query(trx)
+      .findOne({ plaidItemId })
+      .forUpdate();
+
+    // Can't continue if the Plaid item is not found or the feeds syncing is
+    // paused (re-checked under the lock to avoid a race with pausing).
+    if (!plaidItem || plaidItem.isPaused) {
+      return { addedCount: 0, modifiedCount: 0, removedCount: 0 };
+    }
     // Fetch new transactions from plaid api.
     const { added, modified, removed, cursor, accessToken } =
-      await this.fetchTransactionUpdates(plaidItemId);
+      await this.fetchTransactionUpdates(
+        plaidItem.plaidAccessToken,
+        plaidItem.lastCursor,
+      );
 
     const request = { access_token: accessToken };
     const {
@@ -76,8 +96,12 @@ export class PlaidUpdateTransactions {
       data: { institution },
     } = await this.plaidClient.institutionsGetById({
       institution_id: item.institution_id,
-      country_codes: [CountryCode.Us, CountryCode.Gb],
+      country_codes:
+        this.configService.get<CountryCode[]>('plaid.countryCodes'),
+      options: { include_optional_metadata: true },
     });
+    // Cache the institution name/logo and refresh it when it changed.
+    await this.plaidSync.syncPlaidItemInstitution(plaidItem, institution, trx);
     // Sync bank accounts.
     await this.plaidSync.syncBankAccounts(accounts, institution, item, trx);
     // Sync removed transactions.
@@ -93,6 +117,8 @@ export class PlaidUpdateTransactions {
     await this.plaidSync.updateLastFeedsUpdatedAt(plaidAccountsIds, trx);
     // Turn on the accounts feeds flag.
     await this.plaidSync.updateAccountsFeedsActive(plaidAccountsIds, true, trx);
+    // Refresh the bank balance of the updated accounts.
+    await this.plaidSync.updateAccountsBankBalance(accounts, trx);
 
     return {
       addedCount: added.length,
@@ -103,22 +129,16 @@ export class PlaidUpdateTransactions {
 
   /**
    * Fetches transactions from the `Plaid API` for a given item.
-   * @param {string} plaidItemId - The Plaid ID for the item.
+   * @param {string} plaidAccessToken - Plaid access token.
+   * @param {string} lastCursor - Last transactions cursor.
    * @returns {Promise<PlaidFetchedTransactionsUpdates>}
    */
   private async fetchTransactionUpdates(
-    plaidItemId: string,
+    plaidAccessToken: string,
+    lastCursor: string,
   ): Promise<PlaidFetchedTransactionsUpdates> {
     // the transactions endpoint is paginated, so we may need to hit it multiple times to
     // retrieve all available transactions.
-    const plaidItem = await this.plaidItemModel()
-      .query()
-      .findOne('plaidItemId', plaidItemId);
-
-    if (!plaidItem) {
-      throw new Error('The given Plaid item id is not found.');
-    }
-    const { plaidAccessToken, lastCursor } = plaidItem;
     let cursor = lastCursor;
 
     // New transaction updates since "cursor"
@@ -129,28 +149,18 @@ export class PlaidUpdateTransactions {
     let hasMore = true;
 
     const batchSize = 100;
-    try {
-      // Iterate through each page of new transaction updates for item
-      /* eslint-disable no-await-in-loop */
-      while (hasMore) {
-        const request = {
-          access_token: plaidAccessToken,
-          cursor: cursor,
-          count: batchSize,
-        };
-        const response = await this.plaidClient.transactionsSync(request);
-        const data = response.data;
-        // Add this page of results
-        added = added.concat(data.added);
-        modified = modified.concat(data.modified);
-        removed = removed.concat(data.removed);
-        hasMore = data.has_more;
-        // Update cursor to the next cursor
-        cursor = data.next_cursor;
-      }
-    } catch (err) {
-      console.error(`Error fetching transactions: ${err.message}`);
-      cursor = lastCursor;
+    // A failed page must abort the import so the retry starts at the saved cursor.
+    while (hasMore) {
+      const { data } = await this.plaidClient.transactionsSync({
+        access_token: plaidAccessToken,
+        cursor,
+        count: batchSize,
+      });
+      added = added.concat(data.added);
+      modified = modified.concat(data.modified);
+      removed = removed.concat(data.removed);
+      hasMore = data.has_more;
+      cursor = data.next_cursor;
     }
     return { added, modified, removed, cursor, accessToken: plaidAccessToken };
   }

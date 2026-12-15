@@ -1,5 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsEnum,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { NumberFormatQueryDto } from '@/modules/BankingTransactions/dtos/NumberFormatQuery.dto';
+import { AccountingBasis } from '@/common/types/AccountingBasis';
 
 export class SalesTaxLiabilitySummaryQueryDto {
   @ApiProperty({
@@ -18,12 +26,17 @@ export class SalesTaxLiabilitySummaryQueryDto {
   @IsOptional()
   toDate: Date;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Accounting basis for the summary',
-    enum: ['cash', 'accrual'],
+    enum: AccountingBasis,
     example: 'accrual',
   })
-  @IsEnum(['cash', 'accrual'])
-  @IsNotEmpty()
-  basis: 'cash' | 'accrual';
+  @IsEnum(AccountingBasis)
+  @IsOptional()
+  basis?: AccountingBasis;
+
+  @ValidateNested()
+  @Type(() => NumberFormatQueryDto)
+  @IsOptional()
+  numberFormat: NumberFormatQueryDto;
 }

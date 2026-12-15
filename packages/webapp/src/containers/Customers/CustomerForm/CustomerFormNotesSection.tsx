@@ -1,4 +1,5 @@
-import { FFormGroup, FormattedMessage as T, FTextArea } from '@/components';
+import intl from 'react-intl-universal';
+import { FFormGroup, FTextArea } from '@/components';
 import {
   SettingsGrid,
   SettingsFull,
@@ -8,7 +9,7 @@ export function CustomerFormNotesSection() {
   return (
     <SettingsGrid>
       <SettingsFull>
-        <FFormGroup name={'note'} label={<T id={'note'} />}>
+        <FFormGroup name={'note'} label={intl.get('note')}>
           <FTextArea name={'note'} fill />
         </FFormGroup>
       </SettingsFull>

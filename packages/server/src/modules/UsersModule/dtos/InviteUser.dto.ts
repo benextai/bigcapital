@@ -1,5 +1,13 @@
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsArray,
+  ValidateNested,
+} from 'class-validator';
 import { ApiProperty, ApiExtraModels } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsValidPassword } from '@/modules/Auth/password.policy';
 
 @ApiExtraModels()
 export class InviteUserDto {
@@ -23,8 +31,7 @@ export class InviteUserDto {
     description: 'Password for the invited user',
     example: 'StrongPassword123!',
   })
-  @IsString()
-  @IsNotEmpty()
+  @IsValidPassword()
   password: string;
 }
 
@@ -45,4 +52,48 @@ export class SendInviteUserDto {
   @IsNumber()
   @IsNotEmpty()
   roleId: number;
+}
+
+export class BulkInviteItemDto extends SendInviteUserDto {}
+
+@ApiExtraModels()
+export class BulkSendInviteUserDto {
+  @ApiProperty({
+    description: 'List of users to invite',
+    type: [BulkInviteItemDto],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkInviteItemDto)
+  invites: BulkInviteItemDto[];
+}
+
+class InvitedUserDto extends SendInviteUserDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  active: boolean;
+
+  @ApiProperty()
+  invitedAt: Date;
+}
+
+class FailedInviteDto {
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty()
+  error: string;
+}
+
+export class BulkInviteResponseDto {
+  @ApiProperty({ type: [InvitedUserDto] })
+  invitedUsers: InvitedUserDto[];
+
+  @ApiProperty({ type: [FailedInviteDto] })
+  failedInvites: FailedInviteDto[];
+
+  @ApiProperty({ example: 'Bulk invitations processed.' })
+  message: string;
 }

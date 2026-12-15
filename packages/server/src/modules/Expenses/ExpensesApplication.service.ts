@@ -1,10 +1,10 @@
+import type { Knex } from 'knex';
 import { Injectable } from '@nestjs/common';
 import { CreateExpense } from './commands/CreateExpense.service';
 import { EditExpense } from './commands/EditExpense.service';
 import { DeleteExpense } from './commands/DeleteExpense.service';
 import { PublishExpense } from './commands/PublishExpense.service';
 import { GetExpenseService } from './queries/GetExpense.service';
-import { IExpensesFilter } from './interfaces/Expenses.interface';
 import { GetExpensesService } from './queries/GetExpenses.service';
 import { CreateExpenseDto, EditExpenseDto } from './dtos/Expense.dto';
 import { GetExpensesQueryDto } from './dtos/GetExpensesQuery.dto';
@@ -22,15 +22,15 @@ export class ExpensesApplication {
     private readonly getExpensesService: GetExpensesService,
     private readonly bulkDeleteExpensesService: BulkDeleteExpensesService,
     private readonly validateBulkDeleteExpensesService: ValidateBulkDeleteExpensesService,
-  ) { }
+  ) {}
 
   /**
    * Create a new expense transaction.
    * @param {CreateExpenseDto} expenseDTO
    * @returns {Promise<Expense>}
    */
-  public createExpense(expenseDTO: CreateExpenseDto) {
-    return this.createExpenseService.newExpense(expenseDTO);
+  public createExpense(expenseDTO: CreateExpenseDto, trx?: Knex.Transaction) {
+    return this.createExpenseService.newExpense(expenseDTO, trx);
   }
 
   /**

@@ -22,7 +22,9 @@ import { ClsModule, ClsService } from 'nestjs-cls';
 import { AppController } from './App.controller';
 import { AppService } from './App.service';
 import { ItemsModule } from '../Items/Items.module';
+import { ItemReorderPointsModule } from '../ItemReorderPoints/ItemReorderPoints.module';
 import { config } from '../../common/config';
+import { ENV_FILE_PATHS } from '../../common/config/env';
 import { SystemDatabaseModule } from '../System/SystemDB/SystemDB.module';
 import { SystemModelsModule } from '../System/SystemModels/SystemModels.module';
 import { TenancyDatabaseModule } from '../Tenancy/TenancyDB/TenancyDB.module';
@@ -37,6 +39,7 @@ import { ItemCategoryModule } from '../ItemCategories/ItemCategory.module';
 import { TaxRatesModule } from '../TaxRates/TaxRate.module';
 import { PdfTemplatesModule } from '../PdfTemplate/PdfTemplates.module';
 import { BranchesModule } from '../Branches/Branches.module';
+import { TrackingCategoriesModule } from '../TrackingCategories/TrackingCategories.module';
 import { WarehousesModule } from '../Warehouses/Warehouses.module';
 import { SerializeInterceptor } from '@/common/interceptors/serialize.interceptor';
 import { ToJsonInterceptor } from '@/common/interceptors/to-json.interceptor';
@@ -49,8 +52,10 @@ import { VendorsModule } from '../Vendors/Vendors.module';
 import { SaleEstimatesModule } from '../SaleEstimates/SaleEstimates.module';
 import { BillsModule } from '../Bills/Bills.module';
 import { SaleInvoicesModule } from '../SaleInvoices/SaleInvoices.module';
+import { RecurringInvoicesModule } from '../RecurringInvoices/RecurringInvoices.module';
 import { SaleReceiptsModule } from '../SaleReceipts/SaleReceipts.module';
 import { ManualJournalsModule } from '../ManualJournals/ManualJournals.module';
+import { BudgetsModule } from '../Budgets/Budgets.module';
 import { CreditNotesModule } from '../CreditNotes/CreditNotes.module';
 import { VendorCreditsModule } from '../VendorCredit/VendorCredits.module';
 import { VendorCreditApplyBillsModule } from '../VendorCreditsApplyBills/VendorCreditApplyBills.module';
@@ -65,6 +70,7 @@ import { BankingTransactionsExcludeModule } from '../BankingTransactionsExclude/
 import { BankingTransactionsRegonizeModule } from '../BankingTranasctionsRegonize/BankingTransactionsRegonize.module';
 import { BankingMatchingModule } from '../BankingMatching/BankingMatching.module';
 import { BankingTransactionsModule } from '../BankingTransactions/BankingTransactions.module';
+import { BankingReconciliationModule } from '../BankingReconciliation/BankingReconciliation.module';
 import { TransactionsLockingModule } from '../TransactionsLocking/TransactionsLocking.module';
 import { SettingsModule } from '../Settings/Settings.module';
 import { InventoryAdjustmentsModule } from '../InventoryAdjutments/InventoryAdjustments.module';
@@ -81,6 +87,7 @@ import { PaymentLinksModule } from '../PaymentLinks/PaymentLinks.module';
 import { RolesModule } from '../Roles/Roles.module';
 import { SubscriptionModule } from '../Subscription/Subscription.module';
 import { OrganizationModule } from '../Organization/Organization.module';
+import { WorkspacesModule } from '../ee/Workspaces/Workspaces.module';
 import { TenantDBManagerModule } from '../TenantDBManager/TenantDBManager.module';
 import { PaymentServicesModule } from '../PaymentServices/PaymentServices.module';
 import { AuthModule } from '../Auth/Auth.module';
@@ -100,11 +107,18 @@ import { ContactsModule } from '../Contacts/Contacts.module';
 import { BankingPlaidModule } from '../BankingPlaid/BankingPlaid.module';
 import { BankingCategorizeModule } from '../BankingCategorize/BankingCategorize.module';
 import { ExchangeRatesModule } from '../ExchangeRates/ExchangeRates.module';
+import { WebhooksModule } from '../Webhooks/Webhooks.module';
 import { TenantModelsInitializeModule } from '../Tenancy/TenantModelsInitialize.module';
-import { BillLandedCostsModule } from '../BillLandedCosts/BillLandedCosts.module';
 import { SocketModule } from '../Socket/Socket.module';
+import { NotificationsModule } from '../Notifications/Notifications.module';
+import { EEModule } from '../EE/EE.module';
+import { AnalyticsModule } from '../Analytics/Analytics.module';
+import { AiAssistantModule } from '../AiAssistant/AiAssistant.module';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppThrottleModule } from './AppThrottle.module';
+import { IdempotencyInterceptor } from '../Idempotency/Idempotency.interceptor';
+import { IdempotencyService } from '../Idempotency/Idempotency.service';
+import { IdempotencyRetentionModule } from '../Idempotency/IdempotencyRetention.module';
 
 @Module({
   imports: [
@@ -112,8 +126,9 @@ import { AppThrottleModule } from './AppThrottle.module';
       rootPath: join(__dirname, '../../..', 'public'),
       serveRoot: '/public',
     }),
+
     ConfigModule.forRoot({
-      envFilePath: '.env',
+      envFilePath: ENV_FILE_PATHS,
       load: config,
       isGlobal: true,
     }),
@@ -168,10 +183,10 @@ import { AppThrottleModule } from './AppThrottle.module';
     ClsModule.forRoot({
       global: true,
       middleware: {
-        mount: true,
-        setup: (cls: ClsService, req: Request, res: Response) => {
+        setup: (cls: ClsService, req: Request, _res: Response) => {
           cls.set('organizationId', req.headers['organization-id']);
         },
+        mount: true,
         generateId: true,
         saveReq: true,
       },
@@ -187,6 +202,7 @@ import { AppThrottleModule } from './AppThrottle.module';
       inject: [ConfigService],
     }),
     ScheduleModule.forRoot(),
+    IdempotencyRetentionModule,
     TenancyDatabaseModule,
     TenancyModelsModule,
     TenantModelsInitializeModule,
@@ -196,22 +212,25 @@ import { AppThrottleModule } from './AppThrottle.module';
     TransformerModule,
     MailModule,
     ItemsModule,
+    ItemReorderPointsModule,
     ItemCategoryModule,
     AccountsModule,
     ExpensesModule,
     TaxRatesModule,
     PdfTemplatesModule,
     BranchesModule,
+    TrackingCategoriesModule,
     WarehousesModule,
     WarehousesTransfersModule,
     CustomersModule,
     VendorsModule,
     SaleInvoicesModule,
+    RecurringInvoicesModule,
     SaleEstimatesModule,
     SaleReceiptsModule,
     BillsModule,
-    BillLandedCostsModule,
     ManualJournalsModule,
+    BudgetsModule,
     CreditNotesModule,
     VendorCreditsModule,
     VendorCreditApplyBillsModule,
@@ -227,6 +246,7 @@ import { AppThrottleModule } from './AppThrottle.module';
     BankingTransactionsRegonizeModule,
     BankingTransactionsModule,
     BankingMatchingModule,
+    BankingReconciliationModule,
     BankingPlaidModule,
     BankingCategorizeModule,
     TransactionsLockingModule,
@@ -243,6 +263,7 @@ import { AppThrottleModule } from './AppThrottle.module';
     RolesModule,
     SubscriptionModule,
     OrganizationModule,
+    WorkspacesModule,
     TenantDBManagerModule,
     PaymentServicesModule,
     LoopsModule,
@@ -257,7 +278,12 @@ import { AppThrottleModule } from './AppThrottle.module';
     UsersModule,
     ContactsModule,
     SocketModule,
+    NotificationsModule,
+    EEModule,
+    AnalyticsModule,
+    AiAssistantModule,
     ExchangeRatesModule,
+    WebhooksModule,
   ],
   controllers: [AppController],
   providers: [
@@ -268,6 +294,10 @@ import { AppThrottleModule } from './AppThrottle.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: IdempotencyInterceptor,
     },
     {
       provide: APP_INTERCEPTOR,
@@ -293,6 +323,7 @@ import { AppThrottleModule } from './AppThrottle.module';
       provide: APP_FILTER,
       useClass: ModelHasRelationsFilter,
     },
+    IdempotencyService,
     AppService,
   ],
 })

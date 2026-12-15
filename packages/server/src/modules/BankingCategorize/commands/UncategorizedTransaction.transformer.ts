@@ -1,4 +1,4 @@
-import { Transformer } from "../../Transformer/Transformer";
+import { Transformer } from '../../Transformer/Transformer';
 
 export class UncategorizedTransactionTransformer extends Transformer {
   /**
@@ -45,7 +45,7 @@ export class UncategorizedTransactionTransformer extends Transformer {
    * @returns {string}
    */
   public formattedAmount(transaction) {
-    return this.formatNumber(transaction.amount, {
+    return this.formatMoney(transaction.amount, {
       currencyCode: transaction.currencyCode,
     });
   }
@@ -140,6 +140,6 @@ export class UncategorizedTransactionTransformer extends Transformer {
    * @returns {string}
    */
   public assignedCategoryFormatted() {
-    return 'Other Income';
+    return this.context.i18n.t('banking.assigned_category.other_income');
   }
 }

@@ -1,24 +1,27 @@
-// @ts-nocheck
-import React, { useEffect } from 'react';
-
-import '@/style/pages/Customers/List.scss';
-
+import * as FF from 'fp-ts/function';
+import { useEffect } from 'react';
+import { CustomersActionsBar } from './CustomersActionsBar';
+import { CustomersListDialogs } from './CustomersListDialogs';
+import { CustomersListProvider } from './CustomersListProvider';
+import { CustomersTable } from './CustomersTable';
+import { withCustomers } from './withCustomers';
+import { withCustomersActions } from './withCustomersActions';
+import type { WithCustomersProps } from './withCustomers';
+import type { WithCustomersActionsProps } from './withCustomersActions';
 import { DashboardPageContent } from '@/components';
 import { BxDocs, useNoHash } from '@/containers/Documents/BxDocs';
 
-import CustomersActionsBar from './CustomersActionsBar';
-import CustomersTable from './CustomersTable';
-import { CustomersListProvider } from './CustomersListProvider';
-
-import { withCustomers } from './withCustomers';
-import { withCustomersActions } from './withCustomersActions';
-
-import { compose } from '@/utils';
+interface CustomersListInnerProps
+  extends Pick<
+      WithCustomersProps,
+      'customersTableState' | 'customersTableStateChanged'
+    >,
+    WithCustomersActionsProps {}
 
 /**
  * Customers list.
  */
-function CustomersList({
+function CustomersListInner({
   // #withCustomers
   customersTableState,
   customersTableStateChanged,
@@ -26,7 +29,7 @@ function CustomersList({
   // #withCustomersActions
   resetCustomersTableState,
   resetCustomersSelectedRows,
-}) {
+}: CustomersListInnerProps) {
   useNoHash();
 
   // Resets the accounts table state once the page unmount.
@@ -44,6 +47,7 @@ function CustomersList({
       tableStateChanged={customersTableStateChanged}
     >
       <CustomersActionsBar />
+      <CustomersListDialogs />
 
       <DashboardPageContent>
         {/* where the projects stand, in money (Benextai Documents) */}
@@ -54,10 +58,11 @@ function CustomersList({
   );
 }
 
-export default compose(
+export const CustomersList = FF.pipe(
+  CustomersListInner,
+  withCustomersActions,
   withCustomers(({ customersTableState, customersTableStateChanged }) => ({
     customersTableState,
     customersTableStateChanged,
   })),
-  withCustomersActions,
-)(CustomersList);
+);

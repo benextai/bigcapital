@@ -1,145 +1,102 @@
-// @ts-nocheck
-import React, { useCallback } from 'react';
+import * as FF from 'fp-ts/function';
 import { useHistory } from 'react-router-dom';
-
-import { compose } from '@/utils';
-import { TABLES } from '@/constants/tables';
-import {
-  DataTable,
-  DashboardContentTable,
-  TableSkeletonRows,
-  TableSkeletonHeader,
-} from '@/components';
-
-import PaymentMadesEmptyStatus from './PaymentMadesEmptyStatus';
-
+import { usePaymentMadesTableColumns, ActionsMenu } from './components';
+import { PaymentMadesEmptyStatus } from './PaymentMadesEmptyStatus';
+import { usePaymentMadesListContext } from './PaymentMadesListProvider';
 import { withPaymentMade } from './withPaymentMade';
 import { withPaymentMadeActions } from './withPaymentMadeActions';
-import { withCurrentOrganization } from '@/containers/Organization/withCurrentOrganization';
+import type { PaymentMadeTableRow } from './components';
+import type { WithPaymentMadeProps } from './withPaymentMade';
+import type { WithPaymentMadeActionsProps } from './withPaymentMadeActions';
+import type { WithAlertActionsProps } from '@/containers/Alert/withAlertActions';
+import type { WithDrawerActionsProps } from '@/containers/Drawer/withDrawerActions';
+import { createDashboardListTable } from '@/components/Datatable/DashboardListTable';
+import { DRAWERS } from '@/constants/drawers';
+import { isSmallTableSize, TABLES } from '@/constants/tables';
 import { withAlertActions } from '@/containers/Alert/withAlertActions';
 import { withDrawerActions } from '@/containers/Drawer/withDrawerActions';
-import { withSettings } from '@/containers/Settings/withSettings';
 
-import { usePaymentMadesTableColumns, ActionsMenu } from './components';
-import { usePaymentMadesListContext } from './PaymentMadesListProvider';
-import { useMemorizedColumnsWidths } from '@/hooks';
-import { DRAWERS } from '@/constants/drawers';
+const Table = createDashboardListTable({
+  tableName: TABLES.PAYMENT_MADES,
+  rowName: 'payment-made',
+  identifierColumn: 'payment_number',
+  ActionsMenu,
+});
 
-/**
- * Payment made datatable transactions.
- */
-function PaymentMadesTable({
-  // #withPaymentMadeActions
+interface PaymentMadesTableProps
+  extends Pick<
+      WithPaymentMadeProps,
+      'paymentMadesTableState' | 'paymentMadesSelectedRows'
+    >,
+    WithPaymentMadeActionsProps,
+    WithAlertActionsProps,
+    WithDrawerActionsProps {}
+
+function PaymentMadesTableInner({
   setPaymentMadesTableState,
-
-  // #withPaymentMade
+  setPaymentMadesSelectedRows,
   paymentMadesTableState,
-
-  // #withAlerts
+  paymentMadesSelectedRows,
   openAlert,
-
-  // #withDrawerActions
   openDrawer,
-
-  // #withSettings
-  paymentMadesTableSize,
-}) {
-  // Payment mades table columns.
+}: PaymentMadesTableProps) {
   const columns = usePaymentMadesTableColumns();
 
-  // Payment mades list context.
   const {
     paymentMades,
     pagination,
     isEmptyStatus,
     isPaymentsLoading,
     isPaymentsFetching,
+    billPaymentSettings,
   } = usePaymentMadesListContext();
 
-  // History context.
   const history = useHistory();
 
-  // Handles the edit payment made action.
-  const handleEditPaymentMade = (paymentMade) => {
+  const handleEditPaymentMade = (paymentMade: PaymentMadeTableRow) => {
     history.push(`/payments-made/${paymentMade.id}/edit`);
   };
 
-  // Handles the delete payment made action.
-  const handleDeletePaymentMade = (paymentMade) => {
+  const handleDeletePaymentMade = (paymentMade: PaymentMadeTableRow) => {
     openAlert('payment-made-delete', { paymentMadeId: paymentMade.id });
   };
 
-  // Handle view detail  payment made.
-  const handleViewDetailPaymentMade = ({ id }) => {
+  const handleViewDetailPaymentMade = ({ id }: PaymentMadeTableRow) => {
     openDrawer(DRAWERS.PAYMENT_MADE_DETAILS, { paymentMadeId: id });
   };
 
-  // Handle cell click.
-  const handleCellClick = (cell, event) => {
-    openDrawer(DRAWERS.PAYMENT_MADE_DETAILS, {
-      paymentMadeId: cell.row.original.id,
-    });
-  };
-
-  // Local storage memorizing columns widths.
-  const [initialColumnsWidths, , handleColumnResizing] =
-    useMemorizedColumnsWidths(TABLES.PAYMENT_MADES);
-
-  // Handle datatable fetch data once the table state change.
-  const handleDataTableFetchData = useCallback(
-    ({ pageIndex, pageSize, sortBy }) => {
-      setPaymentMadesTableState({ pageIndex, pageSize, sortBy });
-    },
-    [setPaymentMadesTableState],
-  );
-
-  // Display empty status instead of the table.
   if (isEmptyStatus) {
     return <PaymentMadesEmptyStatus />;
   }
 
   return (
-    <DashboardContentTable>
-      <DataTable
-        columns={columns}
-        data={paymentMades}
-        onFetchData={handleDataTableFetchData}
-        loading={isPaymentsLoading}
-        headerLoading={isPaymentsLoading}
-        progressBarLoading={isPaymentsFetching}
-        manualSortBy={true}
-        selectionColumn={true}
-        noInitialFetch={true}
-        sticky={true}
-        pagination={true}
-        initialPageSize={paymentMadesTableState.pageSize}
-        pagesCount={pagination.pagesCount}
-        autoResetSortBy={false}
-        autoResetPage={false}
-        TableLoadingRenderer={TableSkeletonRows}
-        TableHeaderSkeletonRenderer={TableSkeletonHeader}
-        ContextMenu={ActionsMenu}
-        onCellClick={handleCellClick}
-        initialColumnsWidths={initialColumnsWidths}
-        onColumnResizing={handleColumnResizing}
-        size={paymentMadesTableSize}
-        payload={{
-          onEdit: handleEditPaymentMade,
-          onDelete: handleDeletePaymentMade,
-          onViewDetails: handleViewDetailPaymentMade,
-        }}
-      />
-    </DashboardContentTable>
+    <Table
+      columns={columns}
+      data={paymentMades}
+      total={pagination?.total}
+      loading={isPaymentsLoading}
+      fetching={isPaymentsFetching}
+      compact={isSmallTableSize(billPaymentSettings?.tableSize)}
+      query={paymentMadesTableState}
+      setQuery={setPaymentMadesTableState}
+      selectedIds={paymentMadesSelectedRows}
+      setSelectedIds={setPaymentMadesSelectedRows}
+      actions={{
+        onEdit: handleEditPaymentMade,
+        onDelete: handleDeletePaymentMade,
+        onViewDetails: handleViewDetailPaymentMade,
+      }}
+    />
   );
 }
 
-export default compose(
-  withPaymentMadeActions,
-  withPaymentMade(({ paymentMadesTableState }) => ({ paymentMadesTableState })),
-  withAlertActions,
+export const PaymentMadesTable = FF.pipe(
+  PaymentMadesTableInner,
   withDrawerActions,
-  withCurrentOrganization(),
-  withSettings(({ billPaymentSettings }) => ({
-    paymentMadesTableSize: billPaymentSettings?.tableSize,
+  withAlertActions,
+  withPaymentMade(({ paymentMadesTableState, paymentMadesSelectedRows }) => ({
+    paymentMadesTableState,
+    paymentMadesSelectedRows,
   })),
-)(PaymentMadesTable);
+  withPaymentMadeActions,
+);

@@ -38,7 +38,7 @@ export class CreateSaleReceipt {
 
     @Inject(Customer.name)
     private readonly customerModel: TenantModelProxy<typeof Customer>,
-  ) { }
+  ) {}
 
   /**
    * Creates a new sale receipt with associated entries.
@@ -72,6 +72,11 @@ export class CreateSaleReceipt {
     // Validate the sellable items.
     await this.itemsEntriesService.validateNonSellableEntriesItems(
       saleReceiptDTO.entries,
+    );
+    // Validate entries have an item or a description with a sell account.
+    await this.itemsEntriesService.validateEntriesItemOrAccount(
+      saleReceiptDTO.entries,
+      'sellAccountId',
     );
     // Validate sale receipt number uniqueness.
     if (saleReceiptDTO.receiptNumber) {

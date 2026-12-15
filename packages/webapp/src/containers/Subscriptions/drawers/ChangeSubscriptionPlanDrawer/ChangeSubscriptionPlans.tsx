@@ -1,72 +1,69 @@
-// @ts-nocheck
-import * as R from 'ramda';
-import { Intent } from '@blueprintjs/core';
+import { Intent, Spinner } from '@blueprintjs/core';
+import { useBillingPageBoot } from '../../BillingPageBoot';
+import {
+  SubscriptionPlan,
+  SubscriptionPlansPeriod,
+} from '../../component/SubscriptionPlan';
 import { AppToaster, Group } from '@/components';
-import { SubscriptionPlan } from '../../component/SubscriptionPlan';
-import { SubscriptionPlansPeriod } from '@/store/plans/plans.reducer';
-import { useSubscriptionPlans } from '@/hooks/constants/useSubscriptionPlans';
-import { useChangeSubscriptionPlan } from '@/hooks/query/subscription';
-import { withSubscriptionPlanMapper } from '../../component/withSubscriptionPlanMapper';
-import { withPlans } from '../../withPlans';
-import { withDrawerActions } from '@/containers/Drawer/withDrawerActions';
 import { DRAWERS } from '@/constants/drawers';
+import {
+  useChangeSubscriptionPlan,
+  useGetSubscriptionPlans,
+} from '@/hooks/query/subscription';
+import { useDrawerActions } from '@/hooks/state';
 
-export function ChangeSubscriptionPlans() {
-  const subscriptionPlans = useSubscriptionPlans();
+interface ChangeSubscriptionPlansProps {
+  period: SubscriptionPlansPeriod;
+}
+
+/**
+ * Plan switcher shown inside the change subscription plan drawer.
+ */
+export function ChangeSubscriptionPlans({
+  period,
+}: ChangeSubscriptionPlansProps) {
+  const { closeDrawer } = useDrawerActions();
+  const { mainSubscription } = useBillingPageBoot();
+  const { data, isLoading } = useGetSubscriptionPlans();
+  const { mutateAsync: changeSubscriptionPlan, isPending } =
+    useChangeSubscriptionPlan();
+
+  const handleSubscribe = (planSlug: string) => {
+    changeSubscriptionPlan({ planSlug })
+      .then(() => {
+        closeDrawer(DRAWERS.CHANGE_SUBSCARIPTION_PLAN);
+        AppToaster.show({
+          message: 'The subscription plan has been changed.',
+          intent: Intent.SUCCESS,
+        });
+      })
+      .catch(() => {
+        AppToaster.show({
+          message: 'Something went wrong while changing the plan.',
+          intent: Intent.DANGER,
+        });
+      });
+  };
+
+  if (isLoading) {
+    return <Spinner size={30} />;
+  }
+
+  const plans = data?.plans || [];
 
   return (
     <Group spacing={14} noWrap align="stretch">
-      {subscriptionPlans.map((plan, index) => (
-        <SubscriptionPlanMapped plan={plan} />
+      {plans.map((plan) => (
+        <SubscriptionPlan
+          key={plan.slug}
+          plan={plan}
+          period={period}
+          currentPlanSlug={mainSubscription?.planSlug}
+          onSubscribe={handleSubscribe}
+          subscribeButtonLabel="Switch plan"
+          subscribeButtonProps={{ loading: isPending }}
+        />
       ))}
     </Group>
   );
 }
-
-export const SubscriptionPlanMapped = R.compose(
-  withSubscriptionPlanMapper,
-  withDrawerActions,
-  withPlans(({ plansPeriod }) => ({ plansPeriod })),
-)(
-  ({
-    openDrawer,
-    closeDrawer,
-    monthlyVariantId,
-    annuallyVariantId,
-    plansPeriod,
-    ...props
-  }) => {
-    const { mutateAsync: changeSubscriptionPlan, isLoading } =
-      useChangeSubscriptionPlan();
-
-    // Handles the subscribe button click.
-    const handleSubscribe = () => {
-      const variantId =
-        plansPeriod === SubscriptionPlansPeriod.Monthly
-          ? monthlyVariantId
-          : annuallyVariantId;
-
-      changeSubscriptionPlan({ variant_id: variantId })
-        .then(() => {
-          closeDrawer(DRAWERS.CHANGE_SUBSCARIPTION_PLAN);
-          AppToaster.show({
-            message: 'The subscription plan has been changed.',
-            intent: Intent.SUCCESS,
-          });
-        })
-        .catch((error) => {
-          AppToaster.show({
-            message: 'Something went wrong.',
-            intent: Intent.DANGER,
-          });
-        });
-    };
-    return (
-      <SubscriptionPlan
-        {...props}
-        onSubscribe={handleSubscribe}
-        subscribeButtonProps={{ loading: isLoading }}
-      />
-    );
-  },
-);

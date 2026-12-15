@@ -40,9 +40,27 @@ export const events = {
     build: 'onOrganizationBuild',
     built: 'onOrganizationBuilt',
 
+    setupStarted: 'onOrganizationSetupStarted',
+    setupFailed: 'onOrganizationSetupFailed',
+
     seeded: 'onOrganizationSeeded',
 
     baseCurrencyUpdated: 'onOrganizationBaseCurrencyUpdated',
+    metadataUpdated: 'onOrganizationMetadataUpdated',
+  },
+
+  settings: {
+    accountingBasisUpdated: 'onAccountingBasisUpdated',
+  },
+
+  /**
+   * Workspace service.
+   */
+  workspace: {
+    created: 'onWorkspaceCreated',
+    deleting: 'onWorkspaceDeleting',
+    deleted: 'onWorkspaceDeleted',
+    setDefault: 'onWorkspaceSetDefault',
   },
 
   /**
@@ -95,6 +113,18 @@ export const events = {
     onActivated: 'onAccountActivated',
   },
 
+  ledger: {
+    onChanged: 'onLedgerChanged',
+  },
+
+  /**
+   * Contacts service.
+   */
+  contacts: {
+    onActivated: 'onContactActivated',
+    onInactivated: 'onContactInactivated',
+  },
+
   /**
    * Manual journals service.
    */
@@ -110,6 +140,20 @@ export const events = {
 
     onPublished: 'onManualJournalPublished',
     onPublishing: 'onManualJournalPublishing',
+  },
+
+  /**
+   * Budgets service.
+   */
+  budgets: {
+    onCreating: 'onBudgetCreating',
+    onCreated: 'onBudgetCreated',
+
+    onEditing: 'onBudgetEditing',
+    onEdited: 'onBudgetEdited',
+
+    onDeleting: 'onBudgetDeleting',
+    onDeleted: 'onBudgetDeleted',
   },
 
   /**
@@ -410,21 +454,14 @@ export const events = {
 
     onCreated: 'onInventoryAdjustmentCreated',
 
+    onEditing: 'onInventoryAdjustmentEditing',
+    onEdited: 'onInventoryAdjustmentEdited',
+
     onDeleting: 'onInventoryAdjustmentDeleting',
     onDeleted: 'onInventoryAdjustmentDeleted',
 
     onPublishing: 'onInventoryAdjustmentPublishing',
     onPublished: 'onInventoryAdjustmentPublished',
-  },
-
-  /**
-   * Bill landed cost.
-   */
-  billLandedCost: {
-    onCreate: 'onBillLandedCostCreate',
-    onCreated: 'onBillLandedCostCreated',
-    onDelete: 'onBillLandedCostDelete',
-    onDeleted: 'onBillLandedCostDeleted',
   },
 
   cashflow: {
@@ -451,6 +488,17 @@ export const events = {
 
     onTransactionCategorizingAsExpense: 'onTransactionCategorizingAsExpense',
     onTransactionCategorizedAsExpense: 'onTransactionCategorizedAsExpense',
+  },
+
+  /**
+   * Bank reconciliation service events.
+   */
+  bankReconciliation: {
+    onCreated: 'onBankReconciliationCreated',
+    onUpdated: 'onBankReconciliationUpdated',
+    onFinished: 'onBankReconciliationFinished',
+    onUndone: 'onBankReconciliationUndone',
+    onDeleted: 'onBankReconciliationDeleted',
   },
 
   /**
@@ -505,6 +553,10 @@ export const events = {
     onApplyToInvoicesCreated: 'onCreditNoteApplyToInvoiceCreated',
     onApplyToInvoicesCreate: 'onCreditNoteApplyToInvoiceCreate',
     onApplyToInvoicesDeleted: 'onCreditNoteApplyToInvoiceDeleted',
+
+    onPreMailSend: 'onCreditNotePreMailSend',
+    onMailSend: 'onCreditNoteMailSend',
+    onMailSent: 'onCreditNoteMailSent',
   },
 
   /**
@@ -524,6 +576,7 @@ export const events = {
     onDeleted: 'onVendorCreditDeleted',
 
     onOpen: 'onVendorCreditOpen',
+    onOpening: 'onVendorCreditOpening',
     onOpened: 'onVendorCreditOpened',
 
     onRefundCreating: 'onVendorCreditRefundCreating',
@@ -666,6 +719,7 @@ export const events = {
   plaid: {
     onItemCreated: 'onPlaidItemCreated',
     onTransactionsSynced: 'onPlaidTransactionsSynced',
+    onWebhookReceived: 'onPlaidWebhookReceived',
   },
 
   // Bank rules.
@@ -675,6 +729,7 @@ export const events = {
 
     onEditing: 'onBankRuleEditing',
     onEdited: 'onBankRuleEdited',
+    onReordered: 'onBankRulesReordered',
 
     onDeleting: 'onBankRuleDeleting',
     onDeleted: 'onBankRuleDeleted',
@@ -703,6 +758,12 @@ export const events = {
   bankAccount: {
     onDisconnecting: 'onBankAccountDisconnecting',
     onDisconnected: 'onBankAccountDisconnected',
+  },
+
+  // Bank transactions recognize.
+  bankRecognize: {
+    onRecognized: 'onBankTransactionsRecognized',
+    onReverted: 'onBankTransactionsReverted',
   },
 
   // Import files.
@@ -773,5 +834,6 @@ export const events = {
     onVendorTransactionsViewed: 'onVendorTransactionsViewed',
     onSalesByItemViewed: 'onSalesByItemViewed',
     onPurchasesByItemViewed: 'onPurchasesByItemViewed',
+    onBudgetVsActualViewed: 'onBudgetVsActualViewed',
   },
 };

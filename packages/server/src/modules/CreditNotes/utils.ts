@@ -1,9 +1,9 @@
-// @ts-nocheck
-import { CreditNotePdfTemplateAttributes, ICreditNote } from '@/interfaces';
+import { CreditNotePdfTemplateAttributes } from './types/CreditNotes.types';
+import { CreditNoteResponseDto } from './dtos/CreditNoteResponse.dto';
 import { contactAddressTextFormat } from '@/utils/address-text-format';
 
 export const transformCreditNoteToPdfTemplate = (
-  creditNote: ICreditNote
+  creditNote: CreditNoteResponseDto,
 ): Partial<CreditNotePdfTemplateAttributes> => {
   return {
     creditNoteDate: creditNote.formattedCreditNoteDate,
@@ -13,7 +13,7 @@ export const transformCreditNoteToPdfTemplate = (
     subtotal: creditNote.formattedSubtotal,
 
     lines: creditNote.entries?.map((entry) => ({
-      item: entry.item.name,
+      item: entry.item?.name ?? '',
       description: entry.description,
       rate: entry.rateFormatted,
       quantity: entry.quantityFormatted,
@@ -22,5 +22,14 @@ export const transformCreditNoteToPdfTemplate = (
     customerNote: creditNote.note,
     termsConditions: creditNote.termsConditions,
     customerAddress: contactAddressTextFormat(creditNote.customer),
+  };
+};
+
+export const transformCreditNoteToMailDataArgs = (creditNote: any) => {
+  return {
+    'Customer Name': creditNote.customer?.displayName,
+    'Credit Note Number': creditNote.creditNoteNumber,
+    'Credit Note Date': creditNote.formattedCreditNoteDate,
+    'Credit Note Amount': creditNote.formattedAmount,
   };
 };

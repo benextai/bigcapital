@@ -10,6 +10,7 @@ on:
       - '**.tsx'
       - '**/tsconfig.json'
       - '**/tsconfig.*.json'
+      - '.nvmrc'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'packages/*/package.json'
@@ -21,6 +22,7 @@ on:
       - '**.tsx'
       - '**/tsconfig.json'
       - '**/tsconfig.*.json'
+      - '.nvmrc'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'packages/*/package.json'
@@ -49,14 +51,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version-file: '.nvmrc'
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build shared packages
-        run: pnpm run build --scope "@bigcapital/utils" --scope "@bigcapital/email-components" --scope "@bigcapital/pdf-templates"
+        run: pnpm run build --scope "@bigcapital/utils" --scope "@bigcapital/email-components" --scope "@bigcapital/pdf-templates" --scope "@bigcapital/sdk-ts"
 
       - name: Run TypeScript type check
         run: pnpm run typecheck

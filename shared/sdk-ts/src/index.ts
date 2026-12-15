@@ -4,10 +4,15 @@
  */
 export type * from './schema';
 export * from './fetch-utils';
+export * from './utils/case-transform';
 export * from './accounts';
 export * from './credit-notes';
 export * from './api-keys';
 export * from './sale-invoices';
+export * from './recurring-invoices';
+export * from './ee/batches';
+export * from './ee/recurring-journals';
+export * from './ee/manual-journal-templates';
 export * from './customers';
 export * from './vendors';
 export * from './bills';
@@ -16,8 +21,10 @@ export * from './branches';
 export * from './warehouses';
 export * from './exchange-rates';
 export * from './expenses';
+export * from './export';
 export * from './import';
 export * from './manual-journals';
+export * from './tracking-categories';
 export * from './roles';
 export * from './users';
 export * from './dashboard';
@@ -26,10 +33,12 @@ export * from './organization';
 export * from './subscription';
 export * from './currencies';
 export * from './tax-rates';
+export * from './budgets';
 export * from './attachments';
 export * from './pdf-templates';
 export * from './invite';
 export * from './authentication';
+export * from './two-factor';
 export * from './contacts';
 export * from './items-categories';
 export * from './views';
@@ -50,8 +59,12 @@ export * from './landed-cost';
 export * from './generic-resource';
 export * from './cashflow-accounts';
 export * from './bank-rules';
+export * from './bank-reconciliations';
 export * from './misc';
+export * from './notifications';
 export * from './reports';
+export * from './workspaces';
+export * from './audit-logs';
 
 /**
  * Utility types for request/response types from schema paths.

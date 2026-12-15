@@ -1,4 +1,3 @@
-import { Knex } from 'knex';
 import { isEmpty } from 'lodash';
 import { ModelObject } from 'objection';
 import { Account } from '@/modules/Accounts/models/Account.model';
@@ -8,10 +7,11 @@ import { ITrialBalanceSheetQuery } from './TrialBalanceSheet.types';
 import { Ledger } from '@/modules/Ledger/Ledger';
 import { AccountRepository } from '@/modules/Accounts/repositories/Account.repository';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
 
 @Injectable({ scope: Scope.TRANSIENT })
 export class TrialBalanceSheetRepository {
-  private query: ITrialBalanceSheetQuery;
+  private query: WithAccountingBasis<ITrialBalanceSheetQuery>;
 
   @Inject(Account.name)
   private accountModel: TenantModelProxy<typeof Account>;
@@ -32,18 +32,13 @@ export class TrialBalanceSheetRepository {
   public totalAccountsLedger: Ledger;
 
   /**
-   * Set query.
-   * @param {ITrialBalanceSheetQuery} query
-   */
-  public setQuery(query: ITrialBalanceSheetQuery) {
-    this.query = query;
-  }
-
-  /**
    * Async initialize.
    * @returns {Promise<void>}
    */
-  public asyncInitialize = async () => {
+  public asyncInitialize = async (
+    query: WithAccountingBasis<ITrialBalanceSheetQuery>,
+  ) => {
+    this.query = query;
     await this.initAccounts();
     await this.initAccountsClosingTotalLedger();
   };
@@ -97,8 +92,8 @@ export class TrialBalanceSheetRepository {
         query.modify('filterDateRange', null, openingDate);
         query.withGraphFetched('account');
 
-        // @ts-ignore
         this.commonFilterBranchesQuery(query);
+        query.modify('filterByBasis', this.query.basis);
       });
   };
 
@@ -106,9 +101,8 @@ export class TrialBalanceSheetRepository {
    * Common branches filter query.
    * @param {Knex.QueryBuilder} query
    */
-  private commonFilterBranchesQuery = (query: Knex.QueryBuilder) => {
+  private commonFilterBranchesQuery = (query) => {
     if (!isEmpty(this.query.branchesIds)) {
-      // @ts-ignore
       query.modify('filterByBranches', this.query.branchesIds);
     }
   };

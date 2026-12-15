@@ -1,25 +1,26 @@
-import { useState } from 'react';
-import clsx from 'classnames';
 import {
-  IInputGroupProps,
+  HTMLInputProps,
+  InputGroupProps,
   InputGroup,
-  IPopoverProps,
+  PopoverProps,
   Popover,
   PopoverInteractionKind,
   Position,
 } from '@blueprintjs/core';
+import clsx from 'classnames';
+import { useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
-import { useUncontrolled } from '@/hooks/useUncontrolled';
-import { Box, BoxProps } from '@/components';
-import { sanitizeToHexColor } from '@/utils/sanitize-hex-color';
 import styles from './ColorInput.module.scss';
+import { Box, BoxProps } from '@/components';
+import { useUncontrolled } from '@/hooks/useUncontrolled';
+import { sanitizeToHexColor } from '@/utils/sanitize-hex-color';
 
 export interface ColorInputProps {
   value?: string;
   initialValue?: string;
   onChange?: (value: string) => void;
-  popoverProps?: Partial<IPopoverProps>;
-  inputProps?: Partial<IInputGroupProps>;
+  popoverProps?: Partial<PopoverProps>;
+  inputProps?: Partial<InputGroupProps & HTMLInputProps>;
   pickerProps?: Partial<BoxProps>;
   pickerWrapProps?: Partial<BoxProps>;
 }
@@ -51,7 +52,7 @@ export function ColorInput({
       position={Position.BOTTOM}
       interactionKind={PopoverInteractionKind.CLICK}
       modifiers={{
-        offset: { offset: '0, 4' },
+        offset: { options: { offset: [0, 4] } },
       }}
       onClose={handleClose}
       isOpen={isOpen}

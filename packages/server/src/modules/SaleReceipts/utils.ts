@@ -1,24 +1,21 @@
-// @ts-nocheck
-import {
-  ISaleReceipt,
-  ISaleReceiptBrandingTemplateAttributes,
-} from '@/interfaces';
+import { ISaleReceiptBrandingTemplateAttributes } from './types/SaleReceipts.types';
+import { SaleReceiptResponseDto } from './dtos/SaleReceiptResponse.dto';
 import { contactAddressTextFormat } from '@/utils/address-text-format';
 
 export const transformReceiptToBrandingTemplateAttributes = (
-  saleReceipt: ISaleReceipt
+  saleReceipt: SaleReceiptResponseDto,
 ): Partial<ISaleReceiptBrandingTemplateAttributes> => {
   return {
     total: saleReceipt.totalFormatted,
     subtotal: saleReceipt.subtotalFormatted,
     lines: saleReceipt.entries?.map((entry) => ({
-      item: entry.item.name,
+      item: entry.item?.name ?? '',
       description: entry.description,
       rate: entry.rateFormatted,
       quantity: entry.quantityFormatted,
       total: entry.totalFormatted,
     })),
-    receiptNumber: saleReceipt.receiptNumber,
+    receiptNumebr: saleReceipt.receiptNumber,
     receiptDate: saleReceipt.formattedReceiptDate,
     adjustment: saleReceipt.adjustmentFormatted,
     discount: saleReceipt.discountAmountFormatted,
@@ -29,7 +26,9 @@ export const transformReceiptToBrandingTemplateAttributes = (
   };
 };
 
-export const transformReceiptToMailDataArgs = (saleReceipt: any) => {
+export const transformReceiptToMailDataArgs = (
+  saleReceipt: SaleReceiptResponseDto,
+) => {
   return {
     'Customer Name': saleReceipt.customer.displayName,
     'Receipt Number': saleReceipt.receiptNumber,

@@ -1,8 +1,7 @@
-// @ts-nocheck
-import React from 'react';
-import styled from 'styled-components';
 import { Spinner } from '@blueprintjs/core';
 import { Button } from '@blueprintjs/core';
+import styled from 'styled-components';
+import { NS } from '@/constants/classes';
 
 export function AuthenticationLoadingOverlay() {
   return (
@@ -15,8 +14,8 @@ export function AuthenticationLoadingOverlay() {
 const AuthOverlayRoot = styled.div`
   --x-color-background: rgba(252, 253, 255, 0.5);
 
-  .bp4-dark & {
-    --x-color-background: rgba(37, 42, 49, 0.60);
+  .${NS}-dark & {
+    --x-color-background: rgba(37, 42, 49, 0.6);
   }
   position: absolute;
   top: 0;
@@ -31,11 +30,11 @@ const AuthOverlayRoot = styled.div`
 export const AuthInsiderContent = styled.div`
   position: relative;
 `;
-export const AuthInsiderCard = styled.div`
+export const AuthInsiderCard = styled.div<{ textAlign?: string }>`
   --x-color-background: #fff;
   --x-color-border: #d5d5d5;
 
-  .bp4-dark & {
+  .${NS}-dark & {
     --x-color-background: var(--color-dark-gray2);
     --x-color-border: rgba(255, 255, 255, 0.1);
   }
@@ -44,6 +43,7 @@ export const AuthInsiderCard = styled.div`
   padding: 26px 22px;
   background: var(--x-color-background);
   border-radius: 3px;
+  text-align: ${({ textAlign }) => textAlign || 'inherit'};
 `;
 
 export const AuthInsiderCopyright = styled.div`
@@ -52,7 +52,7 @@ export const AuthInsiderCopyright = styled.div`
   color: #666;
   margin-top: 1.2rem;
 
-  .bp4-icon-bigcapital {
+  .${NS}-icon-bigcapital {
     svg {
       path {
         fill: #a3a3a3;
@@ -73,7 +73,7 @@ export const AuthFooterLinks = styled.div`
 export const AuthFooterLink = styled.p`
   --x-color-text: #666;
 
-  .bp4-dark & {
+  .${NS}-dark & {
     --x-color-text: rgba(255, 255, 255, 0.75);
   }
   color: var(--x-color-text);
@@ -83,12 +83,37 @@ export const AuthFooterLink = styled.p`
 export const AuthSubmitButton = styled(Button)`
   margin-top: 20px;
 
-  &.bp4-intent-primary {
+  &.${NS}-intent-primary {
     // background-color: #0052cc;
 
     &:disabled,
-    &.bp4-disabled {
+    &.${NS}-disabled {
       // background-color: rgba(0, 82, 204, 0.4);
+    }
+  }
+`;
+
+export const AuthDivider = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #8a8a8a;
+  font-size: 12px;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .${NS}-dark & {
+    color: rgba(255, 255, 255, 0.55);
+
+    &::before,
+    &::after {
+      background: rgba(255, 255, 255, 0.15);
     }
   }
 `;

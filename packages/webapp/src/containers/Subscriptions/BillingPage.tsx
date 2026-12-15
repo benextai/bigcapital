@@ -1,29 +1,42 @@
-// @ts-nocheck
+import { Spinner } from '@blueprintjs/core';
+import { keepPreviousData } from '@tanstack/react-query';
+import * as FF from 'fp-ts/function';
 import { useEffect } from 'react';
-import * as R from 'ramda';
 import { Redirect } from 'react-router-dom';
-import { BillingPageBoot } from './BillingPageBoot';
-import { BillingPageContent } from './BillingPageContent';
-import { useDashboardMeta } from '@/hooks/query';
 import { withAlertActions } from '../Alert/withAlertActions';
 import { withDashboardActions } from '../Dashboard/withDashboardActions';
+import { BillingPageBoot } from './BillingPageBoot';
+import { BillingPageContent } from './BillingPageContent';
+import type { WithAlertActionsProps } from '../Alert/withAlertActions';
+import type { WithDashboardActionsProps } from '../Dashboard/withDashboardActions';
+import { useDashboardMeta } from '@/hooks/query';
+
+interface BillingPageRootProps
+  extends WithDashboardActionsProps,
+    WithAlertActionsProps {}
 
 function BillingPageRoot({
-  openAlert,
-
   // #withAlertActions
+  openAlert: _openAlert,
+
+  // #withDashboardActions
   changePreferencesPageTitle,
-}) {
-  const { data: dashboardMeta } = useDashboardMeta({
-    keepPreviousData: true,
+}: BillingPageRootProps) {
+  const { data: dashboardMeta, isLoading } = useDashboardMeta({
+    placeholderData: keepPreviousData,
   });
 
   useEffect(() => {
     changePreferencesPageTitle('Billing');
   }, [changePreferencesPageTitle]);
 
-  // In case the edition is not Bigcapital Cloud, redirect to the homepage.
-  if (!dashboardMeta.is_bigcapital_cloud) {
+  if (isLoading) {
+    return <Spinner size={30} />;
+  }
+
+  // Billing is only available on Bigcapital Cloud. Self-hosted installations
+  // are free and never require a subscription.
+  if (!dashboardMeta?.isBigcapitalCloud) {
     return <Redirect to={{ pathname: '/' }} />;
   }
 
@@ -34,7 +47,8 @@ function BillingPageRoot({
   );
 }
 
-export default R.compose(
-  withAlertActions,
+export const BillingPage = FF.pipe(
+  BillingPageRoot,
   withDashboardActions,
-)(BillingPageRoot);
+  withAlertActions,
+);

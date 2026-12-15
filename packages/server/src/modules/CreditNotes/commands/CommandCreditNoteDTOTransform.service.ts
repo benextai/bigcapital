@@ -34,7 +34,7 @@ export class CommandCreditNoteDTOTransform {
     private readonly warehouseDTOTransform: WarehouseTransactionDTOTransform,
     private readonly brandingTemplatesTransformer: BrandingTemplateDTOTransformer,
     private readonly creditNoteAutoIncrement: CreditNoteAutoIncrementService,
-  ) { }
+  ) {}
 
   /**
    * Transforms the credit/edit DTO to model.
@@ -50,16 +50,19 @@ export class CommandCreditNoteDTOTransform {
     const amount = this.itemsEntriesService.getTotalItemsEntries(
       creditNoteDTO.entries,
     );
+    const entriesWithDefaults =
+      await this.itemsEntriesService.setItemsEntriesDefaultAccounts(
+        creditNoteDTO.entries.map((entry: CreditNoteEntryDto) => ({
+          ...entry,
+          referenceType: 'CreditNote',
+          batches: entry.batches ?? [],
+          batchId: entry.batchId ?? null,
+        })),
+      );
     const entries = R.compose(
       // Associate the default index to each item entry.
       assocItemEntriesDefaultIndex,
-
-      // Associate the reference type to credit note entries.
-      R.map((entry: CreditNoteEntryDto) => ({
-        ...entry,
-        referenceType: 'CreditNote',
-      })),
-    )(creditNoteDTO.entries);
+    )(entriesWithDefaults);
 
     // Retrieves the next credit note number.
     const autoNextNumber = this.creditNoteAutoIncrement.getNextCreditNumber();
@@ -71,10 +74,9 @@ export class CommandCreditNoteDTOTransform {
       autoNextNumber;
 
     const initialDTO = {
-      ...formatDateFields(
-        omit(creditNoteDTO, ['open', 'attachments']),
-        ['creditNoteDate'],
-      ),
+      ...formatDateFields(omit(creditNoteDTO, ['open', 'attachments']), [
+        'creditNoteDate',
+      ]),
       creditNoteNumber,
       amount,
       currencyCode: customerCurrencyCode,
@@ -82,10 +84,13 @@ export class CommandCreditNoteDTOTransform {
       entries,
       ...(creditNoteDTO.open &&
         !oldCreditNote?.openedAt && {
-        openedAt: moment().toMySqlDateTime(),
+          openedAt: moment().toMySqlDateTime(),
+        }),
+      // Only initialize usage columns on create; editing must not clobber them.
+      ...(!oldCreditNote && {
+        refundedAmount: 0,
+        invoicesAmount: 0,
       }),
-      refundedAmount: 0,
-      invoicesAmount: 0,
     };
     const asyncDto = (await composeAsync(
       this.branchDTOTransform.transformDTO<CreditNote>,
@@ -111,6 +116,23 @@ export class CommandCreditNoteDTOTransform {
   ) => {
     if (creditNote.creditsRemaining < amount) {
       throw new ServiceError(ERRORS.CREDIT_NOTE_HAS_NO_REMAINING_AMOUNT);
+    }
+  };
+
+  /**
+   * Validates the new credit note amount is not smaller than the already
+   * refunded and applied-to-invoices amounts.
+   * @param {CreditNote} creditNote
+   * @param {number} newAmount
+   */
+  public validateCreditAmountNotBelowUsed = (
+    creditNote: CreditNote,
+    newAmount: number,
+  ) => {
+    const usedAmount = creditNote.refundedAmount + creditNote.invoicesAmount;
+
+    if (newAmount < usedAmount) {
+      throw new ServiceError(ERRORS.CREDIT_NOTE_AMOUNT_SMALLER_THAN_USED);
     }
   };
 }

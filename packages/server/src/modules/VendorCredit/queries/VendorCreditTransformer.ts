@@ -1,7 +1,7 @@
-import { AttachmentTransformer } from "@/modules/Attachments/Attachment.transformer";
-import { ItemEntryTransformer } from "@/modules/TransactionItemEntry/ItemEntry.transformer";
-import { Transformer } from "@/modules/Transformer/Transformer";
-import { VendorCredit } from "../models/VendorCredit";
+import { AttachmentTransformer } from '@/modules/Attachments/Attachment.transformer';
+import { ItemEntryTransformer } from '@/modules/TransactionItemEntry/ItemEntry.transformer';
+import { Transformer } from '@/modules/Transformer/Transformer';
+import { VendorCredit } from '../models/VendorCredit';
 
 export class VendorCreditTransformer extends Transformer {
   /**
@@ -15,6 +15,7 @@ export class VendorCreditTransformer extends Transformer {
       'formattedVendorCreditDate',
       'formattedCreatedAt',
       'formattedCreditsRemaining',
+      'formattedCreditsRemainingAmount',
       'formattedInvoicedAmount',
 
       'discountAmountFormatted',
@@ -35,7 +36,9 @@ export class VendorCreditTransformer extends Transformer {
    * @param {VendorCredit} credit
    * @returns {String}
    */
-  protected formattedVendorCreditDate = (vendorCredit: VendorCredit): string => {
+  protected formattedVendorCreditDate = (
+    vendorCredit: VendorCredit,
+  ): string => {
     return this.formatDate(vendorCredit.vendorCreditDate);
   };
 
@@ -54,7 +57,7 @@ export class VendorCreditTransformer extends Transformer {
    * @returns {string}
    */
   protected formattedAmount = (vendorCredit: VendorCredit): string => {
-    return this.formatNumber(vendorCredit.amount, {
+    return this.formatMoney(vendorCredit.amount, {
       currencyCode: vendorCredit.currencyCode,
     });
   };
@@ -75,6 +78,19 @@ export class VendorCreditTransformer extends Transformer {
    */
   protected formattedCreditsRemaining = (credit: VendorCredit): string => {
     return this.formatNumber(credit.creditsRemaining, {
+      currencyCode: credit.currencyCode,
+    });
+  };
+
+  /**
+   * Retrieve formatted credits remaining amount.
+   * @param credit
+   * @returns {string}
+   */
+  protected formattedCreditsRemainingAmount = (
+    credit: VendorCredit,
+  ): string => {
+    return this.formatMoney(credit.creditsRemaining, {
       currencyCode: credit.currencyCode,
     });
   };

@@ -9,6 +9,7 @@ on:
       - '**.ts'
       - '**.tsx'
       - '**/tsconfig.json'
+      - '.nvmrc'
       - 'pnpm-lock.yaml'
       - '.github/workflows/e2e.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - '**.ts'
       - '**.tsx'
       - '**/tsconfig.json'
+      - '.nvmrc'
       - 'pnpm-lock.yaml'
       - '.github/workflows/e2e.yml'
 
@@ -27,7 +29,7 @@ jobs:
   test_e2e:
     runs-on: ubuntu-latest
     name: Playwright tests
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     services:
       mysql:
@@ -52,7 +54,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 18.16.1
+          node-version-file: '.nvmrc'
 
       - uses: pnpm/action-setup@v2
         with:
@@ -75,8 +77,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build shared packages
+      - name: Build application and shared packages
         run: pnpm build
+        env:
+          VITE_REACT_QUERY_DEVTOOLS: 'false'
 
       - name: Create server .env file
         run: |
@@ -96,14 +100,17 @@ jobs:
 
           # Application
           BASE_URL=http://localhost:3000
-          JWT_SECRET=test-jwt-secret-for-e2e-testing
           APP_JWT_SECRET=test-app-jwt-secret
 
           # Sign-up
           SIGNUP_DISABLED=false
 
-          # API rate limit
-          API_RATE_LIMIT=120,60,600
+          # API throttling
+          THROTTLE_GLOBAL_TTL=60000
+          THROTTLE_GLOBAL_LIMIT=300
+          THROTTLE_AUTH_TTL=60000
+          # Each new browser context loads the authenticated account from the same runner IP.
+          THROTTLE_AUTH_LIMIT=300
 
           # Redis
           REDIS_HOST=127.0.0.1
@@ -123,27 +130,34 @@ jobs:
           MAIL_FROM_ADDRESS=test@bigcapital.app
           EOF
 
+      - name: Grant tenant database privileges
+        run: |
+          CID=$(docker ps -qf "ancestor=mariadb:10.6" | head -1)
+          docker exec "$CID" mysql -uroot -proot -e \
+            "GRANT ALL PRIVILEGES ON *.* TO 'bigcapital'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+
       - name: Run database migrations
         run: pnpm system:migrate:latest
 
       - name: Start server in background
         run: |
-          cd packages/server && pnpm start:prod &
+          cd packages/server && pnpm start &
           sleep 10
         env:
           NODE_ENV: production
 
       - name: Start webapp in background
         run: |
-          cd packages/webapp && pnpm dev &
-          sleep 10
+          cd packages/webapp && pnpm exec vite preview --port 4000 --strictPort &
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://localhost:4000/ -o /dev/null
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install chromium
 
       - name: Run E2E tests
-        run: pnpm run test:e2e
+        run: pnpm run e2e:webapp --reporter=list
         env:
+          PLAYWRIGHT_TEST_API_URL: http://localhost:3000
           PLAYWRIGHT_TEST_BASE_URL: http://localhost:4000
 
       - uses: actions/upload-artifact@v4

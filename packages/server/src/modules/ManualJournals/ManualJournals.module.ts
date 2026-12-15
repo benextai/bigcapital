@@ -6,12 +6,14 @@ import { PublishManualJournal } from './commands/PublishManualJournal.service';
 import { CommandManualJournalValidators } from './commands/CommandManualJournalValidators.service';
 import { AutoIncrementManualJournal } from './commands/AutoIncrementManualJournal.service';
 import { ManualJournalBranchesDTOTransformer } from '../Branches/integrations/ManualJournals/ManualJournalDTOTransformer.service';
-import { TenancyContext } from '../Tenancy/TenancyContext.service';
+import { TenancyModule } from '../Tenancy/Tenancy.module';
 import { AutoIncrementOrdersService } from '../AutoIncrementOrders/AutoIncrementOrders.service';
 import { BranchesModule } from '../Branches/Branches.module';
+import { TrackingCategoriesModule } from '../TrackingCategories/TrackingCategories.module';
 import { ManualJournalsController } from './ManualJournals.controller';
 import { ManualJournalsApplication } from './ManualJournalsApplication.service';
 import { GetManualJournal } from './queries/GetManualJournal.service';
+import { GetManualJournalProjects } from './queries/GetManualJournalProjects.service';
 import { ManualJournalWriteGLSubscriber } from './commands/ManualJournalGLEntriesSubscriber';
 import { ManualJournalGLEntries } from './commands/ManualJournalGLEntries';
 import { LedgerModule } from '../Ledger/Ledger.module';
@@ -21,12 +23,20 @@ import { GetManualJournals } from './queries/GetManualJournals.service';
 import { DynamicListModule } from '../DynamicListing/DynamicList.module';
 import { BulkDeleteManualJournalsService } from './BulkDeleteManualJournals.service';
 import { ValidateBulkDeleteManualJournalsService } from './ValidateBulkDeleteManualJournals.service';
+import { RegisterTenancyModel } from '../Tenancy/TenancyModels/Tenancy.module';
+import { ManualJournalProject } from './models/ManualJournalProject';
 
 @Module({
-  imports: [BranchesModule, LedgerModule, DynamicListModule],
+  imports: [
+    TenancyModule,
+    BranchesModule,
+    TrackingCategoriesModule,
+    LedgerModule,
+    DynamicListModule,
+    RegisterTenancyModel(ManualJournalProject),
+  ],
   controllers: [ManualJournalsController],
   providers: [
-    TenancyContext,
     CreateManualJournalService,
     EditManualJournal,
     DeleteManualJournalService,
@@ -38,6 +48,7 @@ import { ValidateBulkDeleteManualJournalsService } from './ValidateBulkDeleteMan
     AutoIncrementOrdersService,
     ManualJournalsApplication,
     GetManualJournal,
+    GetManualJournalProjects,
     GetManualJournals,
     ManualJournalGLEntries,
     ManualJournalWriteGLSubscriber,
@@ -46,6 +57,11 @@ import { ValidateBulkDeleteManualJournalsService } from './ValidateBulkDeleteMan
     BulkDeleteManualJournalsService,
     ValidateBulkDeleteManualJournalsService,
   ],
-  exports: [ManualJournalsExportable, ManualJournalImportable],
+  exports: [
+    ManualJournalsExportable,
+    ManualJournalImportable,
+    CreateManualJournalService,
+    CommandManualJournalValidators,
+  ],
 })
 export class ManualJournalsModule {}

@@ -1,10 +1,11 @@
+@import '@/style/_common';
 
 //  General page
 //---------------------------------
 // Labels stack above their fields; layout and panels live in SettingsSection.
 .preferences-page__inside-content--general {
-  .bp4-form-group {
-    .bp4-form-content {
+  .#{$ns}-form-group {
+    .#{$ns}-form-content {
       width: 100%;
     }
   }

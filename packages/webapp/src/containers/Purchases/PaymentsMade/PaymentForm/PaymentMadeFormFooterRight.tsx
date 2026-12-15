@@ -1,7 +1,11 @@
-// @ts-nocheck
+import { useFormikContext } from 'formik';
 import React from 'react';
 import styled from 'styled-components';
-import { useFormikContext } from 'formik';
+import {
+  usePaymentMadeExcessAmount,
+  usePaymentMadeTotals,
+  type PaymentMadeFormValues,
+} from './utils';
 import {
   T,
   TotalLines,
@@ -10,14 +14,14 @@ import {
   TotalLineTextStyle,
   FormatNumber,
 } from '@/components';
-import { usePaymentMadeExcessAmount, usePaymentMadeTotals } from './utils';
+import { NS } from '@/constants/classes';
 
 export function PaymentMadeFormFooterRight() {
   const { formattedSubtotal, formattedTotal } = usePaymentMadeTotals();
   const excessAmount = usePaymentMadeExcessAmount();
   const {
-    values: { currency_code: currencyCode },
-  } = useFormikContext();
+    values: { currencyCode },
+  } = useFormikContext<PaymentMadeFormValues>();
 
   return (
     <PaymentMadeTotalLines labelColWidth={'180px'} amountColWidth={'180px'}>
@@ -33,7 +37,13 @@ export function PaymentMadeFormFooterRight() {
       />
       <TotalLine
         title={'Excess Amount'}
-        value={<FormatNumber value={excessAmount} currency={currencyCode} />}
+        value={
+          <FormatNumber
+            value={excessAmount}
+            currency={currencyCode}
+            noZero={false}
+          />
+        }
         textStyle={TotalLineTextStyle.Regular}
       />
     </PaymentMadeTotalLines>
@@ -43,7 +53,7 @@ export function PaymentMadeFormFooterRight() {
 const PaymentMadeTotalLines = styled(TotalLines)`
   --x-color-text: #555;
 
-  .bp4-dark & {
+  .${NS}-dark & {
     --x-color-text: var(--color-light-gray4);
   }
   width: 100%;

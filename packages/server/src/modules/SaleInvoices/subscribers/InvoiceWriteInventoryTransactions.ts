@@ -16,10 +16,12 @@ export class SaleInvoiceWriteInventoryTransactionsSubscriber {
   ) {}
 
   /**
-   * Handles the writing inventory transactions once the invoice created.
-   * @param {ISaleInvoiceCreatedPayload} payload
+   * Handles the writing inventory transactions once the invoice created
+   * or delivered in case it was created as draft.
+   * @param {ISaleInvoiceCreatedPayload | ISaleInvoiceEventDeliveredPayload} payload
    */
-  @OnEvent(events.saleInvoice.onCreated)
+  @OnEvent(events.saleInvoice.onCreated, { suppressErrors: false })
+  @OnEvent(events.saleInvoice.onDelivered, { suppressErrors: false })
   public async handleWritingInventoryTransactions({
     saleInvoice,
     trx,
@@ -29,7 +31,7 @@ export class SaleInvoiceWriteInventoryTransactionsSubscriber {
 
     await this.saleInvoiceInventory.recordInventoryTranscactions(
       saleInvoice,
-      false,
+      true,
       trx,
     );
   }
@@ -38,11 +40,14 @@ export class SaleInvoiceWriteInventoryTransactionsSubscriber {
    * Rewriting the inventory transactions once the sale invoice be edited.
    * @param {ISaleInvoiceEditPayload} payload -
    */
-  @OnEvent(events.saleInvoice.onEdited)
+  @OnEvent(events.saleInvoice.onEdited, { suppressErrors: false })
   public async handleRewritingInventoryTransactions({
     saleInvoice,
     trx,
   }: ISaleInvoiceEditedPayload) {
+    // Can't continue if the sale invoice is not delivered yet.
+    if (!saleInvoice.deliveredAt) return null;
+
     await this.saleInvoiceInventory.recordInventoryTranscactions(
       saleInvoice,
       true,
@@ -54,10 +59,9 @@ export class SaleInvoiceWriteInventoryTransactionsSubscriber {
    * Handles deleting the inventory transactions once the invoice deleted.
    * @param {ISaleInvoiceDeletedPayload} payload -
    */
-  @OnEvent(events.saleInvoice.onDeleted)
+  @OnEvent(events.saleInvoice.onDeleted, { suppressErrors: false })
   public async handleDeletingInventoryTransactions({
     saleInvoiceId,
-    oldSaleInvoice,
     trx,
   }: ISaleInvoiceDeletedPayload) {
     await this.saleInvoiceInventory.revertInventoryTransactions(

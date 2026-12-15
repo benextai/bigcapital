@@ -1,10 +1,16 @@
 import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersApplication } from './Users.application';
-import { SendInviteUserDto } from './dtos/InviteUser.dto';
+import {
+  BulkInviteResponseDto,
+  BulkSendInviteUserDto,
+  SendInviteUserDto,
+} from './dtos/InviteUser.dto';
+import { SkipSubscriptionCheck } from '@/modules/Subscription/decorators/SkipSubscriptionCheck.decorator';
 
 @Controller('invite')
 @ApiTags('Users')
+@SkipSubscriptionCheck()
 export class UsersInviteController {
   constructor(private readonly usersApplication: UsersApplication) {}
 
@@ -33,6 +39,25 @@ export class UsersInviteController {
     return {
       user: result.user,
       message: 'The invitation has been resent successfully.',
+    };
+  }
+
+  /**
+   * Send invitations to multiple users.
+   */
+  @Post('bulk')
+  @ApiOperation({ summary: 'Send invitations to multiple users.' })
+  @ApiCreatedResponse({ type: BulkInviteResponseDto })
+  async sendBulkInvites(
+    @Body() bulkSendInviteDTO: BulkSendInviteUserDto,
+  ): Promise<BulkInviteResponseDto> {
+    const result =
+      await this.usersApplication.sendBulkInvites(bulkSendInviteDTO);
+
+    return {
+      invitedUsers: result.invitedUsers,
+      failedInvites: result.failedInvites,
+      message: 'Bulk invitations processed.',
     };
   }
 }

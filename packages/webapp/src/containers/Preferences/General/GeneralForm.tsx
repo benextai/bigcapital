@@ -1,13 +1,14 @@
-// @ts-nocheck
-import React from 'react';
-import styled from 'styled-components';
-import classNames from 'classnames';
-import { Form, useFormikContext } from 'formik';
 import { Button, FormGroup, Intent } from '@blueprintjs/core';
-import { TimezonePicker, getTimezoneMetadata } from '@blueprintjs/timezone';
-import { ErrorMessage } from 'formik';
+import { TimezoneSelect, getTimezoneMetadata } from '@blueprintjs/datetime';
+import classNames from 'classnames';
+import { ErrorMessage, Form, useFormikContext } from 'formik';
+import React from 'react';
+import intl from 'react-intl-universal';
 import { useHistory } from 'react-router-dom';
-
+import styled from 'styled-components';
+import { useGeneralFormContext } from './GeneralFormProvider';
+import { shouldBaseCurrencyUpdate } from './utils';
+import type { GeneralFormValues } from './types';
 import {
   FieldRequiredHint,
   FormattedMessage as T,
@@ -18,31 +19,34 @@ import {
   Stack,
   Group,
 } from '@/components';
-import { inputIntent } from '@/utils';
-import { CLASSES } from '@/constants/classes';
+import { SelectButton } from '@/components/Forms/Select';
+import { NS } from '@/constants/classes';
 import { getAllCurrenciesOptions } from '@/constants/currencies';
 import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
-import { useGeneralFormContext } from './GeneralFormProvider';
+import { inputIntent } from '@/utils';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
 
-import { BxDocs } from '@/containers/Documents/BxDocs';
-import { shouldBaseCurrencyUpdate } from './utils';
-import { SelectButton } from '@/components/Forms/Select';
+export interface PreferencesGeneralFormProps {
+  isSubmitting: boolean;
+}
 
 /**
  * Preferences general form.
  */
-export default function PreferencesGeneralForm({ isSubmitting }) {
+export function PreferencesGeneralForm({
+  isSubmitting,
+}: PreferencesGeneralFormProps) {
   const history = useHistory();
 
   const FiscalYear = getFiscalYear();
   const Languages = getLanguages();
   const Currencies = getAllCurrenciesOptions();
 
-  const { dateFormats, baseCurrencyMutateAbility } = useGeneralFormContext();
+  const { dateFormats, baseCurrencyMutateAbility } = useGeneralFormContext()!;
 
-  const baseCurrencyDisabled = baseCurrencyMutateAbility.length > 0;
+  const baseCurrencyDisabled = (baseCurrencyMutateAbility ?? []).length > 0;
 
   // Handle close click.
   const handleCloseClick = () => {
@@ -76,7 +80,7 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
             <div>
               {/* ---------- Organization Tax Number ----------  */}
               <FFormGroup
-                name={'tax_number'}
+                name={'taxNumber'}
                 label={<T id={'organization_tax_number'} />}
                 helperText={
                   <T id={'shown_on_sales_forms_and_purchase_orders'} />
@@ -85,7 +89,7 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
               >
                 <FInputGroup
                   medium={'true'}
-                  name={'tax_number'}
+                  name={'taxNumber'}
                   fastField={true}
                 />
               </FFormGroup>
@@ -148,14 +152,14 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
                       fastField
                     />
                     <FInputGroup
-                      name={'address.postal_code'}
+                      name={'address.postalCode'}
                       placeholder={'ZIP Code'}
                       fastField
                     />
                   </Group>
                   <Group spacing={15}>
                     <FInputGroup
-                      name={'address.state_province'}
+                      name={'address.stateProvince'}
                       placeholder={'State or Province'}
                       fastField
                     />
@@ -185,9 +189,9 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
             <div>
               {/* ----------  Base currency ----------  */}
               <FFormGroup
-                name={'base_currency'}
+                name={'baseCurrency'}
                 baseCurrencyDisabled={baseCurrencyDisabled}
-                label={<T id={'base_currency'} />}
+                label={<T id={'baseCurrency'} />}
                 labelInfo={<FieldRequiredHint />}
                 helperText={
                   <T
@@ -200,7 +204,7 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
                 shouldUpdate={shouldBaseCurrencyUpdate}
               >
                 <FSelect
-                  name={'base_currency'}
+                  name={'baseCurrency'}
                   items={Currencies}
                   valueAccessor={'key'}
                   textAccessor={'name'}
@@ -218,8 +222,8 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
             <div>
               {/* --------- Fiscal Year ----------- */}
               <FFormGroup
-                name={'fiscal_year'}
-                label={<T id={'fiscal_year'} />}
+                name={'fiscalYear'}
+                label={<T id={'fiscalYear'} />}
                 labelInfo={<FieldRequiredHint />}
                 helperText={
                   <T id={'for_reporting_you_can_specify_any_month'} />
@@ -227,7 +231,7 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
                 fastField={true}
               >
                 <FSelect
-                  name={'fiscal_year'}
+                  name={'fiscalYear'}
                   items={FiscalYear}
                   valueAccessor={'key'}
                   textAccessor={'name'}
@@ -266,15 +270,15 @@ export default function PreferencesGeneralForm({ isSubmitting }) {
             <div>
               {/* --------- Data format ----------- */}
               <FFormGroup
-                name={'date_format'}
-                label={<T id={'date_format'} />}
+                name={'dateFormat'}
+                label={<T id={'dateFormat'} />}
                 labelInfo={<FieldRequiredHint />}
-                helperText={<ErrorMessage name="date_format" />}
+                helperText={<ErrorMessage name="dateFormat" />}
                 fastField={true}
               >
                 <FSelect
-                  name={'date_format'}
-                  items={dateFormats}
+                  name={'dateFormat'}
+                  items={dateFormats ?? []}
                   valueAccessor={'key'}
                   textAccessor={'label'}
                   placeholder={<T id={'select_date_format'} />}
@@ -305,23 +309,25 @@ const SettingsWrap = styled.div`
 `;
 
 const CardFooterActions = styled.div`
-  --x-color-border: var(--bx-line, #e0e7ea);
+  --x-color-border: #e0e7ea;
+  --x-color-border: rgba(255, 255, 255, 0.15);
 
   padding-top: 16px;
   border-top: 1px solid var(--x-color-border);
-  margin-top: 8px;
+  margin-top: 30px;
 
-  .bp4-button {
+  .${NS}-button {
     min-width: 70px;
 
-    + .bp4-button {
+    + .${NS}-button {
       margin-left: 10px;
     }
   }
 `;
 
 function TimezoneField() {
-  const { values, setFieldValue, touched, errors } = useFormikContext();
+  const { values, setFieldValue, touched, errors } =
+    useFormikContext<GeneralFormValues>();
   const value = values?.timezone;
   const error = errors?.timezone;
   const isTouched = touched?.timezone;
@@ -330,11 +336,8 @@ function TimezoneField() {
     const placeholder = <T id={'select_time_zone'} />;
     if (!value) return placeholder;
     try {
-      const { abbreviation, offsetAsString } = getTimezoneMetadata(
-        value,
-        new Date(),
-      );
-      return `${value}${abbreviation ? ` (${abbreviation})` : ''} ${offsetAsString}`;
+      const zone = getTimezoneMetadata(value, new Date());
+      return zone ? `${value} (${zone.shortName}) ${zone.offset}` : value;
     } catch (e) {
       return value; // fallback
     }
@@ -343,23 +346,23 @@ function TimezoneField() {
   return (
     <FFormGroup
       name={'timezone'}
-      label={<T id={'time_zone'} />}
+      label={intl.get('time_zone')}
       labelInfo={<FieldRequiredHint />}
-      intent={inputIntent({ error, touched: isTouched })}
+      intent={inputIntent({ error, touched: isTouched }) as Intent | undefined}
       helperText={<ErrorMessage name="timezone" />}
     >
-      <TimezonePicker
+      <TimezoneSelect
         value={value}
-        onChange={(timezone) => setFieldValue('timezone', timezone)}
-        popoverProps={{ minimal: true, fill: true }}
+        onChange={(timezone: string) => setFieldValue('timezone', timezone)}
         fill
+        popoverProps={{ minimal: true }}
       >
         <SelectButton
           text={compositeLabel}
           className={classNames({ 'is-selected': !!value })}
           fill
         />
-      </TimezonePicker>
+      </TimezoneSelect>
     </FFormGroup>
   );
 }

@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request = require('supertest');
 import { faker } from '@faker-js/faker';
 import { app, AuthorizationHeader, orgainzationId } from './init-app-test';
 
@@ -13,7 +13,7 @@ const requestVendorCredit = () => ({
   entries: [
     {
       index: 1,
-      item_id: itemId,
+      itemId: itemId,
       quantity: 1,
       rate: 1000,
       description: "It's description here.",
@@ -38,7 +38,8 @@ describe('Vendor Credits (e2e)', () => {
       .set('organization-id', orgainzationId)
       .set('Authorization', AuthorizationHeader)
       .send({
-        name: faker.commerce.productName(),
+        name: `${faker.commerce.productName()} ${Date.now()}-${faker.string.alphanumeric({ length: 4 })}`,
+        type: 'service',
         sellable: true,
         purchasable: true,
         sellAccountId: 1026,
@@ -56,6 +57,35 @@ describe('Vendor Credits (e2e)', () => {
       .set('Authorization', AuthorizationHeader)
       .send(requestVendorCredit())
       .expect(201);
+  });
+
+  it('/vendor-credits (POST) with a description-only line', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/vendor-credits')
+      .set('organization-id', orgainzationId)
+      .set('Authorization', AuthorizationHeader)
+      .send({
+        ...requestVendorCredit(),
+        entries: [
+          {
+            index: 1,
+            description: 'Office supplies',
+            quantity: 1,
+            rate: 1000,
+            costAccountId: 1019,
+          },
+        ],
+      })
+      .expect(201);
+
+    const vendorCredit = await request(app.getHttpServer())
+      .get(`/vendor-credits/${response.body.id}`)
+      .set('organization-id', orgainzationId)
+      .set('Authorization', AuthorizationHeader)
+      .expect(200);
+
+    expect(vendorCredit.body.entries[0].item_id).toBeNull();
+    expect(vendorCredit.body.entries[0].cost_account_id).toBe(1019);
   });
 
   it('/vendor-credits/:id (DELETE)', async () => {

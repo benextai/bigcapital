@@ -1,31 +1,26 @@
-// @ts-nocheck
 import React from 'react';
+import { useAccountTransactionsContext } from '../AccountTransactionsProvider';
+import { BankAccountDataTable } from '../components/BankAccountDataTable';
+import { usePendingTransactionsTableColumns } from './_hooks';
+import { usePendingTransactionsContext } from './PendingTransactionsTableBoot';
 import {
   TableFastCell,
   TableSkeletonRows,
   TableSkeletonHeader,
   TableVirtualizedListRows,
 } from '@/components';
-import { withSettings } from '@/containers/Settings/withSettings';
-import { withBankingActions } from '../../withBankingActions';
-
-import { useAccountTransactionsContext } from '../AccountTransactionsProvider';
-import { usePendingTransactionsContext } from './PendingTransactionsTableBoot';
-import { usePendingTransactionsTableColumns } from './_hooks';
-
-import { BankAccountDataTable } from '../components/BankAccountDataTable';
-import { compose } from '@/utils';
+import { isSmallTableSize } from '@/constants/tables';
 
 /**
  * Account transactions data table.
  */
-function PendingTransactionsDataTableRoot({
-  // #withSettings
-  cashflowTansactionsTableSize,
-}) {
+function PendingTransactionsDataTableRoot() {
   // Retrieve table columns.
   const columns = usePendingTransactionsTableColumns();
-  const { scrollableRef } = useAccountTransactionsContext();
+  const { scrollableRef, cashflowTransactionsSettings } =
+    useAccountTransactionsContext();
+  const cashflowTansactionsTableSize =
+    cashflowTransactionsSettings?.tableSize as string | undefined;
 
   // Retrieve list context.
   const {
@@ -48,7 +43,7 @@ function PendingTransactionsDataTableRoot({
       TableRowsRenderer={TableVirtualizedListRows}
       TableHeaderSkeletonRenderer={TableSkeletonHeader}
       // #TableVirtualizedListRows props.
-      vListrowHeight={cashflowTansactionsTableSize === 'small' ? 32 : 40}
+      vListrowHeight={isSmallTableSize(cashflowTansactionsTableSize) ? 32 : 40}
       vListOverscanRowCount={0}
       noResults={'There is no pending transactions in the current account.'}
       windowScrollerProps={{ scrollElement: scrollableRef }}
@@ -56,9 +51,4 @@ function PendingTransactionsDataTableRoot({
   );
 }
 
-export const PendingTransactionsDataTable = compose(
-  withSettings(({ cashflowTransactionsSettings }) => ({
-    cashflowTansactionsTableSize: cashflowTransactionsSettings?.tableSize,
-  })),
-  withBankingActions,
-)(PendingTransactionsDataTableRoot);
+export const PendingTransactionsDataTable = PendingTransactionsDataTableRoot;

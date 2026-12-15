@@ -1,20 +1,15 @@
-// @ts-nocheck
-import React from 'react';
 import clsx from 'classnames';
-
-import { Card } from '@/components';
-
-import VendorDetailsActionsBar from './VendorDetailsActionsBar';
-import VendorDetailsHeader from './VendorDetailsHeader';
+import { VendorDetailsActionsBar } from './VendorDetailsActionsBar';
 import { useVendorDetailsDrawerContext } from './VendorDetailsDrawerProvider';
-import { BxDocs } from '@/containers/Documents/BxDocs';
-
 import Style from './VendorDetailsDrawer.module.scss';
+import { VendorDetailsHeader } from './VendorDetailsHeader';
+import { Card } from '@/components';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 
 /**
  * contact detail.
  */
-export default function VendorDetails() {
+export function VendorDetails() {
   const { vendorId } = useVendorDetailsDrawerContext();
   return (
     <div className={clsx(Style.root)}>

@@ -11,7 +11,9 @@ export class InvoicePaymentsGLEntriesRewrite {
     private readonly paymentGLEntries: PaymentReceivedGLEntries,
 
     @Inject(PaymentReceivedEntry.name)
-    private readonly paymentReceivedEntryModel: TenantModelProxy<typeof PaymentReceivedEntry>
+    private readonly paymentReceivedEntryModel: TenantModelProxy<
+      typeof PaymentReceivedEntry
+    >,
   ) {}
 
   /**
@@ -19,14 +21,8 @@ export class InvoicePaymentsGLEntriesRewrite {
    * @param   {{ tenantId: number, paymentId: number, trx: Knex?.Transaction }}
    * @returns {Promise<void>}
    */
-  public rewritePaymentsGLEntriesTask = async ({
-    paymentId,
-    trx,
-  }) => {
-    await this.paymentGLEntries.rewritePaymentGLEntries(
-      paymentId,
-      trx
-    );
+  public rewritePaymentsGLEntriesTask = async ({ paymentId, trx }) => {
+    await this.paymentGLEntries.rewritePaymentGLEntries(paymentId, trx);
   };
 
   /**
@@ -36,16 +32,27 @@ export class InvoicePaymentsGLEntriesRewrite {
    */
   public rewritePaymentsGLEntriesQueue = async (
     paymentsIds: number[],
-    trx?: Knex.Transaction
+    trx?: Knex.Transaction,
   ) => {
-    // Initiate a new queue for accounts balance mutation.
+    // Initiate a new queue for rewriting the payments GL entries.
     const rewritePaymentGL = async.queue(this.rewritePaymentsGLEntriesTask, 10);
+    const errors: Error[] = [];
 
+    // Drop the pending payments once a rewrite fails.
+    rewritePaymentGL.error((error: Error) => {
+      errors.push(error);
+      rewritePaymentGL.remove(() => true);
+    });
     paymentsIds.forEach((paymentId: number) => {
       rewritePaymentGL.push({ paymentId, trx });
     });
     if (paymentsIds.length > 0) {
       await rewritePaymentGL.drain();
+    }
+    // Throw after the running rewrites settle, since they share
+    // the transaction that the caller rolls back.
+    if (errors.length > 0) {
+      throw errors[0];
     }
   };
 
@@ -57,7 +64,7 @@ export class InvoicePaymentsGLEntriesRewrite {
    */
   public invoicePaymentsGLEntriesRewrite = async (
     invoiceId: number,
-    trx?: Knex.Transaction
+    trx?: Knex.Transaction,
   ) => {
     const invoicePaymentEntries = await this.paymentReceivedEntryModel()
       .query()

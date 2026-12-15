@@ -1,11 +1,11 @@
-// @ts-nocheck
-import React from 'react';
-import { FastField, Form, ErrorMessage } from 'formik';
-import { Button, Intent, FormGroup, Classes } from '@blueprintjs/core';
-import classNames from 'classnames';
-import { TimezonePicker } from '@blueprintjs/timezone';
+import { Button, Intent, Classes } from '@blueprintjs/core';
 import { x } from '@xstyled/emotion';
+import { Form, FormikProps } from 'formik';
+import intl from 'react-intl-universal';
+import type { SetupOrganizationFormValues } from './SetupOrganization.schema';
 import {
+  Col,
+  Row,
   FFormGroup,
   FInputGroup,
   FSelect,
@@ -13,23 +13,18 @@ import {
   FTimezoneSelect,
   FormattedMessage as T,
 } from '@/components';
-
-import { Col, Row } from '@/components';
-import { inputIntent } from '@/utils';
-import { useIsDarkMode } from '@/hooks/useDarkMode';
-
+import { getAllCurrenciesOptions } from '@/constants/currencies';
 import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
-import { getAllCurrenciesOptions } from '@/constants/currencies';
+import { useIsDarkMode } from '@/hooks/useDarkMode';
 
 
 /**
  * Setup organization form.
  */
-export default function SetupOrganizationForm({ isSubmitting, values }) {
-  const FiscalYear = getFiscalYear();
-  const Languages = getLanguages();
-  const currencies = getAllCurrenciesOptions();
+export function SetupOrganizationForm({
+  isSubmitting,
+}: FormikProps<SetupOrganizationFormValues>) {
   const isDarkMode = useIsDarkMode();
 
   return (
@@ -41,101 +36,7 @@ export default function SetupOrganizationForm({ isSubmitting, values }) {
       >
         <T id={'organization_details'} />
       </x.h3>
-      {/* ---------- Organization name ----------  */}
-      <FFormGroup
-        name={'name'}
-        label={<T id={'legal_organization_name'} />}
-        fastField
-      >
-        <FInputGroup name={'name'} large fastField />
-      </FFormGroup>
-
-      {/* ---------- Location ---------- */}
-      <FFormGroup
-        name={'location'}
-        label={<T id={'business_location'} />}
-        fastField={true}
-      >
-        <FCountrySelect
-          name={'location'}
-          valueAccessor={'countryCode'}
-          placeholder={<T id={'select_business_location'} />}
-          buttonProps={{ large: true }}
-          fastField
-        />
-      </FFormGroup>
-
-      <Row>
-        <Col xs={6}>
-          {/* ----------  Base currency ----------  */}
-          <FFormGroup
-            name={'baseCurrency'}
-            label={<T id={'base_currency'} />}
-            fastField={true}
-          >
-            <FSelect
-              name={'baseCurrency'}
-              items={currencies}
-              popoverProps={{ minimal: true }}
-              valueAccessor={'key'}
-              textAccessor={'name'}
-              placeholder={<T id={'select_base_currency'} />}
-              buttonProps={{ large: true }}
-              fastField
-            />
-          </FFormGroup>
-        </Col>
-
-        {/* ---------- Language ---------- */}
-        <Col xs={6}>
-          <FFormGroup name={'language'} label={<T id={'language'} />} fastField>
-            <FSelect
-              name={'language'}
-              items={Languages}
-              valueAccessor={'value'}
-              textAccessor={'name'}
-              placeholder={<T id={'select_language'} />}
-              popoverProps={{ minimal: true }}
-              buttonProps={{ large: true }}
-              fastField
-            />
-          </FFormGroup>
-        </Col>
-      </Row>
-
-      {/* --------- Fiscal Year ----------- */}
-      <FFormGroup
-        name={'fiscalYear'}
-        label={<T id={'fiscal_year'} />}
-        fastField
-      >
-        <FSelect
-          name={'fiscalYear'}
-          items={FiscalYear}
-          valueAccessor={'key'}
-          textAccessor={'name'}
-          placeholder={<T id={'select_fiscal_year'} />}
-          popoverProps={{ minimal: true }}
-          buttonProps={{ large: true }}
-          fastField
-        />
-      </FFormGroup>
-
-      {/* ----------  Time zone ----------  */}
-      <FFormGroup name={'timezone'} label={<T id={'time_zone'} />}>
-        <FTimezoneSelect
-          name={'timezone'}
-          valueDisplayFormat="composite"
-          showLocalTimezone={true}
-          placeholder={<T id={'select_time_zone'} />}
-          popoverProps={{ minimal: true }}
-          buttonProps={{
-            alignText: 'left',
-            fill: true,
-            large: true,
-          }}
-        />
-      </FFormGroup>
+      <SetupOrganizationFields />
 
       <x.p
         fontSize={14}
@@ -159,5 +60,107 @@ export default function SetupOrganizationForm({ isSubmitting, values }) {
         </Button>
       </x.div>
     </Form>
+  );
+}
+
+export function SetupOrganizationFields() {
+  const fiscalYears = getFiscalYear();
+  const languages = getLanguages();
+  const currencies = getAllCurrenciesOptions();
+
+  return (
+    <>
+      {/* ---------- Organization name ----------  */}
+      <FFormGroup
+        name={'name'}
+        label={intl.get('legal_organization_name')}
+        fastField
+      >
+        <FInputGroup name={'name'} large fastField />
+      </FFormGroup>
+
+      {/* ---------- Location ---------- */}
+      <FFormGroup
+        name={'location'}
+        label={intl.get('business_location')}
+        fastField
+      >
+        <FCountrySelect
+          name={'location'}
+          valueAccessor={'countryCode'}
+          placeholder={<T id={'select_business_location'} />}
+          buttonProps={{ large: true }}
+          fastField
+        />
+      </FFormGroup>
+
+      <Row>
+        <Col xs={6}>
+          {/* ----------  Base currency ----------  */}
+          <FFormGroup
+            name={'baseCurrency'}
+            label={intl.get('base_currency')}
+            fastField
+          >
+            <FSelect
+              name={'baseCurrency'}
+              items={currencies}
+              popoverProps={{ minimal: true }}
+              valueAccessor={'key'}
+              textAccessor={'name'}
+              placeholder={<T id={'select_base_currency'} />}
+              buttonProps={{ large: true }}
+              fastField
+            />
+          </FFormGroup>
+        </Col>
+
+        {/* ---------- Language ---------- */}
+        <Col xs={6}>
+          <FFormGroup name={'language'} label={intl.get('language')} fastField>
+            <FSelect
+              name={'language'}
+              items={languages}
+              valueAccessor={'value'}
+              textAccessor={'name'}
+              placeholder={<T id={'select_language'} />}
+              popoverProps={{ minimal: true }}
+              buttonProps={{ large: true }}
+              fastField
+            />
+          </FFormGroup>
+        </Col>
+      </Row>
+
+      {/* --------- Fiscal Year ----------- */}
+      <FFormGroup name={'fiscalYear'} label={intl.get('fiscal_year')} fastField>
+        <FSelect
+          name={'fiscalYear'}
+          items={fiscalYears}
+          valueAccessor={'key'}
+          textAccessor={'name'}
+          placeholder={<T id={'select_fiscal_year'} />}
+          popoverProps={{ minimal: true }}
+          buttonProps={{ large: true }}
+          fastField
+        />
+      </FFormGroup>
+
+      {/* ----------  Time zone ----------  */}
+      <FFormGroup name={'timezone'} label={intl.get('time_zone')}>
+        <FTimezoneSelect
+          name={'timezone'}
+          valueDisplayFormat="composite"
+          showLocalTimezone={true}
+          placeholder={intl.get('select_time_zone')}
+          popoverProps={{ minimal: true }}
+          buttonProps={{
+            alignText: 'left',
+            fill: true,
+            large: true,
+          }}
+        />
+      </FFormGroup>
+    </>
   );
 }

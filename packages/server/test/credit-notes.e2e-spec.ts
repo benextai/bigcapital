@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request = require('supertest');
 import { app, AuthorizationHeader, orgainzationId } from './init-app-test';
 import { faker } from '@faker-js/faker';
 
@@ -25,11 +25,21 @@ const requestCreditNote = () => ({
 
 describe('Credit Notes (e2e)', () => {
   beforeAll(async () => {
+    await request(app.getHttpServer())
+      .put('/transactions-locking/cancel-lock')
+      .set('organization-id', orgainzationId)
+      .set('Authorization', AuthorizationHeader)
+      .send({ reason: 'Cancel lock for e2e test' });
+
     const customer = await request(app.getHttpServer())
       .post('/customers')
       .set('organization-id', orgainzationId)
       .set('Authorization', AuthorizationHeader)
-      .send({ displayName: 'Test Customer' });
+      .send({
+        displayName: 'Test Customer',
+        customerType: 'business',
+        currencyCode: 'USD',
+      });
 
     customerId = customer.body.id;
 
@@ -38,7 +48,8 @@ describe('Credit Notes (e2e)', () => {
       .set('organization-id', orgainzationId)
       .set('Authorization', AuthorizationHeader)
       .send({
-        name: faker.commerce.productName(),
+        name: `${faker.commerce.productName()} ${Date.now()}-${faker.string.alphanumeric({ length: 4 })}`,
+        type: 'service',
         sellable: true,
         purchasable: true,
         sellAccountId: 1026,
@@ -56,6 +67,35 @@ describe('Credit Notes (e2e)', () => {
       .set('Authorization', AuthorizationHeader)
       .send(requestCreditNote())
       .expect(201);
+  });
+
+  it('/credit-notes (POST) with a description-only line', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/credit-notes')
+      .set('organization-id', orgainzationId)
+      .set('Authorization', AuthorizationHeader)
+      .send({
+        ...requestCreditNote(),
+        entries: [
+          {
+            index: 1,
+            description: 'Consulting services',
+            quantity: 1,
+            rate: 1000,
+            sellAccountId: 1026,
+          },
+        ],
+      })
+      .expect(201);
+
+    const creditNote = await request(app.getHttpServer())
+      .get(`/credit-notes/${response.body.id}`)
+      .set('organization-id', orgainzationId)
+      .set('Authorization', AuthorizationHeader)
+      .expect(200);
+
+    expect(creditNote.body.entries[0].item_id).toBeNull();
+    expect(creditNote.body.entries[0].sell_account_id).toBe(1026);
   });
 
   it('/credit-notes/:id (DELETE)', async () => {

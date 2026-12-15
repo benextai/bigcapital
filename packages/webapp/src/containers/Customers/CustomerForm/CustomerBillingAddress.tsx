@@ -1,7 +1,5 @@
-// @ts-nocheck
-import React from 'react';
+import intl from 'react-intl-universal';
 import {
-  FormattedMessage as T,
   FFormGroup,
   FInputGroup,
   FCountrySelect,
@@ -17,51 +15,67 @@ export function CustomerBillingAddress() {
     <SettingsGrid>
       <div>
         <FFormGroup
-          name={'billing_address_country'}
-          label={<T id={'country'} />}
+          name={'billingAddressCountry'}
+          label={intl.get('country')}
           fill
         >
-          <FCountrySelect name={'billing_address_country'} />
+          <FCountrySelect name={'billingAddressCountry'} />
         </FFormGroup>
       </div>
 
       <div>
         <FFormGroup
-          name={'billing_address_city'}
-          label={<T id={'city_town'} />}
+          name={'billingAddressCity'}
+          label={intl.get('city_town')}
           fill
         >
-          <FInputGroup name={'billing_address_city'} fill />
+          <FInputGroup name={'billingAddressCity'} fill />
         </FFormGroup>
       </div>
 
       <SettingsFull>
         <FFormGroup
-          name={'billing_address1'}
-          label={<T id={'address_line_1'} />}
+          name={'billingAddress1'}
+          label={intl.get('address_line_1')}
           fill
         >
-          <FTextArea name={'billing_address1'} fill />
+          <FTextArea name={'billingAddress1'} fill />
         </FFormGroup>
       </SettingsFull>
 
       <SettingsFull>
         <FFormGroup
-          name={'billing_address2'}
-          label={<T id={'address_line_2'} />}
+          name={'billingAddress2'}
+          label={intl.get('address_line_2')}
           fill
         >
-          <FTextArea name={'billing_address2'} fill />
+          <FTextArea name={'billingAddress2'} fill />
         </FFormGroup>
       </SettingsFull>
 
       <div>
+        <FFormGroup name={'billingAddressState'} label={intl.get('state')} fill>
+          <FInputGroup name={'billingAddressState'} fill />
+        </FFormGroup>
+      </div>
+
+      <div>
         <FFormGroup
-          name={'billing_address_phone'}
-          label={<T id={'phone'} />}
+          name={'billingAddressPostcode'}
+          label={intl.get('zip_code')}
           fill
         >
-          <FInputGroup name={'billing_address_phone'} fill />
+          <FInputGroup name={'billingAddressPostcode'} fill />
+        </FFormGroup>
+      </div>
+
+      <div>
+        <FFormGroup
+          name={'billingAddressPhone'}
+          label={intl.get('phone')}
+          fill
+        >
+          <FInputGroup name={'billingAddressPhone'} fill />
         </FFormGroup>
       </div>
     </SettingsGrid>

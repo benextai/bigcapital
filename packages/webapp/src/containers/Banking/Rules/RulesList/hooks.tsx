@@ -1,9 +1,19 @@
-// @ts-nocheck
+import { Classes, Intent, Tag } from '@blueprintjs/core';
+import { createColumnHelper } from '@tanstack/react-table';
 import { useMemo } from 'react';
-import { Intent, Tag } from '@blueprintjs/core';
+import type { BankRuleResponse } from '@bigcapital/sdk-ts';
+import type { BP_TableFeatures } from '@bigcapitalhq/blueprintjs-react-table';
 
-const applyToTypeAccessor = (rule) => {
-  return rule.apply_if_transaction_type === 'deposit' ? (
+export type BankRuleTableRow = BankRuleResponse & {
+  // Runtime-only fields injected by the server-side bank rules transformer
+  // (not part of the generated SDK schema).
+  conditionsFormatted: string;
+  assignCategoryFormatted: string;
+  assignAccountName: string;
+};
+
+const applyToTypeAccessor = (rule: BankRuleTableRow) => {
+  return rule.applyIfTransactionType === 'deposit' ? (
     <Tag round intent={Intent.SUCCESS}>
       Deposits
     </Tag>
@@ -14,42 +24,58 @@ const applyToTypeAccessor = (rule) => {
   );
 };
 
-const conditionsAccessor = (rule) => (
-  <span style={{ fontSize: 12 }}>
-    {rule.conditions_formatted}
+const conditionsAccessor = (rule: BankRuleTableRow) => (
+  <span className={Classes.TEXT_MUTED} style={{ fontSize: 12 }}>
+    {rule.conditionsFormatted}
   </span>
 );
 
-const applyToAccessor = (rule) => (
+const applyToAccessor = (rule: BankRuleTableRow) => (
   <Tag intent={Intent.NONE} minimal>
-    {rule.assign_account_name}
+    {rule.assignAccountName}
   </Tag>
 );
 
+const categorizeAsAccessor = (rule: BankRuleTableRow) => (
+  <span className={Classes.TEXT_MUTED}>{rule.assignCategoryFormatted}</span>
+);
+
+const column = createColumnHelper<BP_TableFeatures, BankRuleTableRow>();
+
 export const useBankRulesTableColumns = () => {
   return useMemo(
-    () => [
-      {
-        Header: 'Apply to',
-        accessor: applyToTypeAccessor,
-      },
-      {
-        Header: 'Rule Name',
-        accessor: 'name',
-      },
-      {
-        Header: 'Categorize As',
-        accessor: 'assign_category_formatted',
-      },
-      {
-        Header: 'Apply To',
-        accessor: applyToAccessor,
-      },
-      {
-        Header: 'Conditions',
-        accessor: conditionsAccessor,
-      },
-    ],
+    () =>
+      column.columns([
+        column.accessor('applyIfTransactionType', {
+          id: 'applyToType',
+          header: 'Apply to',
+          size: 150,
+          cell: ({ row }) => applyToTypeAccessor(row.original),
+        }),
+        column.accessor('name', {
+          id: 'name',
+          header: 'Rule Name',
+          size: 240,
+        }),
+        column.accessor('assignCategoryFormatted', {
+          id: 'assignCategory',
+          header: 'Categorize As',
+          size: 250,
+          cell: ({ row }) => categorizeAsAccessor(row.original),
+        }),
+        column.accessor('assignAccountName', {
+          id: 'assignAccount',
+          header: 'Apply To',
+          size: 250,
+          cell: ({ row }) => applyToAccessor(row.original),
+        }),
+        column.accessor('conditionsFormatted', {
+          id: 'conditions',
+          header: 'Conditions',
+          size: 320,
+          cell: ({ row }) => conditionsAccessor(row.original),
+        }),
+      ]),
     [],
   );
 };

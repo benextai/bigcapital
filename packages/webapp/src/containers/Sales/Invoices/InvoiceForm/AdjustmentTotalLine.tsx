@@ -1,16 +1,20 @@
-// @ts-nocheck
 import { css } from '@emotion/css';
 import { x } from '@xstyled/emotion';
 import clsx from 'classnames';
-import {
-  FFormGroup,
-  FInputGroup,
-  TotalLinePrimitive,
-} from '@/components';
+import type { CSSProperties } from 'react';
+import { FFormGroup, FInputGroup, TotalLinePrimitive } from '@/components';
+import { NS } from '@/constants/classes';
 import { useIsDarkMode } from '@/hooks/useDarkMode';
 
+const borderColorStyle = (isDarkMode: boolean): CSSProperties =>
+  ({
+    '--x-border-bottom-color': isDarkMode
+      ? 'rgba(255, 255, 255, 0.1)'
+      : 'rgb(210, 221, 226)',
+  }) as CSSProperties;
+
 const inputGroupCss = css`
-  & .bp4-input {
+  & .${NS}-input {
     max-width: 110px;
     padding-left: 8px;
   }
@@ -20,7 +24,7 @@ const formGroupCss = css`
 `;
 
 interface AdjustmentTotalLineProps {
-  adjustmentAmount: number;
+  adjustmentAmount: string | number;
 }
 
 export function AdjustmentTotalLine({
@@ -34,11 +38,7 @@ export function AdjustmentTotalLine({
         display={'table-cell'}
         padding={'8px'}
         borderBottom={'1px solid var(--x-border-bottom-color)'}
-        style={{
-          '--x-border-bottom-color': isDarkMode
-            ? 'rgba(255, 255, 255, 0.1)'
-            : 'rgb(210, 221, 226)',
-        }}
+        style={borderColorStyle(isDarkMode)}
       >
         <x.div
           display={'flex'}
@@ -59,7 +59,7 @@ export function AdjustmentTotalLine({
               className={clsx(
                 inputGroupCss,
                 css`
-                  & .bp4-input {
+                  & .${NS}-input {
                     border-style: dashed;
                   }
                 `,
@@ -74,11 +74,7 @@ export function AdjustmentTotalLine({
         textAlign={'right'}
         padding={'8px'}
         borderBottom={'1px solid var(--x-border-bottom-color)'}
-        style={{
-          '--x-border-bottom-color': isDarkMode
-            ? 'rgba(255, 255, 255, 0.1)'
-            : 'rgb(210, 221, 226)',
-        }}
+        style={borderColorStyle(isDarkMode)}
       >
         {adjustmentAmount}
       </x.div>

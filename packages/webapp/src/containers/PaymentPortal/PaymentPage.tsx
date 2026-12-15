@@ -1,9 +1,10 @@
 import { Text, Classes, Button, Intent, ButtonProps } from '@blueprintjs/core';
-import clsx from 'classnames';
 import { css } from '@emotion/css';
+import clsx from 'classnames';
 import { lighten } from 'polished';
-import { Box, Group, Stack } from '@/components';
 import styles from './PaymentPortal.module.scss';
+import { Box, Group, Stack } from '@/components';
+import { NS } from '@/constants/classes';
 
 export interface PaymentPageProps {
   // # Company name
@@ -60,7 +61,7 @@ export interface PaymentPageProps {
   // # Copyright
   copyrightText?: string;
 
-  classNames?: Record<string, string>
+  classNames?: Record<string, string>;
 }
 
 export function InvoicePaymentPage({
@@ -219,7 +220,7 @@ export function InvoicePaymentPage({
                 styles.footerButton,
                 styles.buyButton,
                 css`
-                  &.bp4-intent-primary {
+                  &.${NS}-intent-primary {
                     background-color: ${primaryColor};
 
                     &:hover,

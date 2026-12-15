@@ -50,10 +50,10 @@ export class ImportFileProcess {
     // Read the imported file and parse the given buffer to get columns
     // and sheet data in json format.
     const buffer = await readImportFile(importFile.filename);
-    const [sheetData, sheetColumns] = parseSheetData(buffer);
+    const [sheetData, sheetColumns, date1904] = parseSheetData(buffer);
 
     const resource = importFile.resource;
-    const resourceFields = this.resource.getResourceFields2(resource);
+    const resourceFields = await this.resource.getResourceFields2(resource);
 
     // Runs the importing operation with ability to return errors that will happen.
     const [successedImport, failedImport, allData] =
@@ -64,6 +64,7 @@ export class ImportFileProcess {
           resourceFields,
           sheetData,
           trx,
+          date1904,
         );
         const [successedImport, failedImport] = await this.importCommon.import(
           importFile,

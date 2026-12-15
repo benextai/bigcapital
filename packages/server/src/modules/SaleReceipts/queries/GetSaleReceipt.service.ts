@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SaleReceiptTransformer } from './SaleReceiptTransformer';
-import { SaleReceiptValidators } from '../commands/SaleReceiptValidators.service';
 import { SaleReceipt } from '../models/SaleReceipt';
 import { TransformerInjectable } from '@/modules/Transformer/TransformerInjectable.service';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
@@ -22,7 +21,7 @@ export class GetSaleReceipt {
     const saleReceipt = await this.saleReceiptModel()
       .query()
       .findById(saleReceiptId)
-      .withGraphFetched('entries.item')
+      .withGraphFetched('entries.[item, batch, batches.batch]')
       .withGraphFetched('customer')
       .withGraphFetched('depositAccount')
       .withGraphFetched('branch')

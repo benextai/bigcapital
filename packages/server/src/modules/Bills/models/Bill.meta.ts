@@ -1,4 +1,4 @@
-import { Features } from "@/common/types/Features";
+import { Features } from '@/common/types/Features';
 
 export const BillMeta = {
   defaultFilterField: 'vendor',
@@ -233,8 +233,15 @@ export const BillMeta = {
           fieldType: 'relation',
           relationModel: 'Item',
           relationImportMatch: ['name', 'code'],
-          required: true,
+          required: false,
           importHint: 'bill.field.item_hint',
+        },
+        costAccountId: {
+          name: 'item.field.cost_account',
+          fieldType: 'relation',
+          relationModel: 'Account',
+          relationImportMatch: ['name', 'code'],
+          importHint: 'account.field.account_hint',
         },
         rate: {
           name: 'bill.field.rate',

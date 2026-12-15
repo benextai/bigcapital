@@ -1,5 +1,30 @@
 import { Knex } from 'knex';
 import { InventoryTransaction } from '../models/InventoryTransaction';
+import { IItemEntryTransactionType } from '../../TransactionItemEntry/ItemEntry.types';
+
+export interface IInventoryTransactionItemEntry {
+  id?: number;
+  itemId: number;
+  quantity: number;
+  rate: number;
+  costAccountId?: number;
+  warehouseId?: number;
+  batchId?: number;
+  batches?: Array<{ batchId: number; quantity: number }>;
+  description?: string;
+}
+
+export interface IInventoryTransactionFromItemsEntries {
+  transactionId: number;
+  transactionType: IItemEntryTransactionType;
+  transactionNumber?: string;
+  exchangeRate: number;
+  date: Date | string;
+  direction: TInventoryTransactionDirection;
+  entries: IInventoryTransactionItemEntry[];
+  createdAt: Date;
+  warehouseId?: number;
+}
 
 export const ComputeItemCostQueue = 'ComputeItemCostQueue';
 export const ComputeItemCostQueueJob = 'ComputeItemCostQueueJob';
@@ -31,6 +56,39 @@ export interface IInventoryTransactionMeta {
   description: string;
 }
 
+export interface IInventoryTransaction {
+  itemId: number;
+  quantity: number | null;
+  rate: number;
+  transactionType: IItemEntryTransactionType;
+  transactionId: number;
+  direction: TInventoryTransactionDirection;
+  date: Date | string;
+  entryId: number;
+  costAccountId?: number;
+  createdAt: Date;
+  warehouseId?: number | null;
+  batchId?: number | null;
+  meta: IInventoryTransactionMeta;
+}
+
+export interface IInventoryTransactionRecord {
+  date?: Date | string;
+  direction?: TInventoryTransactionDirection;
+  itemId?: number;
+  quantity?: number | null;
+  rate?: number;
+  transactionType?: string;
+  transactionId?: number;
+  costAccountId?: number;
+  entryId?: number;
+  createdAt?: Date;
+  warehouseId?: number;
+  batchId?: number;
+  branchId?: number | null;
+  meta?: IInventoryTransactionMeta;
+}
+
 export interface IInventoryCostLotAggregated {
   cost: number;
   quantity: number;
@@ -39,6 +97,14 @@ export interface IInventoryCostLotAggregated {
 export interface IItemsQuantityChanges {
   itemId: number;
   balanceChange: number;
+}
+
+export interface IInventoryStockShortage {
+  itemId: number;
+  itemName: string;
+  availableQuantity: number;
+  requestedQuantity: number;
+  warehouseId?: number;
 }
 
 export interface IInventoryTransactionsCreatedPayload {

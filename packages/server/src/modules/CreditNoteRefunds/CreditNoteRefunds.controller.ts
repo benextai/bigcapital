@@ -1,3 +1,8 @@
+import type { Knex } from 'knex';
+import {
+  Idempotent,
+  IdempotencyTransaction,
+} from '@/modules/Idempotency/Idempotency.decorator';
 import {
   ApiExtraModels,
   ApiOperation,
@@ -14,7 +19,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ICreditNoteRefundDTO } from '../CreditNotes/types/CreditNotes.types';
+
 import { CreditNotesRefundsApplication } from './CreditNotesRefundsApplication.service';
 import { RefundCreditNote } from './models/RefundCreditNote';
 import { CreditNoteRefundDto } from './dto/CreditNoteRefund.dto';
@@ -55,7 +60,9 @@ export class CreditNoteRefundsController {
 
   @Get('refunds/:refundCreditId')
   @RequirePermission(CreditNoteAction.View, AbilitySubject.CreditNote)
-  @ApiOperation({ summary: 'Retrieve a refund transaction for the given credit note.' })
+  @ApiOperation({
+    summary: 'Retrieve a refund transaction for the given credit note.',
+  })
   @ApiResponse({
     status: 200,
     description: 'Refund credit note transaction retrieved successfully.',
@@ -78,15 +85,19 @@ export class CreditNoteRefundsController {
    * @returns {Promise<RefundCreditNote>}
    */
   @Post(':creditNoteId/refunds')
+  @Idempotent()
   @RequirePermission(CreditNoteAction.Refund, AbilitySubject.CreditNote)
   @ApiOperation({ summary: 'Create a refund for the given credit note.' })
+  @ApiResponse({ status: 201 })
   createRefundCreditNote(
     @Param('creditNoteId') creditNoteId: number,
     @Body() creditNoteDTO: CreditNoteRefundDto,
+    @IdempotencyTransaction() trx?: Knex.Transaction,
   ): Promise<RefundCreditNote> {
     return this.creditNotesRefundsApplication.createRefundCreditNote(
       creditNoteId,
       creditNoteDTO,
+      trx,
     );
   }
 

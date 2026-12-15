@@ -1,28 +1,36 @@
-// @ts-nocheck
-import React from 'react';
-import { NavbarGroup, NavbarDivider, Button, Classes } from '@blueprintjs/core';
+import {
+  Alignment,
+  NavbarGroup,
+  NavbarDivider,
+  Button,
+  Classes,
+} from '@blueprintjs/core';
+import * as FF from 'fp-ts/function';
+import { useHistory } from 'react-router-dom';
+import { useTaxRatesLandingContext } from './TaxRatesLandingProvider';
 import {
   DashboardActionsBar,
+  DashboardSearchButton,
   FormattedMessage as T,
   Can,
   Icon,
 } from '@/components';
 import { AbilitySubject, TaxRateAction } from '@/constants/abilityOption';
-
-import { withDialogActions } from '@/containers/Dialog/withDialogActions';
-
 import { DialogsName } from '@/constants/dialogs';
-import { compose } from '@/utils';
-import { useHistory } from 'react-router-dom';
+import {
+  withDialogActions,
+  WithDialogActionsProps,
+} from '@/containers/Dialog/withDialogActions';
 
 /**
  * Tax rates actions bar.
  */
 function TaxRatesActionsBar({
-  // #withDialogActions
   openDialog,
-}) {
+}: Pick<WithDialogActionsProps, 'openDialog'>) {
   const history = useHistory();
+  const { searchKeyword, setSearchKeyword, isTaxRatesFetching } =
+    useTaxRatesLandingContext();
 
   // Handle `new item` button click.
   const onClickNewItem = () => {
@@ -63,8 +71,18 @@ function TaxRatesActionsBar({
           onClick={handleExportBtnClick}
         />
       </NavbarGroup>
+      <NavbarGroup align={Alignment.RIGHT}>
+        <DashboardSearchButton
+          value={searchKeyword}
+          onChange={setSearchKeyword}
+          isLoading={isTaxRatesFetching}
+        />
+      </NavbarGroup>
     </DashboardActionsBar>
   );
 }
 
-export default compose(withDialogActions)(TaxRatesActionsBar);
+export const TaxRatesLandingActionsBar = FF.pipe(
+  TaxRatesActionsBar,
+  withDialogActions,
+);

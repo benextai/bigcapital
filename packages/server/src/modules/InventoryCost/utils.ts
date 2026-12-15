@@ -1,8 +1,11 @@
-// @ts-nocheck
 import { chain } from 'lodash';
-import { pick } from 'lodash';
+import { flatMap, pick } from 'lodash';
 import { IItemEntryTransactionType } from '../TransactionItemEntry/ItemEntry.types';
-import { TInventoryTransactionDirection } from './types/InventoryCost.types';
+import {
+  TInventoryTransactionDirection,
+  IInventoryTransaction,
+  IInventoryTransactionItemEntry,
+} from './types/InventoryCost.types';
 
 /**
  * Grpups by transaction type and id the inventory transactions.
@@ -28,30 +31,47 @@ export function transformItemEntriesToInventory(transaction: {
 
   exchangeRate?: number;
 
-  warehouseId: number | null;
+  warehouseId?: number | null;
 
   date: Date | string;
   direction: TInventoryTransactionDirection;
-  entries: IItemEntry[];
+  entries: IInventoryTransactionItemEntry[];
   createdAt: Date;
 }): IInventoryTransaction[] {
   const exchangeRate = transaction.exchangeRate || 1;
 
-  return transaction.entries.map((entry: IItemEntry) => ({
-    ...pick(entry, ['itemId', 'quantity']),
-    rate: entry.rate * exchangeRate,
-    transactionType: transaction.transactionType,
-    transactionId: transaction.transactionId,
-    direction: transaction.direction,
-    date: transaction.date,
-    entryId: entry.id,
-    createdAt: transaction.createdAt,
-    costAccountId: entry.costAccountId,
+  return flatMap(
+    transaction.entries,
+    (entry: IInventoryTransactionItemEntry) => {
+      const allocations =
+        entry.batches?.length > 0
+          ? entry.batches
+          : [
+              {
+                batchId: entry.batchId ?? null,
+                quantity: entry.quantity,
+              },
+            ];
 
-    warehouseId: entry.warehouseId || transaction.warehouseId,
-    meta: {
-      transactionNumber: transaction.transactionNumber,
-      description: entry.description,
+      return allocations.map((allocation) => ({
+        ...pick(entry, ['itemId']),
+        quantity: allocation.quantity,
+        rate: entry.rate * exchangeRate,
+        transactionType: transaction.transactionType,
+        transactionId: transaction.transactionId,
+        direction: transaction.direction,
+        date: transaction.date,
+        entryId: entry.id,
+        createdAt: transaction.createdAt,
+        costAccountId: entry.costAccountId,
+
+        warehouseId: entry.warehouseId || transaction.warehouseId,
+        batchId: allocation.batchId ?? entry.batchId,
+        meta: {
+          transactionNumber: transaction.transactionNumber,
+          description: entry.description,
+        },
+      }));
     },
-  }));
+  );
 }

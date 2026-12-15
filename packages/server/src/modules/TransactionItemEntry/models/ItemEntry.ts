@@ -1,6 +1,5 @@
 import { DiscountType } from '@/common/types/Discount';
 import { BaseModel } from '@/models/Model';
-import { BillLandedCostEntry } from '@/modules/BillLandedCosts/models/BillLandedCostEntry';
 import { Item } from '@/modules/Items/models/Item';
 import {
   getExlusiveTaxAmount,
@@ -13,7 +12,7 @@ export class ItemEntry extends BaseModel {
   public referenceId: string;
 
   public index: number;
-  public itemId: number;
+  public itemId: number | null;
   public description: string;
 
   public sellAccountId: number;
@@ -36,9 +35,9 @@ export class ItemEntry extends BaseModel {
   public taxRateId: number;
 
   public warehouseId: number;
+  public batchId: number | null;
 
   item: Item;
-  allocatedCostEntries: BillLandedCostEntry[];
 
   /**
    * Table name.
@@ -171,10 +170,14 @@ export class ItemEntry extends BaseModel {
   }
 
   static calcAmount(itemEntry) {
-    const { discount, quantity, rate } = itemEntry;
+    const { discount, discountType, quantity, rate } = itemEntry;
     const total = quantity * rate;
 
-    return discount ? total - total * discount * 0.01 : total;
+    if (!discount) return total;
+
+    return discountType === DiscountType.Amount
+      ? total - discount
+      : total - total * discount * 0.01;
   }
 
   /**
@@ -183,13 +186,12 @@ export class ItemEntry extends BaseModel {
   static get relationMappings() {
     const { Item } = require('../../Items/models/Item');
     const { SaleInvoice } = require('../../SaleInvoices/models/SaleInvoice');
-    const {
-      BillLandedCostEntry,
-    } = require('../../BillLandedCosts/models/BillLandedCostEntry');
     const { Bill } = require('../../Bills/models/Bill');
     const { SaleReceipt } = require('../../SaleReceipts/models/SaleReceipt');
     const { SaleEstimate } = require('../../SaleEstimates/models/SaleEstimate');
     const { TaxRateModel } = require('../../TaxRates/models/TaxRate.model');
+    const { Batch } = require('../../EE/Batches/models/Batch');
+    const { ItemEntryBatch } = require('./ItemEntryBatch');
     // const { Expense } = require('../../Expenses/models/Expense.model');
     // const ProjectTask = require('models/Task');
 
@@ -202,12 +204,25 @@ export class ItemEntry extends BaseModel {
           to: 'items.id',
         },
       },
-      allocatedCostEntries: {
-        relation: Model.HasManyRelation,
-        modelClass: BillLandedCostEntry,
+
+      batch: {
+        relation: Model.BelongsToOneRelation,
+        modelClass: Batch,
         join: {
-          from: 'items_entries.referenceId',
-          to: 'bill_located_cost_entries.entryId',
+          from: 'items_entries.batchId',
+          to: 'batches.id',
+        },
+      },
+
+      /**
+       * The batch allocations of the item entry.
+       */
+      batches: {
+        relation: Model.HasManyRelation,
+        modelClass: ItemEntryBatch,
+        join: {
+          from: 'items_entries.id',
+          to: 'items_entries_batches.entryId',
         },
       },
 

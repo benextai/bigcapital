@@ -1,7 +1,15 @@
-// @ts-nocheck
+import { useFormikContext } from 'formik';
 import React from 'react';
 import styled from 'styled-components';
-import { useFormikContext } from 'formik';
+import { AdjustmentTotalLine } from '../../Invoices/InvoiceForm/AdjustmentTotalLine';
+import { DiscountTotalLine } from '../../Invoices/InvoiceForm/DiscountTotalLine';
+import {
+  useCreditNoteAdjustmentFormatted,
+  useCreditNoteDiscountAmountFormatted,
+  useCreditNoteSubtotalFormatted,
+  useCreditNoteTotalFormatted,
+} from './utils';
+import type { CreditNoteFormValues } from './utils';
 import {
   T,
   TotalLines,
@@ -9,19 +17,12 @@ import {
   TotalLineBorderStyle,
   TotalLineTextStyle,
 } from '@/components';
-import {
-  useCreditNoteAdjustmentFormatted,
-  useCreditNoteDiscountAmountFormatted,
-  useCreditNoteSubtotalFormatted,
-  useCreditNoteTotalFormatted,
-} from './utils';
-import { DiscountTotalLine } from '../../Invoices/InvoiceForm/DiscountTotalLine';
-import { AdjustmentTotalLine } from '../../Invoices/InvoiceForm/AdjustmentTotalLine';
+import { NS } from '@/constants/classes';
 
 export function CreditNoteFormFooterRight() {
   const {
-    values: { currency_code },
-  } = useFormikContext();
+    values: { currencyCode },
+  } = useFormikContext<CreditNoteFormValues>();
 
   const subtotalFormatted = useCreditNoteSubtotalFormatted();
   const totalFormatted = useCreditNoteTotalFormatted();
@@ -33,10 +34,10 @@ export function CreditNoteFormFooterRight() {
       <TotalLine
         title={<T id={'credit_note.label_subtotal'} />}
         value={subtotalFormatted}
-        borderStyle={TotalLineBorderStyle.BorderBottom}
+        borderStyle={TotalLineBorderStyle.SingleDark}
       />
       <DiscountTotalLine
-        currencyCode={currency_code}
+        currencyCode={currencyCode}
         discountAmount={discountAmount}
       />
       <AdjustmentTotalLine adjustmentAmount={adjustmentAmount} />
@@ -52,7 +53,7 @@ export function CreditNoteFormFooterRight() {
 const CreditNoteTotalLines = styled(TotalLines)`
   --x-color-text: #555555;
 
-  .bp4-dark & {
+  .${NS}-dark & {
     --x-color-text: var(--color-light-gray4);
   }
   width: 100%;

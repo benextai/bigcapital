@@ -1,5 +1,5 @@
-import { BaseModel } from '@/models/Model';
 import { Model } from 'objection';
+import type { QueryBuilder } from 'objection';
 import { BankRuleCondition } from './BankRuleCondition';
 import { BankRuleAssignCategory, BankRuleConditionType } from '../types';
 import { TenantBaseModel } from '@/modules/System/models/TenantBaseModel';
@@ -40,6 +40,20 @@ export class BankRule extends TenantBaseModel {
    */
   static get virtualAttributes() {
     return [];
+  }
+
+  static get modifiers() {
+    return {
+      inPriorityOrder(query: QueryBuilder<BankRule>) {
+        // Preserve the matching precedence of legacy rules with tied priorities.
+        query
+          .orderByRaw('coalesce(??, 0), ?? is null', [
+            'order',
+            'applyIfAccountId',
+          ])
+          .orderBy('id');
+      },
+    };
   }
 
   /**

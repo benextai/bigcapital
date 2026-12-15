@@ -1,12 +1,11 @@
-// @ts-nocheck
 import React from 'react';
 import intl from 'react-intl-universal';
 import styled from 'styled-components';
-import { FFormGroup, FEditableText, FormattedMessage as T } from '@/components';
+import { FFormGroup, FEditableText } from '@/components';
+import { NS } from '@/constants/classes';
 
 /**
  * Payment made form footer left-side.
- * @returns {JSX.Element}
  */
 export function PaymentMadeFormFooterLeft() {
   return (
@@ -14,7 +13,7 @@ export function PaymentMadeFormFooterLeft() {
       {/* --------- Internal Note--------- */}
       <InternalNoteFormGroup
         name={'statement'}
-        label={<T id={'payment_made.form.internal_note.label'} />}
+        label={intl.get('payment_made.form.internal_note.label')}
         fastField={true}
       >
         <FEditableText
@@ -29,14 +28,14 @@ export function PaymentMadeFormFooterLeft() {
 }
 
 const InternalNoteFormGroup = styled(FFormGroup)`
-  &.bp4-form-group {
+  &.${NS}-form-group {
     margin-bottom: 40px;
 
-    .bp4-label {
+    .${NS}-label {
       font-size: 12px;
       margin-bottom: 12px;
     }
-    .bp4-form-content {
+    .${NS}-form-content {
       margin-left: 10px;
     }
   }

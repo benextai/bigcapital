@@ -1,34 +1,82 @@
-import { useEffect, useRef } from 'react';
-import { useQueryClient } from 'react-query';
-import { io } from 'socket.io-client';
-import t from '@/hooks/query/types';
-import { AppToaster } from '@/components';
 import { Intent } from '@blueprintjs/core';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { io } from 'socket.io-client';
+import { AppToaster, FormattedMessage as T } from '@/components';
+import { workspacesKeys } from '@/ee/workspaces/hooks/query';
+import { AccountsQueryKeys } from '@/hooks/query/accounts';
+import { CashflowAccountsQueryKeys } from '@/hooks/query/cashflow-accounts';
+import { notificationsKeys } from '@/hooks/query/notifications';
+import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 
+/** Keeps dashboard notifications connected to the active workspace. */
 export function DashboardSockets() {
-  const socket = useRef<any>();
   const client = useQueryClient();
+  const token = useAuthToken();
+  const organizationId = useAuthOrganizationId();
 
   useEffect(() => {
-    socket.current = io('/', { path: '/socket' });
-  
-    socket.current.on('NEW_TRANSACTIONS_DATA', () => {
-      client.invalidateQueries(t.ACCOUNTS);
-      client.invalidateQueries(t.ACCOUNT_TRANSACTION);
-      client.invalidateQueries(t.CASH_FLOW_ACCOUNTS);
-      client.invalidateQueries(t.CASH_FLOW_TRANSACTIONS);
+    if (!token || !organizationId) {
+      return;
+    }
+    const socket = io('/', {
+      path: '/socket',
+      auth: { token, organizationId },
+    });
+    socket.on('NEW_TRANSACTIONS_DATA', () => {
+      client.invalidateQueries({ queryKey: [AccountsQueryKeys.ACCOUNTS] });
+      client.invalidateQueries({
+        queryKey: [AccountsQueryKeys.ACCOUNT_TRANSACTION],
+      });
+      client.invalidateQueries({
+        queryKey: [CashflowAccountsQueryKeys.CASH_FLOW_ACCOUNTS],
+      });
+      client.invalidateQueries({
+        queryKey: [CashflowAccountsQueryKeys.CASH_FLOW_TRANSACTIONS],
+      });
 
       AppToaster.show({
         message: 'The Plaid connected accounts have been updated.',
         intent: Intent.SUCCESS,
       });
     });
-    socket.current.on('SUBSCRIPTION_CHANGED', () => {
-      client.invalidateQueries('GetSubscriptions');
+
+    socket.on('SUBSCRIPTION_CHANGED', () => {
+      client.invalidateQueries({ queryKey: ['GetSubscriptions'] });
     });
+    socket.on('WORKSPACES_CHANGED', () => {
+      client.invalidateQueries({ queryKey: workspacesKeys.all() });
+      AppToaster.show({
+        message: <T id={'workspaces.workspace_ready_to_switch'} />,
+        intent: Intent.SUCCESS,
+      });
+    });
+
+    // Listen for real-time notifications
+    socket.on('NOTIFICATION', (notification: any) => {
+      // Invalidate notification queries to refresh counts and lists
+      client.invalidateQueries({ queryKey: notificationsKeys.all() });
+      client.invalidateQueries({ queryKey: notificationsKeys.unreadCount() });
+
+      // Show toast notification
+      AppToaster.show({
+        message: notification.title,
+        intent:
+          notification.type === 'error'
+            ? Intent.DANGER
+            : notification.type === 'warning'
+              ? Intent.WARNING
+              : notification.type === 'success'
+                ? Intent.SUCCESS
+                : Intent.PRIMARY,
+        timeout: 5000,
+      });
+    });
+
     return () => {
-      socket.current.removeAllListeners();
-      socket.current.close();
+      socket.removeAllListeners();
+      socket.close();
     };
-  }, []);
+  }, [client, token, organizationId]);
+  return null;
 }

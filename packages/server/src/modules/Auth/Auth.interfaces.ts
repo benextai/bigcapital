@@ -4,14 +4,13 @@ import { TenantModel } from '../System/models/TenantModel';
 import { AuthSignupDto } from './dtos/AuthSignup.dto';
 
 export interface JwtPayload {
+  /** The authenticated user's id. */
   sub: string;
+  iss?: string;
+  aud?: string;
   iat: number;
   exp: number;
 }
-
-export interface IAuthSignedInEventPayload {}
-export interface IAuthSigningInEventPayload {}
-export interface IAuthSignInPOJO {}
 
 export interface IAuthSigningInEventPayload {
   email: string;
@@ -19,10 +18,19 @@ export interface IAuthSigningInEventPayload {
   user: ModelObject<SystemUser>;
 }
 
+export type AuthSigninMethod =
+  | 'password'
+  | 'two_factor'
+  | 'two_factor_setup'
+  | 'mfa'
+  | 'mfa_setup'
+  | 'passkey'
+  | 'google';
+
 export interface IAuthSignedInEventPayload {
-  email: string;
-  password: string;
-  user: ModelObject<SystemUser>;
+  user: SystemUser;
+  tenant: TenantModel;
+  method: AuthSigninMethod;
 }
 
 export interface IAuthSigningUpEventPayload {
@@ -59,6 +67,7 @@ export interface IAuthSendedResetPassword {
 
 export interface IAuthGetMetaPOJO {
   signupDisabled: boolean;
+  googleEnabled: boolean;
 }
 
 export interface IAuthSignUpVerifingEventPayload {
@@ -71,6 +80,7 @@ export interface IAuthSignUpVerifiedEventPayload {
   email: string;
   verifyToken: string;
   userId: number;
+  user: SystemUser;
 }
 
 export interface ISignUpConfigmResendedEventPayload {

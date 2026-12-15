@@ -56,6 +56,14 @@ export const SettingsOptions = {
       type: 'string',
     },
   },
+  homepage: {
+    primary_bank_account_id: {
+      type: 'number',
+    },
+    secondary_bank_account_id: {
+      type: 'number',
+    },
+  },
   manual_journals: {
     next_number: {
       type: 'string',
@@ -66,10 +74,26 @@ export const SettingsOptions = {
     auto_increment: {
       type: 'boolean',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   bill_payments: {
     withdrawal_account: {
       type: 'number',
+    },
+    table_size: {
+      type: 'string',
+    },
+  },
+  bills: {
+    table_size: {
+      type: 'string',
+    },
+  },
+  budgets: {
+    table_size: {
+      type: 'string',
     },
   },
   sales_estimates: {
@@ -86,6 +110,9 @@ export const SettingsOptions = {
       type: 'string',
     },
     terms_conditions: {
+      type: 'string',
+    },
+    table_size: {
       type: 'string',
     },
   },
@@ -108,6 +135,9 @@ export const SettingsOptions = {
     terms_conditions: {
       type: 'string',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   sales_invoices: {
     next_number: {
@@ -123,6 +153,9 @@ export const SettingsOptions = {
       type: 'string',
     },
     terms_conditions: {
+      type: 'string',
+    },
+    table_size: {
       type: 'string',
     },
   },
@@ -142,6 +175,9 @@ export const SettingsOptions = {
     preferred_advance_deposit: {
       type: 'number',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   items: {
     preferred_sell_account: {
@@ -153,10 +189,30 @@ export const SettingsOptions = {
     preferred_inventory_account: {
       type: 'number',
     },
+    reorder_point_notifications: {
+      type: 'boolean',
+    },
+    reorder_point_notification_email: {
+      type: 'string',
+    },
+    prevent_stock_from_going_below_zero: {
+      type: 'boolean',
+    },
+    table_size: {
+      type: 'string',
+    },
+  },
+  item_categories: {
+    table_size: {
+      type: 'string',
+    },
   },
   expenses: {
     preferred_payment_account: {
       type: 'number',
+    },
+    table_size: {
+      type: 'string',
     },
   },
   inventory: {
@@ -171,6 +227,9 @@ export const SettingsOptions = {
     account_code_unique: {
       type: 'boolean',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   cashflow: {
     next_number: {
@@ -181,6 +240,21 @@ export const SettingsOptions = {
     },
     auto_increment: {
       type: 'boolean',
+    },
+  },
+  cashflow_transactions: {
+    table_size: {
+      type: 'string',
+    },
+  },
+  customers: {
+    table_size: {
+      type: 'string',
+    },
+  },
+  vendors: {
+    table_size: {
+      type: 'string',
     },
   },
   credit_note: {
@@ -199,6 +273,9 @@ export const SettingsOptions = {
     terms_conditions: {
       type: 'string',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   vendor_credit: {
     next_number: {
@@ -210,6 +287,9 @@ export const SettingsOptions = {
     auto_increment: {
       type: 'boolean',
     },
+    table_size: {
+      type: 'string',
+    },
   },
   warehouse_transfers: {
     next_number: {
@@ -220,6 +300,20 @@ export const SettingsOptions = {
     },
     auto_increment: {
       type: 'boolean',
+    },
+    table_size: {
+      type: 'string',
+    },
+  },
+  'sms-integration': {
+    twilio_account_sid: {
+      type: 'string',
+    },
+    twilio_auth_token: {
+      type: 'string',
+    },
+    twilio_from_number: {
+      type: 'string',
     },
   },
   'sms-notification': {
@@ -241,6 +335,24 @@ export const SettingsOptions = {
     'sms-notification-enable.customer-balance': {
       type: 'boolean',
     },
+    'sms-message.sale-invoice-details': {
+      type: 'string',
+    },
+    'sms-message.sale-invoice-reminder': {
+      type: 'string',
+    },
+    'sms-message.sale-estimate-details': {
+      type: 'string',
+    },
+    'sms-message.sale-receipt-details': {
+      type: 'string',
+    },
+    'sms-message.payment-receive-details': {
+      type: 'string',
+    },
+    'sms-message.customer-balance': {
+      type: 'string',
+    },
   },
   'transactions-locking': {
     'locking-type': {
@@ -254,10 +366,31 @@ export const SettingsOptions = {
     ]),
   },
   features: {
-    'multi-warehouses': {
+    warehouses: {
       type: 'boolean',
     },
-    'multi-branches': {
+    branches: {
+      type: 'boolean',
+    },
+    landed_cost: {
+      type: 'boolean',
+    },
+    sms_notifications: {
+      type: 'boolean',
+    },
+    sales_tax: {
+      type: 'boolean',
+    },
+    tracking_categories: {
+      type: 'boolean',
+    },
+    recurring_journals: {
+      type: 'boolean',
+    },
+    batch_tracking: {
+      type: 'boolean',
+    },
+    budgeting: {
       type: 'boolean',
     },
   },

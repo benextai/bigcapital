@@ -18,7 +18,7 @@ enum IAdjustmentTypes {
   DECREMENT = 'decrement',
 }
 
-export class CreateQuickInventoryAdjustmentDto {
+export class CommandQuickInventoryAdjustmentDto {
   @ApiProperty({ description: 'Date of the inventory adjustment' })
   @IsNotEmpty()
   @IsDateString()
@@ -58,6 +58,16 @@ export class CreateQuickInventoryAdjustmentDto {
   @IsPositive()
   itemId: number;
 
+  @ApiProperty({
+    description: 'Batch assigned to this inventory movement',
+    required: false,
+  })
+  @IsOptional()
+  @ToNumber()
+  @IsInt()
+  @IsPositive()
+  batchId?: number;
+
   @ApiProperty({ description: 'Quantity to adjust' })
   @IsNotEmpty()
   @ToNumber()
@@ -91,3 +101,5 @@ export class CreateQuickInventoryAdjustmentDto {
   @IsPositive()
   branchId?: number;
 }
+
+export class CreateQuickInventoryAdjustmentDto extends CommandQuickInventoryAdjustmentDto {}

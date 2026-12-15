@@ -5,11 +5,14 @@ import { SocketGateway } from '../../Socket/Socket.gateway';
 
 @Injectable()
 export class TriggerInvalidateCacheOnSubscriptionChange {
-  constructor(private readonly socketGateway: SocketGateway) { }
+  constructor(private readonly socketGateway: SocketGateway) {}
 
   @OnEvent(events.subscription.onSubscriptionCancelled)
   @OnEvent(events.subscription.onSubscriptionResumed)
   @OnEvent(events.subscription.onSubscriptionPlanChanged)
+  @OnEvent(events.subscription.onSubscriptionSubscribed)
+  @OnEvent(events.subscription.onSubscriptionPaymentSucceed)
+  @OnEvent(events.subscription.onSubscriptionPaymentFailed)
   triggerInvalidateCache() {
     // Notify the frontend to reflect the subscription changes.
     this.socketGateway.emitSubscriptionChanged();

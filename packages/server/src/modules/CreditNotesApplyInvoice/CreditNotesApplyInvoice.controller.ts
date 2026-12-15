@@ -1,3 +1,8 @@
+import type { Knex } from 'knex';
+import {
+  Idempotent,
+  IdempotencyTransaction,
+} from '@/modules/Idempotency/Idempotency.decorator';
 import {
   Body,
   Controller,
@@ -30,7 +35,10 @@ import { CreditNoteInvoiceToApplyResponseDto } from './dtos/CreditNoteInvoiceToA
 
 @Controller('credit-notes')
 @ApiTags('Credit Notes Apply Invoice')
-@ApiExtraModels(AppliedCreditNoteInvoiceResponseDto, CreditNoteInvoiceToApplyResponseDto)
+@ApiExtraModels(
+  AppliedCreditNoteInvoiceResponseDto,
+  CreditNoteInvoiceToApplyResponseDto,
+)
 @ApiCommonHeaders()
 @UseGuards(AuthorizationGuard, PermissionGuard)
 export class CreditNotesApplyInvoiceController {
@@ -82,6 +90,7 @@ export class CreditNotesApplyInvoiceController {
   }
 
   @Post(':creditNoteId/apply-invoices')
+  @Idempotent()
   @RequirePermission(CreditNoteAction.Edit, AbilitySubject.CreditNote)
   @ApiOperation({ summary: 'Apply credit note to invoices' })
   @ApiResponse({
@@ -93,10 +102,12 @@ export class CreditNotesApplyInvoiceController {
   applyCreditNoteToInvoices(
     @Param('creditNoteId') creditNoteId: number,
     @Body() applyDto: ApplyCreditNoteToInvoicesDto,
+    @IdempotencyTransaction() trx?: Knex.Transaction,
   ) {
     return this.creditNoteApplyToInvoicesService.applyCreditNoteToInvoices(
       creditNoteId,
       applyDto,
+      trx,
     );
   }
 

@@ -33,14 +33,18 @@ import {
   BulkDeleteDto,
   ValidateBulkDeleteResponseDto,
 } from '@/common/dtos/BulkDelete.dto';
+import { BulkActivateAccountsDto } from './dtos/BulkActivateAccounts.dto';
 import { RequirePermission } from '@/modules/Roles/RequirePermission.decorator';
 import { PermissionGuard } from '@/modules/Roles/Permission.guard';
 import { AuthorizationGuard } from '@/modules/Roles/Authorization.guard';
 import { AbilitySubject } from '@/modules/Roles/Roles.types';
 import { AccountAction } from './Accounts.types';
+import { RequireSubscriptionFeature } from '@/modules/Subscription/decorators/RequireSubscriptionFeature.decorator';
+import { SubscriptionFeature } from '@/modules/Subscription/SubscriptionFeatures';
 
 @Controller('accounts')
 @ApiTags('Accounts')
+@RequireSubscriptionFeature(SubscriptionFeature.Accounts)
 @ApiExtraModels(AccountResponseDto)
 @ApiExtraModels(AccountTypeResponseDto)
 @ApiExtraModels(GetAccountTransactionResponseDto)
@@ -48,7 +52,7 @@ import { AccountAction } from './Accounts.types';
 @ApiCommonHeaders()
 @UseGuards(AuthorizationGuard, PermissionGuard)
 export class AccountsController {
-  constructor(private readonly accountsApplication: AccountsApplication) { }
+  constructor(private readonly accountsApplication: AccountsApplication) {}
 
   @Post('validate-bulk-delete')
   @HttpCode(200)
@@ -87,6 +91,34 @@ export class AccountsController {
     return this.accountsApplication.bulkDeleteAccounts(bulkDeleteDto.ids, {
       skipUndeletable: bulkDeleteDto.skipUndeletable ?? false,
     });
+  }
+
+  @Post('bulk-activate')
+  @HttpCode(200)
+  @RequirePermission(AccountAction.EDIT, AbilitySubject.Account)
+  @ApiOperation({ summary: 'Activates multiple accounts in bulk.' })
+  @ApiResponse({
+    status: 200,
+    description: 'The accounts have been successfully activated.',
+  })
+  async bulkActivateAccounts(
+    @Body() dto: BulkActivateAccountsDto,
+  ): Promise<void> {
+    return this.accountsApplication.bulkActivateAccounts(dto.ids);
+  }
+
+  @Post('bulk-inactivate')
+  @HttpCode(200)
+  @RequirePermission(AccountAction.EDIT, AbilitySubject.Account)
+  @ApiOperation({ summary: 'Inactivates multiple accounts in bulk.' })
+  @ApiResponse({
+    status: 200,
+    description: 'The accounts have been successfully inactivated.',
+  })
+  async bulkInactivateAccounts(
+    @Body() dto: BulkActivateAccountsDto,
+  ): Promise<void> {
+    return this.accountsApplication.bulkInactivateAccounts(dto.ids);
   }
 
   @Post()

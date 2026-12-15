@@ -1,7 +1,10 @@
 import { castArray } from 'lodash';
 import { Knex } from 'knex';
 import { Inject, Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { RevertRecognizedTransactionsCriteria } from '../_types';
+import { IBankTransactionRevertedEventPayload } from '../_types';
+import { events } from '@/common/events/events';
 import { RecognizedBankTransaction } from '../models/RecognizedBankTransaction';
 import { UncategorizedBankTransaction } from '@/modules/BankingTransactions/models/UncategorizedBankTransaction';
 import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
@@ -10,6 +13,7 @@ import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 @Injectable()
 export class RevertRecognizedTransactionsService {
   constructor(
+    private readonly eventPublisher: EventEmitter2,
     private readonly uow: UnitOfWork,
 
     @Inject(RecognizedBankTransaction.name)
@@ -36,7 +40,7 @@ export class RevertRecognizedTransactionsService {
     transactionsCriteria?: RevertRecognizedTransactionsCriteria,
     trx?: Knex.Transaction,
   ): Promise<void> {
-    const rulesIds = castArray(ruleId);
+    const rulesIds = ruleId == null ? [] : castArray(ruleId);
 
     return this.uow.withTransaction(async (trx: Knex.Transaction) => {
       // Retrieves all the recognized transactions of the banbk rule.
@@ -46,6 +50,10 @@ export class RevertRecognizedTransactionsService {
           .onBuild((q) => {
             q.withGraphJoined('recognizedTransaction');
             q.whereNotNull('recognizedTransaction.id');
+
+            if (transactionsCriteria?.onlyUncategorized) {
+              q.modify('notCategorized').forUpdate();
+            }
 
             if (rulesIds.length > 0) {
               q.whereIn('recognizedTransaction.bankRuleId', rulesIds);
@@ -72,6 +80,15 @@ export class RevertRecognizedTransactionsService {
         .query(trx)
         .whereIn('uncategorizedTransactionId', uncategorizedTransactionIds)
         .delete();
+
+      // Triggers `onBankTransactionsReverted` event.
+      if (uncategorizedTransactionIds.length > 0) {
+        await this.eventPublisher.emitAsync(events.bankRecognize.onReverted, {
+          ruleId,
+          uncategorizedTransactionIds,
+          trx,
+        } as IBankTransactionRevertedEventPayload);
+      }
     }, trx);
   }
 }

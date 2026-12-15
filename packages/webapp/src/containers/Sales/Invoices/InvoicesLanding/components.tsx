@@ -1,72 +1,86 @@
-// @ts-nocheck
-import React from 'react';
-import { Intent, Tag, Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
-import intl from 'react-intl-universal';
-import clsx from 'classnames';
-import { CLASSES } from '@/constants/classes';
 import {
-  FormatDateCell,
-  FormattedMessage as T,
-  AppToaster,
-  Choose,
-  If,
-  Icon,
-  Can,
-} from '@/components';
-import { formattedAmount, safeCallback } from '@/utils';
+  Intent,
+  Tag,
+  Menu,
+  MenuItem,
+  MenuDivider,
+  Classes,
+} from '@blueprintjs/core';
+import { createColumnHelper } from '@tanstack/react-table';
+import React from 'react';
+import intl from 'react-intl-universal';
+import type { SaleInvoicesListResponse } from '@bigcapital/sdk-ts';
+import type { BP_TableFeatures } from '@bigcapitalhq/blueprintjs-react-table';
+import { FormatDate, AppToaster, If, Icon, Can } from '@/components';
+import { MoneyDisplay } from '@/components/Money/MoneyDisplay';
 import {
   SaleInvoiceAction,
   PaymentReceiveAction,
   AbilitySubject,
 } from '@/constants/abilityOption';
+import { CLASSES } from '@/constants/classes';
+import { formattedAmount, safeCallback } from '@/utils';
 
-export function InvoiceStatus({ invoice }) {
+export type InvoiceTableRow = NonNullable<
+  SaleInvoicesListResponse['data']
+>[number];
+
+interface InvoiceActionsPayload {
+  onEdit: (invoice: InvoiceTableRow) => void;
+  onDeliver: (invoice: InvoiceTableRow) => void;
+  onDelete: (invoice: InvoiceTableRow) => void;
+  onConvert: (invoice: InvoiceTableRow) => void;
+  onQuick: (invoice: InvoiceTableRow) => void;
+  onViewDetails: (invoice: InvoiceTableRow) => void;
+  onPrint: (invoice: InvoiceTableRow) => void;
+  onSendMail: (invoice: InvoiceTableRow) => void;
+}
+
+interface ActionsMenuProps {
+  row: { original: InvoiceTableRow };
+  payload: InvoiceActionsPayload;
+}
+
+interface DeleteError {
+  type: string;
+}
+
+function getInvoiceStatus(invoice: InvoiceTableRow) {
+  if (invoice.isDelivered) {
+    if (invoice.isFullyPaid)
+      return { text: intl.get('paid'), intent: Intent.SUCCESS };
+    if (invoice.isOverdue) {
+      return {
+        text: intl.get('overdue_by', { overdue: invoice.overdueDays }),
+        intent: Intent.DANGER,
+      };
+    }
+    return {
+      text: intl.get('due_in', { due: invoice.remainingDays }),
+      intent: Intent.WARNING,
+    };
+  }
+  if (invoice.isPartiallyPaid) {
+    return {
+      text: intl.get('day_partially_paid', {
+        due: formattedAmount(invoice.dueAmount, invoice.currencyCode),
+      }),
+      intent: Intent.PRIMARY,
+    };
+  }
+  return { text: intl.get('draft'), intent: Intent.NONE };
+}
+
+export function InvoiceStatus({ invoice }: { invoice: InvoiceTableRow }) {
+  const { text, intent } = getInvoiceStatus(invoice);
   return (
-    <Choose>
-      <Choose.When condition={invoice.is_fully_paid && invoice.is_delivered}>
-        <Tag intent={Intent.SUCCESS} round minimal>
-          <T id={'paid'} />
-        </Tag>
-      </Choose.When>
-
-      <Choose.When condition={invoice.is_delivered && invoice.is_overdue}>
-        <Tag intent={Intent.DANGER} round minimal>
-          {intl.get('overdue_by', { overdue: invoice.overdue_days })}
-        </Tag>
-      </Choose.When>
-
-      <Choose.When condition={invoice.is_delivered && !invoice.is_overdue}>
-        <Tag intent={Intent.WARNING} round minimal>
-          {intl.get('due_in', { due: invoice.remaining_days })}
-        </Tag>
-      </Choose.When>
-
-      <Choose.When condition={invoice.is_partially_paid}>
-        <Tag intent={Intent.PRIMARY} round minimal>
-          {intl.get('day_partially_paid', {
-            due: formattedAmount(invoice.due_amount, invoice.currency_code),
-          })}
-        </Tag>
-      </Choose.When>
-
-      <Choose.Otherwise>
-        <Tag round minimal>
-          <T id={'draft'} />
-        </Tag>
-      </Choose.Otherwise>
-    </Choose>
+    <Tag intent={intent} round minimal>
+      {text}
+    </Tag>
   );
 }
 
-export const statusAccessor = (row) => {
-  return (
-    <div className={'status-accessor'}>
-      <InvoiceStatus invoice={row} />
-    </div>
-  );
-};
-
-export const handleDeleteErrors = (errors) => {
+export const handleDeleteErrors = (errors: DeleteError[]) => {
   if (
     errors.find(
       (error) => error.type === 'INVOICE_HAS_ASSOCIATED_PAYMENT_ENTRIES',
@@ -119,7 +133,7 @@ export function ActionsMenu({
     onSendMail,
   },
   row: { original },
-}) {
+}: ActionsMenuProps) {
   return (
     <Menu>
       <MenuItem
@@ -139,7 +153,7 @@ export function ActionsMenu({
           text={intl.get('invoice.convert_to_credit_note')}
           onClick={safeCallback(onConvert, original)}
         />
-        <If condition={!original.is_delivered}>
+        <If condition={!original.isDelivered}>
           <MenuItem
             icon={<Icon icon="send" iconSize={16} />}
             text={intl.get('mark_as_delivered')}
@@ -148,7 +162,7 @@ export function ActionsMenu({
         </If>
       </Can>
       <Can I={PaymentReceiveAction.Create} a={AbilitySubject.PaymentReceive}>
-        <If condition={original.is_delivered && !original.is_fully_paid}>
+        <If condition={!!(original.isDelivered && !original.isFullyPaid)}>
           <MenuItem
             icon={<Icon icon="quick-payment-16" iconSize={16} />}
             text={intl.get('add_payment')}
@@ -181,77 +195,57 @@ export function ActionsMenu({
   );
 }
 
-/**
- * Retrieve invoices table columns.
- */
+const column = createColumnHelper<BP_TableFeatures, InvoiceTableRow>();
+
 export function useInvoicesTableColumns() {
   return React.useMemo(
-    () => [
-      {
-        id: 'invoice_date',
-        Header: intl.get('invoice_date'),
-        accessor: 'invoice_date_formatted',
-        width: 110,
-        className: 'invoice_date',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'customer',
-        Header: intl.get('customer_name'),
-        accessor: 'customer.display_name',
-        width: 180,
-        className: 'customer_id',
-        clickable: true,
-        textOverview: true,
-      },
-
-      {
-        id: 'invoice_no',
-        Header: intl.get('invoice_no__'),
-        accessor: 'invoice_no',
-        width: 100,
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'amount',
-        Header: intl.get('amount'),
-        accessor: 'total_formatted',
-        width: 120,
-        align: 'right',
-        clickable: true,
-        textOverview: true,
-        money: true,
-        className: clsx(CLASSES.FONT_BOLD),
-      },
-      {
-        id: 'status',
-        Header: intl.get('status'),
-        accessor: (row) => statusAccessor(row),
-        width: 160,
-        className: 'status',
-        clickable: true,
-      },
-      {
-        id: 'due_date',
-        Header: intl.get('due_date'),
-        accessor: 'due_date',
-        Cell: FormatDateCell,
-        width: 110,
-        className: 'due_date',
-        clickable: true,
-        textOverview: true,
-      },
-      {
-        id: 'reference_no',
-        Header: intl.get('reference_no'),
-        accessor: 'reference_no',
-        width: 90,
-        clickable: true,
-        textOverview: true,
-      },
-    ],
+    () =>
+      column.columns([
+        column.accessor('invoiceDateFormatted', {
+          id: 'invoice_date',
+          header: intl.get('invoice_date'),
+          size: 140,
+        }),
+        column.accessor((invoice) => invoice.customer?.displayName, {
+          id: 'customer',
+          header: intl.get('customer_name'),
+          size: 225,
+        }),
+        column.accessor('invoiceNo', {
+          id: 'invoice_no',
+          header: intl.get('invoice_no__'),
+          size: 170,
+          meta: { bodyCellInnerClassName: Classes.TEXT_MUTED },
+        }),
+        column.accessor('totalFormatted', {
+          id: 'amount',
+          header: intl.get('amount'),
+          size: 130,
+          meta: {
+            textAlign: 'right',
+            bodyCellInnerClassName: CLASSES.FEATURED_CELL,
+          },
+          cell: ({ getValue }) => <MoneyDisplay>{getValue()}</MoneyDisplay>,
+        }),
+        column.accessor((invoice) => getInvoiceStatus(invoice).text, {
+          id: 'status',
+          header: intl.get('status'),
+          size: 170,
+          cell: ({ row }) => <InvoiceStatus invoice={row.original} />,
+        }),
+        column.accessor('dueDate', {
+          id: 'due_date',
+          header: intl.get('due_date'),
+          size: 145,
+          cell: ({ getValue }) => <FormatDate value={getValue()} />,
+        }),
+        column.accessor('referenceNo', {
+          id: 'reference_no',
+          header: intl.get('reference_no'),
+          size: 170,
+          meta: { bodyCellInnerClassName: Classes.TEXT_MUTED },
+        }),
+      ]),
     [],
   );
 }

@@ -1,14 +1,14 @@
-// @ts-nocheck
 import { Inject, Injectable, Scope } from '@nestjs/common';
-import * as R from 'ramda';
-import { Knex } from 'knex';
-import { isEmpty } from 'lodash';
+import { flow } from 'fp-ts/function';
+import * as A from 'fp-ts/Array';
+import { eqNumber } from 'fp-ts/Eq';
 import {
   IAccountTransactionsGroupBy,
   IBalanceSheetQuery,
 } from './BalanceSheet.types';
 import { BalanceSheetQuery } from './BalanceSheetQuery';
 import { FinancialDatePeriods } from '../../common/FinancialDatePeriods';
+import { IFinancialDatePeriodsUnit } from '../../types/Report.types';
 import { BalanceSheetRepositoryNetIncome } from './BalanceSheetRepositoryNetIncome';
 import { ILedger } from '@/modules/Ledger/types/Ledger.types';
 import { Ledger } from '@/modules/Ledger/Ledger';
@@ -16,12 +16,17 @@ import { transformToMapBy } from '@/utils/transform-to-map-by';
 import { Account } from '@/modules/Accounts/models/Account.model';
 import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction.model';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import { GConstructor } from '@/common/types/Constructor';
+import type { DateInput } from '@/common/types/Date';
+import { FinancialSheet } from '../../common/FinancialSheet';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
+import { statementTransactionsQuery } from '../../common/statementTransactionsQuery';
 
 @Injectable({ scope: Scope.TRANSIENT })
-export class BalanceSheetRepository extends R.compose(
-  BalanceSheetRepositoryNetIncome,
+export class BalanceSheetRepository extends flow(
   FinancialDatePeriods,
-)(class {}) {
+  BalanceSheetRepositoryNetIncome,
+)(class {} as GConstructor<FinancialSheet>) {
   /**
    * Account model.
    */
@@ -56,6 +61,22 @@ export class BalanceSheetRepository extends R.compose(
    *
    */
   public accountsByType: any;
+
+  /**
+   *
+   */
+  public accountsByParentType: any;
+
+  /**
+   * Retrieves the given account id with its children account ids.
+   * @param {number} accountId
+   * @returns {number[]}
+   */
+  public getAccountsIdsIncludingChildren = (accountId: number): number[] => {
+    const childrenAccountIds = this.accountsGraph.dependenciesOf(accountId);
+
+    return A.uniq(eqNumber)([...childrenAccountIds, accountId] as number[]);
+  };
 
   /**
    * PY from date.
@@ -157,11 +178,11 @@ export class BalanceSheetRepository extends R.compose(
    * Constructor method.
    * @param {IBalanceSheetQuery} query
    */
-  public setQuery(query: IBalanceSheetQuery) {
+  public setQuery(query: WithAccountingBasis<IBalanceSheetQuery>) {
     this.query = new BalanceSheetQuery(query);
 
     this.transactionsGroupType = this.getGroupByFromDisplayColumnsBy(
-      this.query.displayColumnsBy,
+      this.query.displayColumnsBy as IFinancialDatePeriodsUnit,
     );
   }
 
@@ -169,7 +190,9 @@ export class BalanceSheetRepository extends R.compose(
    * Async initialize.
    * @returns {Promise<void>}
    */
-  public asyncInitialize = async (query: IBalanceSheetQuery) => {
+  public asyncInitialize = async (
+    query: WithAccountingBasis<IBalanceSheetQuery>,
+  ) => {
     this.setQuery(query);
 
     await this.initAccounts();
@@ -231,7 +254,9 @@ export class BalanceSheetRepository extends R.compose(
    * @returns {Promise<void>}
    */
   public initAccountsTotalLedger = async (): Promise<void> => {
-    const totalByAccount = await this.closingAccountsTotal(this.query.toDate);
+    const totalByAccount = await this.closingAccountsTotal(
+      this.query.toDate as Date,
+    );
 
     // Inject to the repository.
     this.totalAccountsLedger = Ledger.fromTransactions(totalByAccount);
@@ -247,12 +272,11 @@ export class BalanceSheetRepository extends R.compose(
   public initTotalDatePeriods = async (): Promise<void> => {
     // Retrieves grouped transactions by given date group.
     const periodsByAccount = await this.accountsDatePeriods(
-      this.query.fromDate,
-      this.query.toDate,
+      this.query.fromDate as Date,
+      this.query.toDate as Date,
       this.transactionsGroupType,
     );
-    // Retrieves opening balance of grouped transactions.
-    const periodsOpeningByAccount = await this.closingAccountsTotal(
+    const periodsOpeningByAccount = await this.openingAccountsTotal(
       this.query.fromDate,
     );
     // Inject to the repository.
@@ -287,8 +311,7 @@ export class BalanceSheetRepository extends R.compose(
       this.query.PYToDate,
       this.transactionsGroupType,
     );
-    // Retrieves opening balance of grouped transactions.
-    const periodsOpeningByAccount = await this.closingAccountsTotal(
+    const periodsOpeningByAccount = await this.openingAccountsTotal(
       this.query.PYFromDate,
     );
     // Inject to the repository.
@@ -323,8 +346,7 @@ export class BalanceSheetRepository extends R.compose(
       this.query.PPToDate,
       this.transactionsGroupType,
     );
-    // Retrieves opening balance of grouped transactions.
-    const periodsOpeningByAccount = await this.closingAccountsTotal(
+    const periodsOpeningByAccount = await this.openingAccountsTotal(
       this.query.PPFromDate,
     );
     // Inject to the repository.
@@ -356,50 +378,32 @@ export class BalanceSheetRepository extends R.compose(
     fromDate: Date,
     toDate: Date,
     datePeriodsType: string,
-  ) => {
-    return this.accountTransactionModel()
-      .query()
-      .onBuild((query) => {
-        query.sum('credit as credit');
-        query.sum('debit as debit');
-        query.groupBy('accountId');
-        query.select(['accountId']);
-
-        query.modify('groupByDateFormat', datePeriodsType);
-        query.modify('filterDateRange', fromDate, toDate);
-        query.withGraphFetched('account');
-
-        this.commonFilterBranchesQuery(query);
-      });
-  };
+  ) =>
+    statementTransactionsQuery(this.accountTransactionModel, {
+      ...this.transactionFilters,
+      fromDate,
+      toDate,
+      groupBy: datePeriodsType ?? 'month',
+    });
 
   /**
-   * Retrieve the opening balance transactions of the report.
-   * @param {Date|string} openingDate -
+   * Retrieves the closing balance through the given date.
    */
-  public closingAccountsTotal = async (openingDate: Date | string) => {
-    return this.accountTransactionModel()
-      .query()
-      .onBuild((query) => {
-        query.sum('credit as credit');
-        query.sum('debit as debit');
-        query.groupBy('accountId');
-        query.select(['accountId']);
+  public closingAccountsTotal = async (toDate: Date | string) =>
+    statementTransactionsQuery(this.accountTransactionModel, {
+      ...this.transactionFilters,
+      toDate,
+    });
 
-        query.modify('filterDateRange', null, openingDate);
-        query.withGraphFetched('account');
+  /** The opening balance is the closing balance on the day before the period. */
+  private openingAccountsTotal = (fromDate: DateInput) =>
+    this.closingAccountsTotal(this.getPreviousPeriodDate(fromDate));
 
-        this.commonFilterBranchesQuery(query);
-      });
-  };
-
-  /**
-   * Common branches filter query.
-   * @param {Knex.QueryBuilder} query
-   */
-  public commonFilterBranchesQuery = (query: Knex.QueryBuilder) => {
-    if (!isEmpty(this.query.branchesIds)) {
-      query.modify('filterByBranches', this.query.branchesIds);
-    }
-  };
+  /** Applies the same ledger scope to closing totals and period columns. */
+  private get transactionFilters() {
+    return {
+      branchesIds: this.query.branchesIds,
+      basis: this.query.basis,
+    };
+  }
 }

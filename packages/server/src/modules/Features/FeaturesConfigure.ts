@@ -26,6 +26,34 @@ export class FeaturesConfigure {
         name: Features.BankSyncing,
         defaultValue: this.configService.get('bankfeed.enabled') ?? false,
       },
+      {
+        name: Features.LANDED_COST,
+        defaultValue: false,
+      },
+      {
+        name: Features.SMS_NOTIFICATIONS,
+        defaultValue: false,
+      },
+      {
+        name: Features.SALES_TAX,
+        defaultValue: true,
+      },
+      {
+        name: Features.TRACKING_CATEGORIES,
+        defaultValue: false,
+      },
+      {
+        name: Features.RECURRING_JOURNALS,
+        defaultValue: false,
+      },
+      {
+        name: Features.BATCH_TRACKING,
+        defaultValue: false,
+      },
+      {
+        name: Features.BUDGETING,
+        defaultValue: true,
+      },
     ];
   }
 }

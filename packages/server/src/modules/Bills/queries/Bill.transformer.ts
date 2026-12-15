@@ -2,6 +2,9 @@ import { Transformer } from '@/modules/Transformer/Transformer';
 import { Bill } from '../models/Bill';
 import { ItemEntryTransformer } from '@/modules/TransactionItemEntry/ItemEntry.transformer';
 import { AttachmentTransformer } from '@/modules/Attachments/Attachment.transformer';
+import { SaleInvoiceTaxEntryTransformer } from '@/modules/SaleInvoices/queries/SaleInvoiceTaxEntry.transformer';
+import { transformEntriesToDocumentBatches } from '@/modules/TransactionItemEntry/utils';
+import type { IDocumentBatch } from '@/modules/TransactionItemEntry/ItemEntry.types';
 
 export class BillTransformer extends Transformer {
   /**
@@ -9,7 +12,7 @@ export class BillTransformer extends Transformer {
    * @returns {Array}
    */
   public includeAttributes = (): string[] => {
-    return [
+    const attributes = [
       'formattedBillDate',
       'formattedDueDate',
       'formattedCreatedAt',
@@ -32,6 +35,10 @@ export class BillTransformer extends Transformer {
       'attachments',
       'branch',
     ];
+
+    return this.options?.includeBatches
+      ? [...attributes, 'batches']
+      : attributes;
   };
 
   /**
@@ -75,7 +82,7 @@ export class BillTransformer extends Transformer {
    * @returns {string}
    */
   protected formattedAmount = (bill: Bill): string => {
-    return this.formatNumber(bill.amount, { currencyCode: bill.currencyCode });
+    return this.formatMoney(bill.amount, { currencyCode: bill.currencyCode });
   };
 
   /**
@@ -223,13 +230,13 @@ export class BillTransformer extends Transformer {
    * Retrieve the taxes lines of bill.
    * @param {Bill} bill
    */
-  // protected taxes = (bill: Bill) => {
-  //   return this.item(bill.taxes, new SaleInvoiceTaxEntryTransformer(), {
-  //     subtotal: bill.subtotal,
-  //     isInclusiveTax: bill.isInclusiveTax,
-  //     currencyCode: bill.currencyCode,
-  //   });
-  // };
+  protected taxes = (bill: Bill) => {
+    return this.item(bill.taxes, new SaleInvoiceTaxEntryTransformer(), {
+      subtotal: bill.subtotal,
+      isInclusiveTax: bill.isInclusiveTax,
+      currencyCode: bill.currencyCode,
+    });
+  };
 
   /**
    * Retrieves the entries of the bill.
@@ -239,6 +246,15 @@ export class BillTransformer extends Transformer {
     return this.item(bill.entries, new ItemEntryTransformer(), {
       currencyCode: bill.currencyCode,
     });
+  };
+
+  /**
+   * Retrieves the batch movements of the bill.
+   * @param {Bill} bill
+   * @returns {IDocumentBatch[]}
+   */
+  protected batches = (bill: Bill): IDocumentBatch[] => {
+    return transformEntriesToDocumentBatches(bill.entries ?? [], 'in');
   };
 
   /**

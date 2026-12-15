@@ -1,12 +1,11 @@
-// @ts-nocheck
 import * as moment from 'moment';
-import * as R from 'ramda';
 import { IFilterRole, IDynamicFilter } from './DynamicFilter.types';
 import { Parser } from '@/libs/logic-evaluation/Parser';
 import { Lexer } from '@/libs/logic-evaluation/Lexer';
 import { DynamicFilterQueryParser } from './DynamicFilterQueryParser';
 import { COMPARATOR_TYPE, FIELD_TYPE } from './constants';
 import { BaseModel } from '@/models/Model';
+import { IModelMetaRelationField } from '@/interfaces/Model';
 import { MetableModel } from '../types/DynamicList.types';
 import { Knex } from 'knex';
 
@@ -72,10 +71,7 @@ export abstract class DynamicFilterRoleAbstractor implements IDynamicFilter {
    * @return {string}
    */
   private parseLogicExpression(logicExpression: string): string {
-    return R.compose(
-      R.replace(/or|OR/g, '||'),
-      R.replace(/and|AND/g, '&&'),
-    )(logicExpression);
+    return logicExpression.replace(/or|OR/g, '||').replace(/and|AND/g, '&&');
   }
 
   /**
@@ -125,20 +121,42 @@ export abstract class DynamicFilterRoleAbstractor implements IDynamicFilter {
   };
 
   /**
+   * Detarmines whether the given comparator is a negative one.
+   * @param {string} comparator - Filter role comparator.
+   * @returns {boolean}
+   */
+  protected isNegativeComparator = (comparator?: string): boolean => {
+    return [
+      COMPARATOR_TYPE.IS_NOT,
+      COMPARATOR_TYPE.NOT_EQUAL,
+      COMPARATOR_TYPE.NOT_EQUALS,
+    ].includes(comparator);
+  };
+
+  /**
    * Builds roles queries.
    * @param {IModel} model -
    * @param {Object} role -
    */
   protected buildRoleQuery = (model: MetableModel, role: IFilterRole) => {
     const field = model.getField(role.fieldKey);
-    const comparatorColumn = this.getFieldComparatorColumn(field);
 
     // Field relation custom query.
     if (typeof field.filterCustomQuery !== 'undefined') {
       return (builder) => {
-        field.filterCustomQuery(builder, role);
+        // The custom query only describes the positive case, negative
+        // comparators are applied by negating the whole custom query.
+        if (this.isNegativeComparator(role.comparator)) {
+          builder.whereNot((subquery) => {
+            field.filterCustomQuery(subquery, role);
+          });
+        } else {
+          field.filterCustomQuery(builder, role);
+        }
       };
     }
+    const comparatorColumn = this.getFieldComparatorColumn(field);
+
     switch (field.fieldType) {
       case FIELD_TYPE.BOOLEAN:
       case FIELD_TYPE.ENUMERATION:
@@ -368,7 +386,7 @@ export abstract class DynamicFilterRoleAbstractor implements IDynamicFilter {
       field &&
       field.fieldType === FIELD_TYPE.RELATION
     ) {
-      this.relationFields.push(field.relationKey);
+      this.relationFields.push((field as IModelMetaRelationField).relationKey);
     }
   };
 
@@ -394,5 +412,7 @@ export abstract class DynamicFilterRoleAbstractor implements IDynamicFilter {
   /**
    * Retrieves the response meta.
    */
-  getResponseMeta() {}
+  getResponseMeta(): Record<string, any> {
+    return this.responseMeta;
+  }
 }

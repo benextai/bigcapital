@@ -1,12 +1,10 @@
-// @ts-nocheck
+import { defaultTo } from 'lodash';
 import React from 'react';
 import intl from 'react-intl-universal';
-import { defaultTo } from 'lodash';
-
+import { usePaymentMadeDetailContext } from './PaymentMadeDetailProvider';
 import {
   Row,
   Col,
-  FormatDate,
   DetailsMenu,
   DetailItem,
   CommercialDocHeader,
@@ -15,20 +13,23 @@ import {
   VendorDrawerLink,
 } from '@/components';
 import { VendorBankDetailItems } from '@/containers/Vendors/VendorBankDetailItems';
-import { usePaymentMadeDetailContext } from './PaymentMadeDetailProvider';
 
 /**
  * Payment made - detail panel - header.
  */
-export default function PaymentMadeDetailHeader() {
+export function PaymentMadeDetailHeader() {
   const { paymentMade } = usePaymentMadeDetailContext();
+
+  if (!paymentMade) {
+    return null;
+  }
 
   return (
     <CommercialDocHeader>
       <CommercialDocTopHeader>
         <DetailsMenu>
           <DetailItem label={intl.get('amount')}>
-            <h3 class="big-number">{paymentMade.formatted_amount}</h3>
+            <h3 className="big-number">{paymentMade.formattedAmount}</h3>
           </DetailItem>
         </DetailsMenu>
       </CommercialDocTopHeader>
@@ -38,25 +39,25 @@ export default function PaymentMadeDetailHeader() {
           <DetailsMenu direction={'horizantal'} minLabelSize={'180px'}>
             <DetailItem
               label={intl.get('payment_date')}
-              children={paymentMade.formatted_payment_date}
+              children={paymentMade.formattedPaymentDate}
             />
             <DetailItem
               label={intl.get('payment_made.details.payment_number')}
-              children={defaultTo(paymentMade.payment_number, '-')}
+              children={defaultTo(paymentMade.paymentNumber, '-')}
             />
             <DetailItem label={intl.get('vendor_name')}>
-              <VendorDrawerLink vendorId={paymentMade.vendor_id}>
-                {paymentMade.vendor?.display_name}
+              <VendorDrawerLink vendorId={paymentMade.vendorId}>
+                {paymentMade.vendor?.displayName}
               </VendorDrawerLink>
             </DetailItem>
             <VendorBankDetailItems vendor={paymentMade.vendor} />
             <DetailItem
               label={intl.get('payment_account')}
-              children={paymentMade.payment_account?.name}
+              children={paymentMade.paymentAccount?.name}
             />
             <ExchangeRateDetailItem
-              exchangeRate={paymentMade?.exchange_rate}
-              toCurrency={paymentMade?.currency_code}
+              exchangeRate={paymentMade?.exchangeRate}
+              toCurrency={paymentMade?.currencyCode}
             />
           </DetailsMenu>
         </Col>
@@ -73,7 +74,7 @@ export default function PaymentMadeDetailHeader() {
             />
             <DetailItem
               label={intl.get('created_at')}
-              children={paymentMade.formatted_created_at}
+              children={paymentMade.formattedCreatedAt}
             />
           </DetailsMenu>
         </Col>

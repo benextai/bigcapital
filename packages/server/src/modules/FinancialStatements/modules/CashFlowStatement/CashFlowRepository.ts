@@ -1,10 +1,9 @@
-// @ts-nocheck
 import { Inject, Injectable } from '@nestjs/common';
 import * as moment from 'moment';
-import { Knex } from 'knex';
 import { isEmpty } from 'lodash';
 import { ModelObject } from 'objection';
 import { ICashFlowStatementQuery } from './Cashflow.types';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
 import { Account } from '@/modules/Accounts/models/Account.model';
 import { AccountTransaction } from '@/modules/Accounts/models/AccountTransaction.model';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
@@ -56,7 +55,7 @@ export class CashFlowRepository {
    * @return {Promise<IAccountTransaction[]>}
    */
   public async cashAtBeginningTotalTransactions(
-    filter: ICashFlowStatementQuery,
+    filter: WithAccountingBasis<ICashFlowStatementQuery>,
   ): Promise<ModelObject<AccountTransaction>[]> {
     const cashBeginningPeriod = moment(filter.fromDate)
       .subtract(1, 'day')
@@ -68,6 +67,7 @@ export class CashFlowRepository {
         query.modify('creditDebitSummation');
 
         query.select('accountId');
+        query.max('date as date');
         query.groupBy('accountId');
 
         query.withGraphFetched('account');
@@ -84,7 +84,7 @@ export class CashFlowRepository {
    * @return {Promise<IAccountTransaction>}
    */
   public async getAccountsTransactions(
-    filter: ICashFlowStatementQuery,
+    filter: WithAccountingBasis<ICashFlowStatementQuery>,
   ): Promise<ModelObject<AccountTransaction>[]> {
     const groupByDateType = this.getGroupTypeFromPeriodsType(
       filter.displayColumnsBy,
@@ -113,7 +113,7 @@ export class CashFlowRepository {
    * @return {Promise<IAccountTransaction[]>}
    */
   public async getNetIncomeTransactions(
-    filter: ICashFlowStatementQuery,
+    filter: WithAccountingBasis<ICashFlowStatementQuery>,
   ): Promise<AccountTransaction[]> {
     const groupByDateType = this.getGroupTypeFromPeriodsType(
       filter.displayColumnsBy,
@@ -140,7 +140,7 @@ export class CashFlowRepository {
    * @return {Promise<ModelObject<AccountTransaction>[]>}
    */
   public async cashAtBeginningPeriodTransactions(
-    filter: ICashFlowStatementQuery,
+    filter: WithAccountingBasis<ICashFlowStatementQuery>,
   ): Promise<ModelObject<AccountTransaction>[]> {
     const groupByDateType = this.getGroupTypeFromPeriodsType(
       filter.displayColumnsBy,
@@ -163,15 +163,16 @@ export class CashFlowRepository {
   }
 
   /**
-   * Common branches filter query.
+   * Common branches and basis filter query.
    * @param {Knex.QueryBuilder} query
    */
   private commonFilterBranchesQuery = (
-    query: ICashFlowStatementQuery,
-    knexQuery: Knex.QueryBuilder,
+    query: WithAccountingBasis<ICashFlowStatementQuery>,
+    knexQuery,
   ) => {
     if (!isEmpty(query.branchesIds)) {
       knexQuery.modify('filterByBranches', query.branchesIds);
     }
+    knexQuery.modify('filterByBasis', query.basis);
   };
 }

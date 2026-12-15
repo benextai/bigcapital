@@ -1,9 +1,8 @@
 import { Box } from '@/components';
 import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
-
+import { CustomerBillingAddress } from './CustomerBillingAddress';
 import { CustomerFormBasicSection } from './CustomerFormBasicSection';
 import { CustomerFormFinancialSection } from './CustomerFormFinancialSection';
-import { CustomerBillingAddress } from './CustomerBillingAddress';
 import { CustomerFormNotesSection } from './CustomerFormNotesSection';
 
 /**

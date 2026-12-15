@@ -1,20 +1,15 @@
-// @ts-nocheck
-import React from 'react';
 import clsx from 'classnames';
-
-import { Card } from '@/components';
-
-import CustomerDetailsActionsBar from './CustomerDetailsActionsBar';
-import CustomerDetailsHeader from './CustomerDetailsHeader';
+import { CustomerDetailsActionsBar } from './CustomerDetailsActionsBar';
 import { useCustomerDetailsDrawerContext } from './CustomerDetailsDrawerProvider';
-import { BxDocs } from '@/containers/Documents/BxDocs';
-
 import Style from './CustomerDetailsDrawer.module.scss';
+import { CustomerDetailsHeader } from './CustomerDetailsHeader';
+import { Card } from '@/components';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 
 /**
  * contact detail.
  */
-export default function CustomerDetails() {
+export function CustomerDetails() {
   const { customerId } = useCustomerDetailsDrawerContext();
   return (
     <div className={clsx(Style.root)}>

@@ -10,7 +10,6 @@ import { SaleReceipt } from '../models/SaleReceipt';
 import { ItemsEntriesService } from '@/modules/Items/ItemsEntries.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UnitOfWork } from '@/modules/Tenancy/TenancyDB/UnitOfWork.service';
-import { Contact } from '@/modules/Contacts/models/Contact';
 import { events } from '@/common/events/events';
 import { Customer } from '@/modules/Customers/models/Customer';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
@@ -72,6 +71,11 @@ export class EditSaleReceipt {
     // Validate the sellable items.
     await this.itemsEntriesService.validateNonSellableEntriesItems(
       saleReceiptDTO.entries,
+    );
+    // Validate entries have an item or a description with a sell account.
+    await this.itemsEntriesService.validateEntriesItemOrAccount(
+      saleReceiptDTO.entries,
+      'sellAccountId',
     );
     // Validate sale receipt number uniuqiness.
     if (saleReceiptDTO.receiptNumber) {

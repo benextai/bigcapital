@@ -4,7 +4,7 @@ import { IFilterRole } from './DynamicFilter.types';
 import { DynamicFilterRoleAbstractor } from './DynamicFilterRoleAbstractor';
 import { MetableModel } from '../types/DynamicList.types';
 
-export class DynamicFilter<R extends {}> extends DynamicFilterAbstractor {
+export class DynamicFilter<R extends object> extends DynamicFilterAbstractor {
   public model: MetableModel;
   public dynamicFilters: DynamicFilterRoleAbstractor[];
 
@@ -29,6 +29,13 @@ export class DynamicFilter<R extends {}> extends DynamicFilterAbstractor {
 
     this.dynamicFilters.push(dynamicFilter);
   };
+
+  /**
+   * Reports whether a search, view or advanced filter restricts the results.
+   * Sorting alone contributes no filter roles.
+   */
+  public isFilterActive = (): boolean =>
+    this.dynamicFilters.some(({ filterRoles }) => filterRoles.length > 0);
 
   /**
    * Retrieve dynamic filter build queries.
@@ -62,7 +69,7 @@ export class DynamicFilter<R extends {}> extends DynamicFilterAbstractor {
    */
   public buildQuery = () => {
     const buildersCallbacks = this.dynamicFiltersBuildQuery();
-    const tableColumns = this.dynamicFilterTableColumns();
+    const _tableColumns = this.dynamicFilterTableColumns();
 
     return (builder) => {
       buildersCallbacks.forEach((builderCallback) => {

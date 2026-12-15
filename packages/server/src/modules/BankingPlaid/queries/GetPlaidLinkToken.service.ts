@@ -26,9 +26,10 @@ export class PlaidLinkTokenService {
         // This should correspond to a unique id for the current user.
         client_user_id: 'uniqueId' + 1,
       },
-      client_name: 'Pattern',
+      client_name: this.configService.get('plaid.clientName'),
       products: [Products.Transactions],
-      country_codes: [CountryCode.Us],
+      country_codes:
+        this.configService.get<CountryCode[]>('plaid.countryCodes'),
       language: 'en',
       webhook: this.configService.get('plaid.linkWebhook'),
       access_token: accessToken,

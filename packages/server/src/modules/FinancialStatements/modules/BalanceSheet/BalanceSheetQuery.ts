@@ -1,21 +1,45 @@
-// @ts-nocheck
+import { flow } from 'fp-ts/function';
+import * as moment from 'moment';
 import { merge } from 'lodash';
-import * as R from 'ramda';
 import {
   IBalanceSheetQuery,
   IFinancialDatePeriodsUnit,
 } from './BalanceSheet.types';
 import { FinancialDateRanges } from '../../common/FinancialDateRanges';
 import { DISPLAY_COLUMNS_BY } from './constants';
+import { GConstructor } from '@/common/types/Constructor';
+import { FinancialSheet } from '../../common/FinancialSheet';
+import { INumberFormatQuery } from '../../types/Report.types';
+import { AccountingBasis } from '@/common/types/AccountingBasis';
+import { normalizeComparisonQuery } from '../../common/normalizeComparisonQuery';
 
-export class BalanceSheetQuery extends R.compose(FinancialDateRanges)(
-  class {},
+export class BalanceSheetQuery extends flow(FinancialDateRanges)(
+  class {} as GConstructor<FinancialSheet>,
 ) {
   /**
    * Balance sheet query.
    * @param {IBalanceSheetQuery}
    */
   public readonly query: IBalanceSheetQuery;
+
+  public basis: AccountingBasis;
+  public fromDate: moment.MomentInput;
+  public toDate: moment.MomentInput;
+  public numberFormat: INumberFormatQuery;
+  public noneZero: boolean;
+  public noneTransactions: boolean;
+  public accountIds: number[];
+  public branchesIds: number[];
+  public displayColumnsType: 'total' | 'date_periods';
+  public displayColumnsBy: string;
+  public percentageOfColumn: boolean;
+  public percentageOfRow: boolean;
+  public previousPeriod: boolean;
+  public previousPeriodAmountChange: boolean;
+  public previousPeriodPercentageChange: boolean;
+  public previousYear: boolean;
+  public previousYearAmountChange: boolean;
+  public previousYearPercentageChange: boolean;
 
   /**
    * Previous year to date.
@@ -47,7 +71,8 @@ export class BalanceSheetQuery extends R.compose(FinancialDateRanges)(
    */
   constructor(query: IBalanceSheetQuery) {
     super();
-    this.query = query;
+
+    this.query = normalizeComparisonQuery(query);
 
     // Pervious Year (PY) Dates.
     this.PYToDate = this.getPreviousYearDate(this.query.toDate);
@@ -71,7 +96,7 @@ export class BalanceSheetQuery extends R.compose(FinancialDateRanges)(
       this.PPToDate = toDate;
       this.PPFromDate = fromDate;
     }
-    return merge(this, query);
+    return merge(this, this.query);
   }
 
   // ---------------------------

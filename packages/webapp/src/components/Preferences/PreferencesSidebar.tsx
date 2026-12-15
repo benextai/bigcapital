@@ -1,10 +1,12 @@
 // @ts-nocheck
-import React from 'react';
 import { Menu, MenuItem, MenuDivider } from '@blueprintjs/core';
+import React from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
+import PreferencesSidebarContainer from './PreferencesSidebarContainer';
 import { FormattedMessage as T } from '@/components';
 import { PreferencesMenu } from '@/constants/preferencesMenu';
-import PreferencesSidebarContainer from './PreferencesSidebarContainer';
+import { useDashboardMeta } from '@/hooks/query';
+import { useFeatureCan } from '@/hooks/state/feature';
 
 import '@/style/pages/Preferences/Sidebar.scss';
 
@@ -14,8 +16,18 @@ import '@/style/pages/Preferences/Sidebar.scss';
 export default function PreferencesSidebar() {
   const history = useHistory();
   const location = useLocation();
+  const { featureCan } = useFeatureCan();
+  const { data: dashboardMeta } = useDashboardMeta();
 
-  const items = PreferencesMenu.map((item) =>
+  const items = PreferencesMenu.filter((item) => {
+    if (item.cloudOnly && !dashboardMeta?.isBigcapitalCloud) {
+      return false;
+    }
+    if (item.feature && !featureCan(item.feature)) {
+      return false;
+    }
+    return true;
+  }).map((item) =>
     item.divider ? (
       <MenuDivider title={item.title} />
     ) : (

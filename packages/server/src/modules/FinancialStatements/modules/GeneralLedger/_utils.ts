@@ -14,12 +14,10 @@ export function calculateRunningBalance(
   return amount + lastRunningBalance;
 }
 
-export const getGeneralLedgerReportQuery = (
-) => {
+export const getGeneralLedgerReportQuery = () => {
   return {
     fromDate: moment().startOf('month').format('YYYY-MM-DD'),
     toDate: moment().format('YYYY-MM-DD'),
-    basis: 'cash',
     numberFormat: {
       noCents: false,
       divideOn1000: false,

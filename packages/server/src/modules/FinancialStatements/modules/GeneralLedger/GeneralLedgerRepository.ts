@@ -1,5 +1,4 @@
 import * as moment from 'moment';
-import * as R from 'ramda';
 import { IGeneralLedgerSheetQuery } from './GeneralLedger.types';
 import { flatten, isEmpty, uniq } from 'lodash';
 import { ModelObject } from 'objection';
@@ -13,10 +12,11 @@ import { transformToMap } from '@/utils/transform-to-key';
 import { Ledger } from '@/modules/Ledger/Ledger';
 import { TenantModel } from '@/modules/System/models/TenantModel';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import type { WithAccountingBasis } from '../../common/AccountingBasisService';
 
 @Injectable({ scope: Scope.TRANSIENT })
 export class GeneralLedgerRepository {
-  public filter: IGeneralLedgerSheetQuery;
+  private filter: WithAccountingBasis<IGeneralLedgerSheetQuery>;
   public accounts: Account[];
 
   public transactions: AccountTransaction[];
@@ -53,17 +53,12 @@ export class GeneralLedgerRepository {
   private readonly tenancyContext: TenancyContext;
 
   /**
-   * Set the filter.
-   * @param {IGeneralLedgerSheetQuery} filter - The filter.
-   */
-  setFilter(filter: IGeneralLedgerSheetQuery) {
-    this.filter = filter;
-  }
-
-  /**
    * Initialize the G/L report.
    */
-  public async asyncInitialize() {
+  public async asyncInitialize(
+    filter: WithAccountingBasis<IGeneralLedgerSheetQuery>,
+  ) {
+    this.filter = filter;
     await this.initTenant();
     await this.initAccounts();
     await this.initAccountsGraph();
@@ -85,8 +80,9 @@ export class GeneralLedgerRepository {
    * Initialize the accounts.
    */
   public async initAccounts() {
-    // @ts-ignore
-    this.accounts = await this.accountRepository.all().orderBy('name', 'ASC');
+    this.accounts = (await this.accountRepository
+      .all()
+      .orderBy('name', 'ASC')) as Account[];
   }
 
   /**
@@ -119,6 +115,7 @@ export class GeneralLedgerRepository {
         if (!isEmpty(this.filter.branchesIds)) {
           query.modify('filterByBranches', this.filter.branchesIds);
         }
+        query.modify('filterByBasis', this.filter.basis);
         query.orderBy('date', 'ASC');
 
         if (this.filter.accountsIds?.length > 0) {
@@ -146,6 +143,7 @@ export class GeneralLedgerRepository {
         if (!isEmpty(this.filter.branchesIds)) {
           query.modify('filterByBranches', this.filter.branchesIds);
         }
+        query.modify('filterByBasis', this.filter.basis);
         query.withGraphFetched('account');
       });
     // Accounts opening transactions.
@@ -167,7 +165,7 @@ export class GeneralLedgerRepository {
         return this.accountsGraph.dependenciesOf(accountId);
       },
     );
-    const nodeIds = R.concat(this.filter.accountsIds, childrenNodeIds);
+    const nodeIds = [...this.filter.accountsIds, ...childrenNodeIds];
 
     this.accountNodesIncludeTransactions = uniq(flatten(nodeIds));
   }
@@ -185,13 +183,10 @@ export class GeneralLedgerRepository {
       const childrenIds = this.accountsGraph.dependenciesOf(accountId);
       const parentIds = this.accountsGraph.dependantsOf(accountId);
 
-      return R.concat(childrenIds, parentIds);
+      return [...childrenIds, ...parentIds];
     });
-    // @ts-ignore\
-    this.accountNodeInclude = R.compose(
-      R.uniq,
-      R.flatten,
-      R.concat(this.filter.accountsIds),
-    )(nodeIds);
+    this.accountNodeInclude = uniq(
+      flatten([...this.filter.accountsIds, ...nodeIds]),
+    );
   }
 }

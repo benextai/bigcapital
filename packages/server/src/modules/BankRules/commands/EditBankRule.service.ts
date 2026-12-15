@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   IBankRuleEventEditedPayload,
   IBankRuleEventEditingPayload,
-  IEditBankRuleDTO,
 } from '../types';
 import { BankRule } from '../models/BankRule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -28,8 +27,10 @@ export class EditBankRuleService {
    * @returns
    */
   private transformDTO(editDTO: EditBankRuleDto): ModelObject<BankRule> {
+    const { order, ...fields } = editDTO;
     return {
-      ...editDTO,
+      ...fields,
+      ...(order != null ? { order } : {}),
     } as ModelObject<BankRule>;
   }
 

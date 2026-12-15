@@ -13,11 +13,11 @@ export const actions = [
 export const subjects = ['Article', 'all'] as const;
 
 export type Abilities = [
-  typeof actions[number],
+  (typeof actions)[number],
   (
-    | typeof subjects[number]
-    | ForcedSubject<Exclude<typeof subjects[number], 'all'>>
-  )
+    | (typeof subjects)[number]
+    | ForcedSubject<Exclude<(typeof subjects)[number], 'all'>>
+  ),
 ];
 
 export type AppAbility = Ability<Abilities>;
@@ -25,11 +25,28 @@ export type AppAbility = Ability<Abilities>;
 export const createAbility = (rules: RawRuleOf<AppAbility>[]) =>
   new Ability<Abilities>(rules);
 
+export enum RoleAction {
+  View = 'View',
+  Create = 'Create',
+  Edit = 'Edit',
+  Delete = 'Delete',
+}
+
+export enum RecurringJournalAction {
+  View = 'View',
+  Create = 'Create',
+  Edit = 'Edit',
+  Delete = 'Delete',
+}
 
 export interface ISubjectAbilitySchema {
   key: string;
   label: string;
   default?: boolean;
+  /**
+   * Feature flag that has to be enabled for the ability to be exposed.
+   */
+  feature?: string;
 }
 
 export interface ISubjectAbilitiesSchema {
@@ -38,6 +55,10 @@ export interface ISubjectAbilitiesSchema {
   description?: string;
   abilities?: ISubjectAbilitySchema[];
   extraAbilities?: ISubjectAbilitySchema[];
+  /**
+   * Feature flag that has to be enabled for the subject to be exposed.
+   */
+  feature?: string;
 }
 
 export enum AbilitySubject {
@@ -46,6 +67,8 @@ export enum AbilitySubject {
   Report = 'Report',
   Account = 'Account',
   SaleInvoice = 'SaleInvoice',
+  RecurringInvoice = 'RecurringInvoice',
+  RecurringJournal = 'RecurringJournal',
   SaleEstimate = 'SaleEstimate',
   SaleReceipt = 'SaleReceipt',
   PaymentReceive = 'PaymentReceive',
@@ -55,12 +78,20 @@ export enum AbilitySubject {
   Customer = 'Customer',
   Vendor = 'Vendor',
   Cashflow = 'Cashflow',
+  BankRule = 'BankRule',
   ManualJournal = 'ManualJournal',
   Preferences = 'Preferences',
-  CreditNote = 'CreditNode',
+  CreditNote = 'CreditNote',
   VendorCredit = 'VendorCredit',
   Project = 'Project',
-  TaxRate = 'TaxRate'
+  TaxRate = 'TaxRate',
+  Webhook = 'Webhook',
+  AuditLog = 'AuditLog',
+  Role = 'Role',
+  Warehouse = 'Warehouse',
+  Branch = 'Branch',
+  Attachment = 'Attachment',
+  Budget = 'Budget',
 }
 
 export interface IRoleCreatedPayload {

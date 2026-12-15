@@ -1,9 +1,11 @@
 import type { ApiFetcher } from './fetch-utils';
+import { withNestedQuery } from './fetch-utils';
 import { paths } from './schema';
 import { OpForPath, OpQueryParams, OpRequestBody, OpResponseBody } from './utils';
 
 export const BANK_RULES_ROUTES = {
   RULES: '/api/banking/rules',
+  RULES_ORDER: '/api/banking/rules/order',
   RULE_BY_ID: '/api/banking/rules/{id}',
   ACCOUNTS_DISCONNECT: '/api/banking/accounts/{id}/disconnect',
   ACCOUNTS_REFRESH: '/api/banking/accounts/{id}/refresh',
@@ -26,6 +28,7 @@ export type BankRulesListResponse = OpResponseBody<OpForPath<typeof BANK_RULES_R
 export type BankRuleResponse = OpResponseBody<OpForPath<typeof BANK_RULES_ROUTES.RULE_BY_ID, 'get'>>;
 export type CreateBankRuleBody = OpRequestBody<OpForPath<typeof BANK_RULES_ROUTES.RULES, 'post'>>;
 export type EditBankRuleBody = OpRequestBody<OpForPath<typeof BANK_RULES_ROUTES.RULE_BY_ID, 'put'>>;
+export type ReorderBankRulesBody = OpRequestBody<OpForPath<typeof BANK_RULES_ROUTES.RULES_ORDER, 'put'>>;
 export type CreateBankRuleResponse = OpResponseBody<OpForPath<typeof BANK_RULES_ROUTES.RULES, 'post'>>;
 
 /** Path params for pause/resume/disconnect/refresh bank account (id = bankAccountId). */
@@ -106,6 +109,14 @@ export async function deleteBankRule(fetcher: ApiFetcher, id: number): Promise<v
   await del({ id });
 }
 
+export async function reorderBankRules(
+  fetcher: ApiFetcher,
+  body: ReorderBankRulesBody
+): Promise<void> {
+  const put = fetcher.path(BANK_RULES_ROUTES.RULES_ORDER).method('put').create();
+  await put(body);
+}
+
 export async function disconnectBankAccount(
   fetcher: ApiFetcher,
   id: number
@@ -160,7 +171,11 @@ export async function fetchMatchedTransactions(
     .method('get')
     .create();
   const ids = uncategorizedTransactionIds.map(String);
-  const { data } = await get({ uncategorizedTransactionIds: ids, ...query });
+  const { payload, init } = withNestedQuery({
+    uncategorizedTransactionIds: ids,
+    ...query,
+  });
+  const { data } = await get(payload, init);
   return data;
 }
 

@@ -2,17 +2,40 @@ import * as moment from 'moment';
 import type { Knex } from 'knex';
 import { Model, raw } from 'objection';
 import { castArray, difference, defaultTo } from 'lodash';
-import { BaseModel, PaginationQueryBuilderType } from '@/models/Model';
 import { ItemEntry } from '@/modules/TransactionItemEntry/models/ItemEntry';
-import { BillLandedCost } from '@/modules/BillLandedCosts/models/BillLandedCost';
 import { DiscountType } from '@/common/types/Discount';
 import { TenantBaseModel } from '@/modules/System/models/TenantBaseModel';
 import { ExportableModel } from '@/modules/Export/decorators/ExportableModel.decorator';
 import { InjectModelMeta } from '@/modules/Tenancy/TenancyModels/decorators/InjectModelMeta.decorator';
 import { BillMeta } from './Bill.meta';
+import { sanitizeSortDirection } from '@/modules/DynamicListing/DynamicFilter/sanitizeSortDirection';
 import { InjectModelDefaultViews } from '@/modules/Views/decorators/InjectModelDefaultViews.decorator';
 import { BillDefaultViews } from '../Bills.constants';
 import { InjectAttachable } from '@/modules/Attachments/decorators/InjectAttachable.decorator';
+import { TaxRateTransaction } from '@/modules/TaxRates/models/TaxRateTransaction.model';
+
+/**
+ * Bill total amount SQL expression that mirrors the `total` getter.
+ */
+const BILL_TOTAL_SQL = `(
+  COALESCE(AMOUNT, 0)
+  - CASE
+      WHEN DISCOUNT_TYPE = 'amount' THEN COALESCE(DISCOUNT, 0)
+      ELSE COALESCE(AMOUNT, 0) * (COALESCE(DISCOUNT, 0) / 100)
+    END
+  + COALESCE(ADJUSTMENT, 0)
+  + CASE WHEN IS_INCLUSIVE_TAX THEN 0 ELSE COALESCE(TAX_AMOUNT_WITHHELD, 0) END
+)`;
+
+/**
+ * Bill due amount SQL expression that mirrors the `dueAmount` getter.
+ */
+const BILL_DUE_AMOUNT_SQL = `GREATEST(
+  ${BILL_TOTAL_SQL}
+  - COALESCE(PAYMENT_AMOUNT, 0)
+  - COALESCE(CREDITED_AMOUNT, 0),
+  0
+)`;
 
 @InjectAttachable()
 @ExportableModel()
@@ -53,7 +76,8 @@ export class Bill extends TenantBaseModel {
 
   public entries?: ItemEntry[];
   public attachments!: Document[];
-  public locatedLandedCosts?: BillLandedCost[];
+  public taxes!: Array<TaxRateTransaction>;
+
   /**
    * Timestamps columns.
    */
@@ -244,6 +268,18 @@ export class Bill extends TenantBaseModel {
   }
 
   /**
+   * Retrieve the bill due amount in base currency.
+   * @return {number}
+   */
+  get dueAmountLocal(): number {
+    return this.dueAmount * defaultTo(this.exchangeRate, 1);
+  }
+
+  static dueAmountLocalExpression() {
+    return raw(`${BILL_DUE_AMOUNT_SQL} * COALESCE(??, 1)`, 'exchangeRate');
+  }
+
+  /**
    * Detarmine whether the bill is open.
    * @return {boolean}
    */
@@ -372,8 +408,8 @@ export class Bill extends TenantBaseModel {
       /**
        * Filters the overdue bills.
        */
-      overdue(query) {
-        query.where('due_date', '<', moment().format('YYYY-MM-DD'));
+      overdue(query, asDate = moment().format('YYYY-MM-DD')) {
+        query.where('due_date', '<', asDate);
       },
       /**
        * Filters the not overdue invoices.
@@ -405,7 +441,8 @@ export class Bill extends TenantBaseModel {
        * Sort the bills by full-payment bills.
        */
       sortByStatus(query, order) {
-        query.orderByRaw(`PAYMENT_AMOUNT = AMOUNT ${order}`);
+        const dir = sanitizeSortDirection(order);
+        query.orderByRaw(`PAYMENT_AMOUNT = AMOUNT ${dir}`);
       },
 
       /**
@@ -416,21 +453,26 @@ export class Bill extends TenantBaseModel {
           case 'draft':
             query.modify('draft');
             break;
+          case 'opened':
           case 'delivered':
-            query.modify('delivered');
+            query.modify('opened');
             break;
           case 'unpaid':
             query.modify('unpaid');
             break;
           case 'overdue':
           default:
+            query.modify('opened');
             query.modify('overdue');
+            query.whereRaw(`${BILL_DUE_AMOUNT_SQL} > 0`);
             break;
           case 'partially-paid':
-            query.modify('partiallyPaid');
+            query.whereRaw(`${BILL_DUE_AMOUNT_SQL} > 0`);
+            query.whereRaw(`${BILL_DUE_AMOUNT_SQL} < ${BILL_TOTAL_SQL}`);
             break;
           case 'paid':
-            query.modify('paid');
+            query.modify('opened');
+            query.whereRaw(`${BILL_DUE_AMOUNT_SQL} = 0`);
             break;
         }
       },
@@ -445,12 +487,16 @@ export class Bill extends TenantBaseModel {
       },
 
       dueBillsFromDate(query, asDate = moment().format('YYYY-MM-DD')) {
+        // Draft bills are not yet opened, hence not payables.
+        query.modify('opened');
         query.modify('dueBills');
-        query.modify('notOverdue');
+        query.modify('notOverdue', asDate);
         query.modify('fromDate', asDate);
       },
 
       overdueBillsFromDate(query, asDate = moment().format('YYYY-MM-DD')) {
+        // Draft bills are not yet opened, hence not payables.
+        query.modify('opened');
         query.modify('dueBills');
         query.modify('overdue', asDate);
         query.modify('fromDate', asDate);
@@ -480,12 +526,11 @@ export class Bill extends TenantBaseModel {
     const {
       ItemEntry,
     } = require('../../TransactionItemEntry/models/ItemEntry');
-    const {
-      BillLandedCost,
-    } = require('../../BillLandedCosts/models/BillLandedCost');
     const { Branch } = require('../../Branches/models/Branch.model');
     const { Warehouse } = require('../../Warehouses/models/Warehouse.model');
-    const { TaxRateModel } = require('../../TaxRates/models/TaxRate.model');
+    const {
+      TaxRateModel: _TaxRateModel,
+    } = require('../../TaxRates/models/TaxRate.model');
     const {
       TaxRateTransaction,
     } = require('../../TaxRates/models/TaxRateTransaction.model');
@@ -517,15 +562,6 @@ export class Bill extends TenantBaseModel {
         filter(builder) {
           builder.where('reference_type', 'Bill');
           builder.orderBy('index', 'ASC');
-        },
-      },
-
-      locatedLandedCosts: {
-        relation: Model.HasManyRelation,
-        modelClass: BillLandedCost,
-        join: {
-          from: 'bills.id',
-          to: 'bill_located_costs.billId',
         },
       },
 
@@ -634,7 +670,7 @@ export class Bill extends TenantBaseModel {
 
     return this.query(trx)
       .where('id', billId)
-    [changeMethod]('payment_amount', Math.abs(amount));
+      [changeMethod]('payment_amount', Math.abs(amount));
   }
 
   /**

@@ -21,6 +21,7 @@ import { CreateQuickInventoryAdjustmentDto } from '../dtos/CreateQuickInventoryA
 import { TenancyContext } from '@/modules/Tenancy/TenancyContext.service';
 import { ERRORS } from '../constants/InventoryAdjustments.constants';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
+import { formatDateFields } from '@/utils/format-date-fields';
 
 @Injectable()
 export class CreateQuickInventoryAdjustmentService {
@@ -56,6 +57,7 @@ export class CreateQuickInventoryAdjustmentService {
       {
         index: 1,
         itemId: adjustmentDTO.itemId,
+        batchId: adjustmentDTO.batchId,
         ...('increment' === adjustmentDTO.type
           ? {
               quantity: adjustmentDTO.quantity,
@@ -70,7 +72,16 @@ export class CreateQuickInventoryAdjustmentService {
       },
     ];
     const initialDTO = {
-      ...omit(adjustmentDTO, ['quantity', 'cost', 'itemId', 'publish']),
+      ...formatDateFields(
+        omit(adjustmentDTO, [
+          'quantity',
+          'cost',
+          'itemId',
+          'batchId',
+          'publish',
+        ]),
+        ['date'],
+      ),
       userId: authorizedUser.id,
       ...(adjustmentDTO.publish
         ? {
@@ -91,9 +102,10 @@ export class CreateQuickInventoryAdjustmentService {
    */
   public async createQuickAdjustment(
     quickAdjustmentDTO: CreateQuickInventoryAdjustmentDto,
+    trx?: Knex.Transaction,
   ): Promise<InventoryAdjustment> {
     // Retrieve the adjustment account or throw not found error.
-    const adjustmentAccount = await this.accountModel()
+    const _adjustmentAccount = await this.accountModel()
       .query()
       .findById(quickAdjustmentDTO.adjustmentAccountId)
       .throwIfNotFound();
@@ -138,7 +150,7 @@ export class CreateQuickInventoryAdjustmentService {
         } as IInventoryAdjustmentEventCreatedPayload,
       );
       return inventoryAdjustment;
-    });
+    }, trx);
   }
 
   /**

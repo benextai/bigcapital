@@ -22,6 +22,7 @@ import {
   CreateVendorCreditDto,
   EditVendorCreditDto,
 } from './dtos/VendorCredit.dto';
+import { VendorCreditResponseDto } from './dtos/VendorCreditResponse.dto';
 import { ApiCommonHeaders } from '@/common/decorators/ApiCommonHeaders';
 import {
   BulkDeleteDto,
@@ -32,16 +33,19 @@ import { PermissionGuard } from '@/modules/Roles/Permission.guard';
 import { AuthorizationGuard } from '@/modules/Roles/Authorization.guard';
 import { AbilitySubject } from '@/modules/Roles/Roles.types';
 import { VendorCreditAction } from './types/VendorCredit.types';
+import { RequireSubscriptionFeature } from '@/modules/Subscription/decorators/RequireSubscriptionFeature.decorator';
+import { SubscriptionFeature } from '@/modules/Subscription/SubscriptionFeatures';
 
 @Controller('vendor-credits')
 @ApiTags('Vendor Credits')
+@RequireSubscriptionFeature(SubscriptionFeature.VendorCredits)
 @ApiCommonHeaders()
-@ApiExtraModels(ValidateBulkDeleteResponseDto)
+@ApiExtraModels(ValidateBulkDeleteResponseDto, VendorCreditResponseDto)
 @UseGuards(AuthorizationGuard, PermissionGuard)
 export class VendorCreditsController {
   constructor(
     private readonly vendorCreditsApplication: VendorCreditsApplicationService,
-  ) { }
+  ) {}
 
   @Post('validate-bulk-delete')
   @RequirePermission(VendorCreditAction.Delete, AbilitySubject.VendorCredit)
@@ -122,6 +126,11 @@ export class VendorCreditsController {
   @Get(':id')
   @RequirePermission(VendorCreditAction.View, AbilitySubject.VendorCredit)
   @ApiOperation({ summary: 'Retrieves the vendor credit details.' })
+  @ApiResponse({
+    status: 200,
+    description: 'The vendor credit details have been successfully retrieved.',
+    schema: { $ref: getSchemaPath(VendorCreditResponseDto) },
+  })
   async getVendorCredit(@Param('id') vendorCreditId: number) {
     return this.vendorCreditsApplication.getVendorCredit(vendorCreditId);
   }

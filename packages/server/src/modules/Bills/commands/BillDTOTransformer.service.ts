@@ -7,7 +7,7 @@ import { formatDateFields } from '@/utils/format-date-fields';
 import { BranchTransactionDTOTransformer } from '@/modules/Branches/integrations/BranchTransactionDTOTransform';
 import { WarehouseTransactionDTOTransform } from '@/modules/Warehouses/Integrations/WarehouseTransactionDTOTransform';
 import { ItemEntry } from '@/modules/TransactionItemEntry/models/ItemEntry';
-import { Item } from '@/modules/Items/models/Item';
+import { ItemsEntriesService } from '@/modules/Items/ItemsEntries.service';
 import { Vendor } from '@/modules/Vendors/models/Vendor';
 import { ItemEntriesTaxTransactions } from '@/modules/TaxRates/ItemEntriesTaxTransactions.service';
 import { Bill } from '../models/Bill';
@@ -27,7 +27,7 @@ export class BillDTOTransformer {
     @Inject(ItemEntry.name)
     private itemEntryModel: TenantModelProxy<typeof ItemEntry>,
 
-    @Inject(Item.name) private itemModel: TenantModelProxy<typeof Item>,
+    private readonly itemsEntriesService: ItemsEntriesService,
   ) {}
 
   /**
@@ -37,19 +37,6 @@ export class BillDTOTransformer {
    */
   private getBillEntriesTotal(entries: ItemEntry[]): number {
     return sumBy(entries, (e) => this.itemEntryModel().calcAmount(e));
-  }
-
-  /**
-   * Retrieve the bill landed cost amount.
-   * @param {CreateBillDto} billDTO
-   * @returns {number}
-   */
-  private getBillLandedCostAmount(billDTO: CreateBillDto): number {
-    const costEntries = billDTO.entries.filter((entry) => entry.landedCost);
-
-    // return this.getBillEntriesTotal(costEntries);
-
-    return 0;
   }
 
   /**
@@ -66,8 +53,6 @@ export class BillDTOTransformer {
     const amount = sumBy(billDTO.entries, (e) =>
       this.itemEntryModel().calcAmount(e),
     );
-    // Retrieve the landed cost amount from landed cost entries.
-    const landedCostAmount = this.getBillLandedCostAmount(billDTO);
 
     // Retrieve the authorized user.
     const authorizedUser = await this.tenancyContext.getSystemUser();
@@ -78,7 +63,7 @@ export class BillDTOTransformer {
     const initialEntries = billDTO.entries.map((entry) => ({
       referenceType: 'Bill',
       isInclusiveTax: billDTO.isInclusiveTax,
-      ...omit(entry, ['amount']),
+      ...omit(entry, ['amount', 'batches']),
     }));
     const asyncEntries = await composeAsync(
       // Associate tax rate from tax id to entries.
@@ -86,7 +71,7 @@ export class BillDTOTransformer {
       // Associate tax rate id from tax code to entries.
       this.taxDTOTransformer.assocTaxRateIdFromCodeToEntries,
       // Sets the default cost account to the bill entries.
-      this.setBillEntriesDefaultAccounts(),
+      this.itemsEntriesService.setPurchaseEntriesDefaultAccounts,
     )(initialEntries);
 
     const entries = R.compose(
@@ -102,7 +87,7 @@ export class BillDTOTransformer {
         'dueDate',
       ]),
       amount,
-      landedCostAmount,
+      landedCostAmount: 0,
       currencyCode: vendor.currencyCode,
       exchangeRate: billDTO.exchangeRate || 1,
       billNumber,
@@ -124,28 +109,5 @@ export class BillDTOTransformer {
       // Associates tax amount withheld to the model.
       this.taxDTOTransformer.assocTaxAmountWithheldFromEntries,
     )(asyncDto) as Bill;
-  }
-
-  /**
-   * Sets the default cost account to the bill entries.
-   */
-  private setBillEntriesDefaultAccounts() {
-    return async (entries: ItemEntry[]) => {
-      const entriesItemsIds = entries.map((e) => e.itemId);
-      const items = await this.itemModel()
-        .query()
-        .whereIn('id', entriesItemsIds);
-
-      return entries.map((entry) => {
-        const item = items.find((i) => i.id === entry.itemId);
-
-        return {
-          ...entry,
-          ...(item.type !== 'inventory' && {
-            costAccountId: entry.costAccountId || item.costAccountId,
-          }),
-        };
-      });
-    };
   }
 }

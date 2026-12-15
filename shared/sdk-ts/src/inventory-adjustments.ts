@@ -1,4 +1,5 @@
 import type { ApiFetcher } from './fetch-utils';
+import { withIdempotencyKey } from './fetch-utils';
 import { paths } from './schema';
 import { OpForPath, OpQueryParams, OpRequestBody, OpResponseBody } from './utils';
 
@@ -12,6 +13,7 @@ export const INVENTORY_ADJUSTMENTS_ROUTES = {
 export type InventoryAdjustmentsListResponse = OpResponseBody<OpForPath<typeof INVENTORY_ADJUSTMENTS_ROUTES.LIST, 'get'>>;
 export type InventoryAdjustment = OpResponseBody<OpForPath<typeof INVENTORY_ADJUSTMENTS_ROUTES.BY_ID, 'get'>>;
 export type CreateQuickInventoryAdjustmentBody = OpRequestBody<OpForPath<typeof INVENTORY_ADJUSTMENTS_ROUTES.QUICK, 'post'>>;
+export type EditQuickInventoryAdjustmentBody = OpRequestBody<OpForPath<typeof INVENTORY_ADJUSTMENTS_ROUTES.BY_ID, 'put'>>;
 export type GetInventoryAdjustmentsQuery = OpQueryParams<OpForPath<typeof INVENTORY_ADJUSTMENTS_ROUTES.LIST, 'get'>>;
 
 export async function fetchInventoryAdjustments(
@@ -33,10 +35,20 @@ export async function fetchInventoryAdjustment(fetcher: ApiFetcher, id: number):
 
 export async function createQuickInventoryAdjustment(
   fetcher: ApiFetcher,
-  values: CreateQuickInventoryAdjustmentBody
+  values: CreateQuickInventoryAdjustmentBody,
+  idempotencyKey?: string
 ): Promise<void> {
   const post = fetcher.path(INVENTORY_ADJUSTMENTS_ROUTES.QUICK).method('post').create();
-  await post(values);
+  await post(values, withIdempotencyKey(idempotencyKey));
+}
+
+export async function editQuickInventoryAdjustment(
+  fetcher: ApiFetcher,
+  id: number,
+  values: EditQuickInventoryAdjustmentBody
+): Promise<void> {
+  const put = fetcher.path(INVENTORY_ADJUSTMENTS_ROUTES.BY_ID).method('put').create();
+  await put({ id, ...values });
 }
 
 export async function deleteInventoryAdjustment(fetcher: ApiFetcher, id: number): Promise<void> {
