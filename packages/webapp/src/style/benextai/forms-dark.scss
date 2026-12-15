@@ -6,19 +6,19 @@
 // already lives in blueprint-dark.scss and is not repeated here, except where the
 // danger border has to reach inputs that carry no intent of their own.
 //
-// Converts Bigcapital's Blueprint `.bp4-form-group.bp4-inline` (label on the left) into
-// a column (label above). No markup or logic changes. Every rule is scoped to `body.bp4-dark`.
+// Converts Bigcapital's Blueprint `.bp6-form-group.bp6-inline` (label on the left) into
+// a column (label above). No markup or logic changes. Every rule is scoped to `body.bp6-dark`.
 
-body.bp4-dark {
+body.bp6-dark {
   // Stacked labels ----------------------------------------------------
   // Inline groups become columns: label on top, field below, both full width.
-  // Selectors are one step longer than Bigcapital's `.bp4-form-group.bp4-inline label.bp4-label`
+  // Selectors are one step longer than Bigcapital's `.bp6-form-group.bp6-inline label.bp6-label`
   // (and the styled-components `min-width: 140px` in CustomerFormFormik) so they win.
-  .bp4-form-group.bp4-inline {
+  .bp6-form-group.bp6-inline {
     flex-direction: column;
     align-items: stretch;
 
-    > label.bp4-label {
+    > label.bp6-label {
       width: auto;
       min-width: 0;
       margin: 0 0 4px 0;
@@ -27,14 +27,14 @@ body.bp4-dark {
       color: var(--bx-faint);
     }
 
-    > .bp4-form-content {
+    > .bp6-form-content {
       flex: 1 1 auto;
       min-width: 0;
     }
   }
 
   // Non-inline groups already stack; match the same 4px label gap and faint colour.
-  .bp4-form-group > label.bp4-label {
+  .bp6-form-group > label.bp6-label {
     margin-bottom: 4px;
     font-size: 12px;
     line-height: 16px;
@@ -42,15 +42,15 @@ body.bp4-dark {
   }
 
   // Required asterisk: Bigcapital paints it plain red, use the error token.
-  label.bp4-label .required {
+  label.bp6-label .required {
     color: var(--bx-err);
   }
 
   // Helper and sub-label text ----------------------------------------
   // Blueprint's dark helper colour is applied at a higher specificity than blueprint-dark's,
   // so this rule adds one extra class to stay on top.
-  .bp4-form-group .bp4-form-helper-text,
-  .bp4-form-group .bp4-form-group-sub-label {
+  .bp6-form-group .bp6-form-helper-text,
+  .bp6-form-group .bp6-form-group-sub-label {
     margin-top: 4px;
     font-size: 12px;
     line-height: 16px;
@@ -59,22 +59,22 @@ body.bp4-dark {
 
   // Intent: danger ----------------------------------------------------
   // Group-level error: label, helper text and any bare field take the error token.
-  .bp4-form-group.bp4-intent-danger {
-    > label.bp4-label {
+  .bp6-form-group.bp6-intent-danger {
+    > label.bp6-label {
       color: var(--bx-err);
     }
 
-    .bp4-form-helper-text,
-    .bp4-form-group-sub-label {
+    .bp6-form-helper-text,
+    .bp6-form-group-sub-label {
       color: var(--bx-err);
     }
 
-    .bp4-input,
-    .bp4-html-select select {
+    .bp6-input,
+    .bp6-html-select select {
       border-color: var(--bx-err);
 
       &:focus,
-      &.bp4-active {
+      &.bp6-active {
         border-color: var(--bx-err);
         box-shadow: 0 0 0 3px var(--bx-err-soft);
       }
@@ -82,11 +82,11 @@ body.bp4-dark {
   }
 
   // Controls (checkbox, radio, switch) inside form groups -------------
-  .bp4-form-group .bp4-control {
+  .bp6-form-group .bp6-control {
     color: var(--bx-muted);
   }
 
-  .bp4-form-group .bp4-control.bp4-disabled {
+  .bp6-form-group .bp6-control.bp6-disabled {
     color: var(--bx-light);
   }
 }

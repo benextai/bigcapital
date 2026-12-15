@@ -8,7 +8,7 @@
  * The LIGHT set is recorded here so the later light-mode pass is only wiring;
  * nothing reads it yet, so light mode renders exactly as before.
  *
- * Bigcapital applies dark mode with the `bp4-dark` class on <html> and <body>.
+ * Bigcapital applies dark mode with the `bp6-dark` class on <html> and <body>.
  */
 
 :root {
@@ -57,8 +57,8 @@
 }
 
 /* Dark set: live. `--bx-faint` #818181 already passes AA (about 4.6:1) on the dark surfaces. */
-.bp4-dark,
-body.bp4-dark {
+.bp6-dark,
+body.bp6-dark {
   --bx-bg: #141414;
   --bx-surface: #171717;
   --bx-surface-2: #1b1b1b;

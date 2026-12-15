@@ -1,10 +1,10 @@
 // List pages (datatables, dashboard views bar, empty states, pagination), Benextai Documents style (dark).
-// Styling only. Every rule is scoped under `body.bp4-dark` and uses the --bx-* tokens from tokens.css.
+// Styling only. Every rule is scoped under `body.bp6-dark` and uses the --bx-* tokens from tokens.css.
 // Selectors mirror components/DataTable/DataTable.scss and pages/Dashboard/Dashboard.scss but are
 // longer so they win regardless of stylesheet order. Form controls, topbar and line-item tables
 // are owned elsewhere and are not touched here.
 
-body.bp4-dark {
+body.bp6-dark {
   // ---- Datatable: header + body density ----
   .bigcapital-datatable .table {
     font-size: 14px;
@@ -91,11 +91,11 @@ body.bp4-dark {
     background: transparent;
     border-bottom: 1px solid var(--bx-line);
 
-    .bp4-navbar-divider {
+    .bp6-navbar-divider {
       border-left-color: var(--bx-line);
     }
 
-    .bp4-navbar {
+    .bp6-navbar {
       background-color: transparent;
       box-shadow: none;
     }
@@ -106,7 +106,7 @@ body.bp4-dark {
     box-shadow: none;
     border-bottom: 1px solid var(--bx-line);
 
-    .bp4-button {
+    .bp6-button {
       color: var(--bx-muted);
 
       &:hover {
@@ -115,7 +115,7 @@ body.bp4-dark {
       }
     }
 
-    .bp4-tab[aria-selected='true'] {
+    .bp6-tab[aria-selected='true'] {
       box-shadow: inset 0 -2px 0 var(--bx-blue);
     }
   }
@@ -123,7 +123,7 @@ body.bp4-dark {
   .tabs--dashboard-views {
     user-select: none;
 
-    .bp4-tab {
+    .bp6-tab {
       color: var(--bx-muted);
       font-weight: 500;
 
@@ -137,37 +137,37 @@ body.bp4-dark {
       }
     }
 
-    .bp4-tab-indicator-wrapper .bp4-tab-indicator {
+    .bp6-tab-indicator-wrapper .bp6-tab-indicator {
       height: 2px;
       background-color: var(--bx-blue);
     }
   }
 
-  .button--new-view .bp4-icon {
+  .button--new-view .bp6-icon {
     color: var(--bx-faint);
   }
 
   // ---- Status tags inside tables: soft tinted chips ----
-  .bigcapital-datatable .bp4-tag {
+  .bigcapital-datatable .bp6-tag {
     border-radius: var(--bx-radius-sm);
     font-size: 12px;
     font-weight: 500;
     background: var(--bx-surface-3);
     color: var(--bx-muted);
   }
-  .bigcapital-datatable .bp4-tag.bp4-intent-success {
+  .bigcapital-datatable .bp6-tag.bp6-intent-success {
     background: var(--bx-ok-soft);
     color: var(--bx-ok);
   }
-  .bigcapital-datatable .bp4-tag.bp4-intent-danger {
+  .bigcapital-datatable .bp6-tag.bp6-intent-danger {
     background: var(--bx-err-soft);
     color: var(--bx-err);
   }
-  .bigcapital-datatable .bp4-tag.bp4-intent-warning {
+  .bigcapital-datatable .bp6-tag.bp6-intent-warning {
     background: var(--bx-warn-soft);
     color: var(--bx-warn);
   }
-  .bigcapital-datatable .bp4-tag.bp4-intent-primary {
+  .bigcapital-datatable .bp6-tag.bp6-intent-primary {
     background: var(--bx-blue-soft);
     color: var(--bx-blue-ink);
   }
@@ -187,12 +187,12 @@ body.bp4-dark {
     font-size: 13px;
     color: var(--bx-muted);
 
-    .bp4-button {
+    .bp6-button {
       background: transparent;
       color: var(--bx-muted);
     }
 
-    .pagination__item:not([class*='bp4-intent-']) {
+    .pagination__item:not([class*='bp6-intent-']) {
       color: var(--bx-muted);
       border-radius: var(--bx-radius-sm);
 
@@ -201,18 +201,18 @@ body.bp4-dark {
         color: var(--bx-ink);
       }
 
-      .bp4-icon {
+      .bp6-icon {
         color: var(--bx-faint);
       }
     }
 
     .pagination__item.is-active {
-      &.bp4-intent-primary:disabled,
-      &.bp4-intent-primary.bp4-disabled {
+      &.bp6-intent-primary:disabled,
+      &.bp6-intent-primary.bp6-disabled {
         background-color: var(--bx-blue-soft);
       }
 
-      .bp4-button-text {
+      .bp6-button-text {
         color: var(--bx-ink);
       }
     }

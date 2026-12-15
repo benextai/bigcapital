@@ -8,7 +8,7 @@
 }
 
 // Icon slot (both themes): same footprint whatever the colours.
-.sidebar .sidebar-menu .bp4-menu-item > .bx-nav-icon {
+.sidebar .sidebar-menu .bp6-menu-item > .bx-nav-icon {
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -17,7 +17,7 @@
   margin: 0 10px 0 0;
 }
 
-body.bp4-dark {
+body.bp6-dark {
   .sidebar {
     font-family: var(--bx-font);
     background: var(--bx-bg);
@@ -28,10 +28,10 @@ body.bp4-dark {
     }
 
     .sidebar__head-organization {
-      .bp4-button.title,
-      .bp4-button.title:hover,
-      .bp4-button.title:focus,
-      .bp4-button.title:active {
+      .bp6-button.title,
+      .bp6-button.title:hover,
+      .bp6-button.title:focus,
+      .bp6-button.title:active {
         background: transparent;
         border-color: transparent;
         box-shadow: none;
@@ -41,14 +41,14 @@ body.bp4-dark {
         letter-spacing: 0;
       }
 
-      .bp4-button.title .bp4-button-text {
+      .bp6-button.title .bp6-button-text {
         display: flex;
         align-items: center;
         gap: 10px;
         margin-right: 4px;
       }
 
-      .bp4-button.title svg {
+      .bp6-button.title svg {
         fill: var(--bx-faint);
       }
 
@@ -74,14 +74,14 @@ body.bp4-dark {
     }
 
     // ---- Menu ----
-    // Blueprint's generic `.bp4-menu` skin paints a surface colour; the sidebar menu must stay
+    // Blueprint's generic `.bp6-menu` skin paints a surface colour; the sidebar menu must stay
     // transparent or it shows as a lighter block against the sidebar background.
     .sidebar-menu {
       background: transparent;
       min-width: 0;
       padding: 4px 8px 2rem;
 
-      .bp4-menu-item {
+      .bp6-menu-item {
         display: flex;
         align-items: center;
         min-height: 30px;
@@ -112,8 +112,8 @@ body.bp4-dark {
           background: var(--bx-active);
         }
 
-        &.bp4-active,
-        &.bp4-active.bp4-intent-primary {
+        &.bp6-active,
+        &.bp6-active.bp6-intent-primary {
           background: var(--bx-active);
           color: var(--bx-ink);
 
@@ -124,7 +124,7 @@ body.bp4-dark {
       }
 
       // Section labels: "Sales & Inventory", "Accounting", "System".
-      .bp4-menu-item-labeler {
+      .bp6-menu-item-labeler {
         padding: 14px 8px 6px;
         margin: 0;
         font-size: 12px;

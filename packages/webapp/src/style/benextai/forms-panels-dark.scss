@@ -4,7 +4,7 @@
 // SettingsSection cards via a `.txn-panels` wrapper. Each zone keeps its own component, so its
 // original full-width band / padding / nested Paper is reset here — the panel is now the card.
 
-body.bp4-dark {
+body.bp6-dark {
   // Centred panel column on the grey page. SettingsSection stacks with `& + & { margin-top }`.
   .txn-panels {
     max-width: 1100px;
@@ -23,7 +23,7 @@ body.bp4-dark {
     margin: 0 !important;
     padding: 0 !important;
   }
-  .txn-zone--footer .bp4-card {
+  .txn-zone--footer .bp6-card {
     box-shadow: none !important;
     border: 0 !important;
     background: transparent !important;

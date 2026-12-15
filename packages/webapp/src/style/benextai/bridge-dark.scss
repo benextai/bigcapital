@@ -1,7 +1,7 @@
 // Bridge: maps Bigcapital's existing `--color-*` variables onto the Benextai tokens (dark mode only).
 //
 // Bigcapital screens already read these variables, so remapping them restyles the
-// app without touching any component. Declared after the original `body.bp4-dark`
+// app without touching any component. Declared after the original `body.bp6-dark`
 // block in _variables.scss (same specificity, later wins).
 //
 // Two layers:
@@ -9,9 +9,9 @@
 //   2. explicit semantic variables whose Documents meaning differs from their ramp step
 
 // Specificity note: many component stylesheets `@import '_base'`, which re-emits the original
-// `body.bp4-dark { --color-* }` block inside lazily loaded CSS chunks, after this file. The doubled
+// `body.bp6-dark { --color-* }` block inside lazily loaded CSS chunks, after this file. The doubled
 // class (0,2,1 vs 0,1,1) keeps this bridge on top whichever chunk loads last.
-body.bp4-dark.bp4-dark {
+body.bp6-dark.bp6-dark {
   // 1. Ramps -------------------------------------------------------------
   // dark-gray1..5 = background, surface, raised surface, hairline, strong hairline
   --color-dark-gray1: var(--bx-bg);

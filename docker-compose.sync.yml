@@ -5,3 +5,5 @@ services:
     image: bigcapital-server:sync
   webapp:
     image: bigcapital-webapp:sync
+  docs:
+    image: benextai/docs:sync

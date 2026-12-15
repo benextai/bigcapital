@@ -126,7 +126,7 @@ const BY_HREF = {
 
 /**
  * Icon element for a sidebar menu item, or undefined when it has none.
- * The element carries `bp4-icon` so it slots into Blueprint's MenuItem icon position.
+ * The element carries `bp6-icon` so it slots into Blueprint's MenuItem icon position.
  */
 export function getSidebarItemIcon(item) {
   const name = BY_OVERLAY_ID[item.overlayId] || BY_HREF[item.href];
@@ -135,7 +135,7 @@ export function getSidebarItemIcon(item) {
 
 export function SidebarIcon({ name, size = 18 }) {
   return (
-    <span className="bp4-icon bx-nav-icon" aria-hidden="true">
+    <span className="bp6-icon bx-nav-icon" aria-hidden="true">
       <svg
         width={size}
         height={size}

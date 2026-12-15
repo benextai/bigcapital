@@ -23,7 +23,7 @@ const inputGroupCss = css`
     max-width: 110px;
     padding-left: 8px;
   }
-  & .bp4-input-action {
+  & .bp6-input-action {
     right: 10px;
   }
 `;

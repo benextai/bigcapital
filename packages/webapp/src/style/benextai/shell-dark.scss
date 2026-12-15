@@ -7,10 +7,10 @@
 // Does NOT own: .dashboard__datatable / .bigcapital-datatable (table card), .sidebar*, form controls.
 //
 // The page card is skipped when the page renders a datatable, because the datatable card already
-// sits on the grey backdrop. Selectors are scoped under body.bp4-dark and written longer than the
+// sits on the grey backdrop. Selectors are scoped under body.bp6-dark and written longer than the
 // hardcoded rules in style/pages/Dashboard/Dashboard.scss so they win regardless of load order.
 
-body.bp4-dark {
+body.bp6-dark {
   // ---- Grey backdrop behind the page ----
   .dashboard__insider {
     background: var(--bx-bg);
@@ -38,7 +38,7 @@ body.bp4-dark {
     align-items: center;
 
     // Sidebar hamburger.
-    .dashboard__topbar-sidebar-toggle .bp4-button.bp4-minimal {
+    .dashboard__topbar-sidebar-toggle .bp6-button.bp6-minimal {
       &,
       &:hover,
       &:focus,
@@ -76,16 +76,16 @@ body.bp4-dark {
     }
 
     .dashboard__breadcrumbs {
-      .bp4-breadcrumb {
+      .bp6-breadcrumb {
         font-size: 13px;
         color: var(--bx-muted);
       }
 
-      .bp4-breadcrumb-current {
+      .bp6-breadcrumb-current {
         color: var(--bx-ink);
       }
 
-      .bp4-breadcrumbs-collapsed {
+      .bp6-breadcrumbs-collapsed {
         background: var(--bx-hover);
 
         &:hover {
@@ -109,7 +109,7 @@ body.bp4-dark {
         }
       }
 
-      .bp4-icon {
+      .bp6-icon {
         color: var(--bx-faint);
       }
     }
@@ -120,21 +120,21 @@ body.bp4-dark {
     }
 
     // Right side: quick find, quick new, notifications, help.
-    .dashboard__topbar-navbar.bp4-navbar {
+    .dashboard__topbar-navbar.bp6-navbar {
       background: transparent;
       box-shadow: none;
       min-height: 0;
 
-      .bp4-navbar-group {
+      .bp6-navbar-group {
         gap: 2px;
       }
 
-      .bp4-navbar-divider {
+      .bp6-navbar-divider {
         border-left-color: var(--bx-line);
       }
 
-      .bp4-button,
-      .form-group-quick-new-downDrop .bp4-popover-target .bp4-button {
+      .bp6-button,
+      .form-group-quick-new-downDrop .bp6-popover-target .bp6-button {
         &,
         &:focus {
           background: transparent;
@@ -151,16 +151,16 @@ body.bp4-dark {
         }
 
         &:active,
-        &.bp4-active {
+        &.bp6-active {
           background: var(--bx-active);
           color: var(--bx-ink);
         }
 
-        .bp4-icon {
+        .bp6-icon {
           color: var(--bx-faint);
         }
 
-        &:hover .bp4-icon {
+        &:hover .bp6-icon {
           color: var(--bx-ink);
         }
 

@@ -52,11 +52,11 @@ export const SettingsGrid = styled.div`
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .bp4-form-group {
+  .bp6-form-group {
     margin: 0 0 16px;
   }
 
-  && .bp4-form-helper-text {
+  && .bp6-form-helper-text {
     margin-top: 6px;
     font-size: 12px;
     color: var(--bx-faint, inherit);
