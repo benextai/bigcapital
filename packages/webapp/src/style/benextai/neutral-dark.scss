@@ -1,0 +1,66 @@
+// Blueprint's dark theme is a cool blue-grey (#1c2127 ... #abb3bf). Re-point its palette and table variables at
+// neutral greys of the same lightness, so nothing that reads them (tables, borders, muted text, icons) tints blue.
+.bp6-dark,
+body.bp6-dark {
+  --bp-palette-dark-gray-1: #1b1b1b;
+  --bp-palette-dark-gray-2: #222222;
+  --bp-palette-dark-gray-3: #2b2b2b;
+  --bp-palette-dark-gray-4: #383838;
+  --bp-palette-dark-gray-5: #444444;
+  --bp-palette-gray-1: #666666;
+  --bp-palette-gray-2: #7a7a7a;
+  --bp-palette-gray-3: #959595;
+  --bp-palette-gray-4: #b3b3b3;
+  --bp-palette-gray-5: #cccccc;
+  --bp-palette-light-gray-1: #d6d6d6;
+  --bp-palette-light-gray-2: #e0e0e0;
+  --bp-surface-border-color-default: #6666661f;
+  --bp-surface-border-color-strong: #66666640;
+  --bp-surface-layer-color-default: #6666660d;
+  --bp-typography-color-default-disabled: #b3b3b399;
+  --bp-surface-background-color-default-hover: #1b1b1b;
+  --bp-surface-background-color-default-active: #222222;
+
+  --color-dark-gray1: #1b1b1b;
+  --color-dark-gray2: #222222;
+  --color-dark-gray3: #2b2b2b;
+  --color-dark-gray4: #383838;
+  --color-dark-gray5: #444444;
+  --color-dark-gray6: #4d4d4d;
+  --color-gray1: #666666;
+  --color-gray2: #7a7a7a;
+  --color-gray3: #959595;
+  --color-gray4: #b3b3b3;
+  --color-gray5: #cccccc;
+  --color-light-gray1: #d6d6d6;
+  --color-light-gray2: #e0e0e0;
+  --color-muted-text: #b3b3b3;
+
+  // @blueprintjs/table dark variables
+  --bp6-table-dark-cell-background-color: #2b2b2b;
+  --bp6-table-dark-background-color: #383838;
+  --bp6-table-dark-header-hover-background-color: #444444;
+  --bp6-table-dark-text-color-muted: #b3b3b3;
+  --bp6-table-dark-icon-color: #b3b3b3;
+  --bp6-table-dark-text-color-disabled: rgba(179, 179, 179, 0.6);
+}
+
+// Rules that hard-code the blue-grey instead of reading a variable.
+.bp6-dark {
+  .bp6-text-muted,
+  .bp6-breadcrumb,
+  .bp6-breadcrumbs-collapsed,
+  .bp6-table-row-selection-checkbox,
+  .bp6-table-row-headers,
+  .bp6-table-row-headers-cells-container {
+    color: var(--bx-muted);
+  }
+
+  .bp6-table-quadrant {
+    background-color: rgba(23, 23, 23, 0.6);
+  }
+
+  .bp6-table-pagination-bar-text {
+    color: var(--bx-faint);
+  }
+}
