@@ -15,3 +15,18 @@ export function ItemFormSectionTitle({
 }) {
   return <h4 className={itemFormSectionTitleClass}>{children}</h4>;
 }
+
+const itemFormRowClass = css`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+
+  > * {
+    min-width: 0;
+  }
+`;
+
+/** Lays its form groups out in two equal columns. */
+export function ItemFormRow({ children }: { children: React.ReactNode }) {
+  return <div className={itemFormRowClass}>{children}</div>;
+}

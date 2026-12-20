@@ -66,7 +66,7 @@ export function ItemForm({ itemId }: ItemFormProps) {
       <ItemFormDashboardTitle />
 
       <ItemFormPageLoading>
-        <Box mx={'auto'} maxWidth={800}>
+        <Box mx={'auto'} w={'100%'} maxWidth={1000}>
           <ItemFormFormik onSubmitSuccess={handleSubmitSuccess} />
         </Box>
       </ItemFormPageLoading>

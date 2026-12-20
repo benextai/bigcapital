@@ -35,6 +35,8 @@ export function ItemFormContent() {
           className={css`
             position: sticky;
             top: 20px;
+            width: 140px;
+            flex-shrink: 0;
           `}
           vertical
         >

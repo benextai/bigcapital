@@ -3,7 +3,7 @@ import { useFormikContext } from 'formik';
 import React from 'react';
 import intl from 'react-intl-universal';
 import { useItemFormContext } from './ItemFormProvider';
-import { ItemFormSectionTitle } from './ItemFormSectionTitle';
+import { ItemFormRow, ItemFormSectionTitle } from './ItemFormSectionTitle';
 import {
   sellDescriptionFieldShouldUpdate,
   sellAccountFieldShouldUpdate,
@@ -54,46 +54,50 @@ export function ItemFormSellingSection() {
         />
       </FFormGroup>
 
-      {/*------------- Selling price ------------- */}
-      <FFormGroup
-        name={'sellPrice'}
-        label={<T id={'selling_price'} />}
-        inline={true}
-        fastField
-      >
-        <ControlGroup fill>
-          <InputPrependText text={baseCurrency} />
-          <FMoneyInputGroup
-            name={'sellPrice'}
-            shouldUpdate={sellPriceFieldShouldUpdate}
-            sellable={values.sellable}
-            inputGroupProps={{ fill: true }}
-            disabled={!values.sellable}
-            fastField
-          />
-        </ControlGroup>
-      </FFormGroup>
+      <ItemFormRow>
+        {/*------------- Selling price ------------- */}
+        <FFormGroup
+          name={'sellPrice'}
+          label={<T id={'selling_price'} />}
+          inline={true}
+          fastField
+        >
+          <ControlGroup fill>
+            <InputPrependText text={baseCurrency} />
+            <FMoneyInputGroup
+              name={'sellPrice'}
+              shouldUpdate={sellPriceFieldShouldUpdate}
+              sellable={values.sellable}
+              inputGroupProps={{ fill: true }}
+              disabled={!values.sellable}
+              fastField
+            />
+          </ControlGroup>
+        </FFormGroup>
 
-      {/*------------- Selling account ------------- */}
-      <FFormGroup
-        label={<T id={'account'} />}
-        name={'sellAccountId'}
-        labelInfo={<Hint content={intl.get('item.field.sell_account.hint')} />}
-        inline={true}
-      >
-        <AccountsSelect
+        {/*------------- Selling account ------------- */}
+        <FFormGroup
+          label={<T id={'account'} />}
           name={'sellAccountId'}
-          items={accounts}
-          placeholder={intl.get('select_account')}
-          disabled={!values.sellable}
-          filterByParentTypes={[ACCOUNT_PARENT_TYPE.INCOME]}
-          fill={true}
-          allowCreate={true}
-          fastField={true}
-          sellable={values.sellable}
-          shouldUpdate={sellAccountFieldShouldUpdate}
-        />
-      </FFormGroup>
+          labelInfo={
+            <Hint content={intl.get('item.field.sell_account.hint')} />
+          }
+          inline={true}
+        >
+          <AccountsSelect
+            name={'sellAccountId'}
+            items={accounts}
+            placeholder={intl.get('select_account')}
+            disabled={!values.sellable}
+            filterByParentTypes={[ACCOUNT_PARENT_TYPE.INCOME]}
+            fill={true}
+            allowCreate={true}
+            fastField={true}
+            sellable={values.sellable}
+            shouldUpdate={sellAccountFieldShouldUpdate}
+          />
+        </FFormGroup>
+      </ItemFormRow>
 
       {/*------------- Sell Tax Rate ------------- */}
       {isSalesTaxFeatureCan && (

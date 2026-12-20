@@ -12,7 +12,7 @@ const itemFormSectionDividerClass = css`
 
 export function ItemFormSections() {
   return (
-    <Box>
+    <Box flex={1} minWidth={0}>
       <ItemFormBasicSection />
       <Divider className={itemFormSectionDividerClass} />
 

@@ -73,8 +73,9 @@ export function ItemFormFloatingActions() {
 
 const FloatingActionsGroup = styled(Group)`
   padding: 10px 0;
-  padding-left: 165px;
-  border-top: 1px solid #50555a;
+  /* Tabs width (140px) + group gap (20px) so Save lines up with the fields. */
+  padding-left: 160px;
+  border-top: 1px solid var(--color-card-border);
   position: sticky;
   bottom: 0;
   background: var(--color-card-background);

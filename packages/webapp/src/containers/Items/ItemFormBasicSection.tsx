@@ -4,7 +4,7 @@ import React, { useRef, useEffect } from 'react';
 import intl from 'react-intl-universal';
 import { getItemUnitOptions } from './constants';
 import { useItemFormContext } from './ItemFormProvider';
-import { ItemFormSectionTitle } from './ItemFormSectionTitle';
+import { ItemFormRow, ItemFormSectionTitle } from './ItemFormSectionTitle';
 import {
   FCheckbox,
   FieldRequiredHint,
@@ -81,68 +81,72 @@ export function ItemFormBasicSection() {
         </FRadioGroup>
       </FFormGroup>
 
-      {/*----------- Item name ----------*/}
-      <FFormGroup
-        name={'name'}
-        label={<T id={'item_name'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-        fastField
-      >
-        <FInputGroup
-          name={'name'}
-          inputRef={(ref: HTMLInputElement | null) => {
-            nameFieldRef.current = ref;
-          }}
+      <ItemFormRow>
+        {/*----------- SKU ----------*/}
+        <FFormGroup
+          name={'code'}
+          label={<T id={'item_code'} />}
+          inline={true}
           fastField
-          fill
-        />
-      </FFormGroup>
+        >
+          <FInputGroup name={'code'} fastField fill />
+        </FFormGroup>
 
-      {/*----------- SKU ----------*/}
-      <FFormGroup
-        name={'code'}
-        label={<T id={'item_code'} />}
-        inline={true}
-        fastField
-      >
-        <FInputGroup name={'code'} fastField fill />
-      </FFormGroup>
+        {/*----------- Item name ----------*/}
+        <FFormGroup
+          name={'name'}
+          label={<T id={'item_name'} />}
+          labelInfo={<FieldRequiredHint />}
+          inline={true}
+          fastField
+        >
+          <FInputGroup
+            name={'name'}
+            inputRef={(ref: HTMLInputElement | null) => {
+              nameFieldRef.current = ref;
+            }}
+            fastField
+            fill
+          />
+        </FFormGroup>
+      </ItemFormRow>
 
-      {/*----------- Unit ----------*/}
-      <FFormGroup
-        name={'unit'}
-        label={<T id={'item_unit'} />}
-        labelInfo={<FieldRequiredHint />}
-        inline={true}
-      >
-        <FSelect
-          name={'unit'}
-          items={getItemUnitOptions()}
-          valueAccessor={'value'}
-          textAccessor={'label'}
-          placeholder={<T id={'select_unit'} />}
-          popoverProps={{ minimal: true, captureDismiss: true }}
-          fill
-        />
-      </FFormGroup>
-
-      {/*----------- Item category ----------*/}
-      <FFormGroup
-        name={'categoryId'}
-        label={<T id={'category'} />}
-        inline={true}
-      >
-        <FSelect
+      <ItemFormRow>
+        {/*----------- Item category ----------*/}
+        <FFormGroup
           name={'categoryId'}
-          items={itemsCategories}
-          valueAccessor={'id'}
-          textAccessor={'name'}
-          placeholder={<T id={'select_category'} />}
-          popoverProps={{ minimal: true, captureDismiss: true }}
-          fill
-        />
-      </FFormGroup>
+          label={<T id={'category'} />}
+          inline={true}
+        >
+          <FSelect
+            name={'categoryId'}
+            items={itemsCategories}
+            valueAccessor={'id'}
+            textAccessor={'name'}
+            placeholder={<T id={'select_category'} />}
+            popoverProps={{ minimal: true, captureDismiss: true }}
+            fill
+          />
+        </FFormGroup>
+
+        {/*----------- Unit ----------*/}
+        <FFormGroup
+          name={'unit'}
+          label={<T id={'item_unit'} />}
+          labelInfo={<FieldRequiredHint />}
+          inline={true}
+        >
+          <FSelect
+            name={'unit'}
+            items={getItemUnitOptions()}
+            valueAccessor={'value'}
+            textAccessor={'label'}
+            placeholder={<T id={'select_unit'} />}
+            popoverProps={{ minimal: true, captureDismiss: true }}
+            fill
+          />
+        </FFormGroup>
+      </ItemFormRow>
 
       {/*----------- Active ----------*/}
       <FFormGroup

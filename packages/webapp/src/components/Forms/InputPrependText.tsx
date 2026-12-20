@@ -1,3 +1,5 @@
+import { Classes } from '@blueprintjs/core';
+import classNames from 'classnames';
 import React from 'react';
 
 interface InputPrependTextProps {
@@ -7,7 +9,8 @@ interface InputPrependTextProps {
 
 export function InputPrependText({ text }: InputPrependTextProps) {
   return (
-    <div className="input-group-prepend">
+    // `fixed` opts out of Blueprint's fill control-group stretching.
+    <div className={classNames('input-group-prepend', Classes.FIXED)}>
       <span className="input-group-text">{text}</span>
     </div>
   );
