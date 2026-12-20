@@ -2,6 +2,7 @@ import { Button, Intent } from '@blueprintjs/core';
 import { useFormikContext } from 'formik';
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import { invoiceFromImport } from './InvoiceFormImportFile.utils';
 import { useInvoiceFormContext } from './InvoiceFormProvider';
 import { defaultInvoiceEntry } from './utils';
@@ -122,6 +123,19 @@ export function InvoiceFormImportFile() {
       )
       .finally(() => setBusy(false));
   };
+
+  // Arriving from Invoice documents > Import (`?import=1`): open the dialog at once.
+  const history = useHistory();
+  const location = useLocation();
+  const wantsImport =
+    new URLSearchParams(location.search).get('import') === '1';
+  React.useEffect(() => {
+    if (!wantsImport) return;
+    // Drop the flag, so a reload or Back does not open the dialog again.
+    history.replace({ ...location, search: '' });
+    handleClick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsImport]);
 
   return (
     <Group position="right" style={{ marginBottom: 12 }}>
