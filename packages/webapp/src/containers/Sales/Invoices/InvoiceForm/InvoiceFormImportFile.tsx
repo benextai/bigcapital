@@ -114,7 +114,15 @@ export function InvoiceFormImportFile() {
   const handleClick = () => {
     setBusy(true);
     loadScript()
-      .then(() => setOpen(true))
+      .then(() => {
+        // A documents service that was not rebuilt has the script, not this dialog.
+        if (customElements.get('bx-docs-import')) return setOpen(true);
+        AppToaster.show({
+          message:
+            'The documents service needs to be updated before files can be imported.',
+          intent: Intent.DANGER,
+        });
+      })
       .catch(() =>
         AppToaster.show({
           message: 'The documents service is not reachable.',
