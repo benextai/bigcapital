@@ -13,7 +13,7 @@ import { useAuthToken, useAuthOrganizationId } from '@/hooks/state';
  */
 const SCRIPT = '/docs/bx-docs.js';
 let loading = null;
-const loadScript = () =>
+export const loadScript = () =>
   (loading ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = SCRIPT;

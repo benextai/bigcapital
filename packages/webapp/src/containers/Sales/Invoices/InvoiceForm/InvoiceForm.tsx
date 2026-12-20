@@ -19,6 +19,7 @@ import { InvoiceFormActions } from './InvoiceFormActions';
 import { InvoiceFormDialogs } from './InvoiceFormDialogs';
 import { InvoiceFormFooter } from './InvoiceFormFooter';
 import { InvoiceFormHeader } from './InvoiceFormHeader';
+import { InvoiceFormImportFile } from './InvoiceFormImportFile';
 import { useInvoiceFormContext } from './InvoiceFormProvider';
 import { InvoiceFormTopBar } from './InvoiceFormTopBar';
 import { InvoiceItemsEntriesEditorField } from './InvoiceItemsEntriesEditorField';
@@ -188,6 +189,7 @@ function InvoiceFormRoot({}: InvoiceFormRootProps) {
             <InvoiceFormTopBar />
 
             <Box className="txn-panels" p="20px 32px 28px">
+              {isNewMode && <InvoiceFormImportFile />}
               <SettingsSection icon="document" title="Invoice details">
                 <div className="txn-zone txn-zone--details">
                   <InvoiceFormHeader />

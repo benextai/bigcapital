@@ -1,0 +1,148 @@
+import { Button, Intent } from '@blueprintjs/core';
+import { useFormikContext } from 'formik';
+import React from 'react';
+import { createPortal } from 'react-dom';
+import { invoiceFromImport } from './InvoiceFormImportFile.utils';
+import { useInvoiceFormContext } from './InvoiceFormProvider';
+import { defaultInvoiceEntry } from './utils';
+import type { ImportedInvoice } from './InvoiceFormImportFile.utils';
+import type { InvoiceFormValues } from './utils';
+import { AppToaster, Group } from '@/components';
+import { loadScript } from '@/containers/Documents/BxDocs';
+import {
+  orderingLinesIndexes,
+  transformToCamelCase,
+  transfromToSnakeCase,
+} from '@/utils';
+import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
+import { useUploadAttachments } from '@/hooks/query/attachments';
+import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
+
+const isBlankEntry = (e: InvoiceFormValues['entries'][number]) =>
+  !e.itemId && !e.description && !e.rate;
+
+/**
+ * "Import from file" on a new invoice: the Benextai import dialog (the same one
+ * that maps a PDF / Word file / scan onto a document's fields) fills this form,
+ * and the file is kept as an attachment, as proof of what was sent.
+ */
+export function InvoiceFormImportFile() {
+  const token = useAuthToken();
+  const organizationId = useAuthOrganizationId();
+  const { customers } = useInvoiceFormContext();
+  const { values, setFieldValue, setValues } =
+    useFormikContext<InvoiceFormValues>();
+  const { mutateAsync: uploadAttachment } = useUploadAttachments();
+  const [open, setOpen] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+
+  const apply = async (patch: ImportedInvoice, file: File | null) => {
+    const {
+      values: imported,
+      customer,
+      entry,
+      warnings,
+    } = invoiceFromImport(patch, customers);
+    const entries = values.entries.slice();
+    if (entry) {
+      const at = entries.findIndex(isBlankEntry);
+      const line = { ...defaultInvoiceEntry, ...entry };
+      if (at >= 0) entries[at] = { ...line, index: at + 1 };
+      else entries.push({ ...line, index: entries.length + 1 });
+      // keep an empty line at the end, like the items table does when a line is filled
+      entries.push({ ...defaultInvoiceEntry });
+    }
+    setValues({
+      ...values,
+      ...imported,
+      ...(customer && {
+        customerId: customer.id,
+        currencyCode: customer.currencyCode ?? values.currencyCode,
+      }),
+      ...(entry && {
+        entries: orderingLinesIndexes(updateItemsEntriesTotal(entries)),
+      }),
+    });
+    AppToaster.show({
+      message: ['Filled in from the file.', ...warnings].join(' '),
+      intent: warnings.length ? Intent.WARNING : Intent.SUCCESS,
+    });
+    if (!file) return;
+
+    // The file becomes an attachment of the invoice, uploaded like any other.
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('internalKey', Date.now().toString());
+      const { key } = await uploadAttachment(form);
+      const attached = transformToCamelCase(values.attachments) as unknown[];
+      setFieldValue(
+        'attachments',
+        transfromToSnakeCase([
+          { originName: file.name, size: file.size, mimeType: file.type, key },
+          ...attached,
+        ] as unknown as Record<string, unknown>),
+      );
+    } catch {
+      AppToaster.show({
+        message: 'The file could not be attached. Use "Upload attachments".',
+        intent: Intent.DANGER,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+  // The listeners are set once, the handler they call is always the latest.
+  const applyRef = React.useRef(apply);
+  applyRef.current = apply;
+  React.useEffect(() => {
+    const onApply = (e: Event) => {
+      const { patch, file } = (e as CustomEvent).detail;
+      void applyRef.current(patch, file);
+    };
+    const onClose = () => setOpen(false);
+    window.addEventListener('bx-import:apply', onApply);
+    window.addEventListener('bx-import:close', onClose);
+    return () => {
+      window.removeEventListener('bx-import:apply', onApply);
+      window.removeEventListener('bx-import:close', onClose);
+    };
+  }, []);
+
+  const handleClick = () => {
+    setBusy(true);
+    loadScript()
+      .then(() => setOpen(true))
+      .catch(() =>
+        AppToaster.show({
+          message: 'The documents service is not reachable.',
+          intent: Intent.DANGER,
+        }),
+      )
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <Group position="right" style={{ marginBottom: 12 }}>
+      <Button
+        icon="import"
+        text="Import from file"
+        small
+        loading={busy}
+        onClick={handleClick}
+      />
+      {/* a full-screen dialog: on <body>, clear of the form's own stacking */}
+      {open &&
+        createPortal(
+          React.createElement('bx-docs-import', {
+            'base-url': '/docs',
+            token,
+            'organization-id': organizationId,
+            kind: 'invoice',
+          }),
+          document.body,
+        )}
+    </Group>
+  );
+}
