@@ -1,6 +1,6 @@
 import { Button, Intent, Text, Spinner } from '@blueprintjs/core';
 import { isEmpty } from 'lodash';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styles from './UploadAttachmentPopoverContent.module.scss';
 import { Box, Group, Icon, Stack } from '@/components';
 import { MIME_TYPES } from '@/components/Dropzone/mine-types';
@@ -70,17 +70,30 @@ export function UploadAttachmentsPopoverContent({
       return localFile;
     });
   };
+  // The mutation callbacks keep the render that started the upload, before its
+  // "Loading..." row was added, so they read the list as it is now.
+  const localFilesRef = useRef(localFiles);
+  localFilesRef.current = localFiles;
+  const internalKeyOf = (variables: unknown) =>
+    variables instanceof FormData
+      ? String(variables.get('internalKey') ?? '')
+      : '';
   // Uploads the attachments.
-  const { mutateAsync: uploadAttachments } = useUploadAttachments({
+  const { mutate: uploadAttachments } = useUploadAttachments({
     onSuccess: (data, variables) => {
-      const internalKey =
-        variables instanceof FormData
-          ? String(variables.get('internalKey') ?? '')
-          : '';
       const newLocalFiles = stopLoadingAttachment(
-        localFiles,
-        internalKey,
+        localFilesRef.current,
+        internalKeyOf(variables),
         data.key,
+      );
+      handleFilesChange(newLocalFiles);
+      onUploadedChange?.(newLocalFiles);
+    },
+    // A failed upload leaves no row behind, instead of "Loading..." for ever.
+    onError: (_error, variables) => {
+      const key = internalKeyOf(variables);
+      const newLocalFiles = localFilesRef.current.filter(
+        (file) => file.key !== key,
       );
       handleFilesChange(newLocalFiles);
       onUploadedChange?.(newLocalFiles);
