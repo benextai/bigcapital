@@ -9,7 +9,25 @@ export interface ImportedInvoice {
   subject?: string;
   currency?: string;
   client?: { name?: string; address?: string };
-  items?: Array<{ title?: string; qty?: number; price?: number }>;
+  /** `product` and `account` are the names picked on the file for the line, matched against the books below. */
+  items?: Array<{
+    title?: string;
+    qty?: number;
+    price?: number;
+    product?: string;
+    account?: string;
+  }>;
+}
+
+/** What the books hold, as far as matching a name needs. */
+export interface ImportItem {
+  id: number | string;
+  name?: string;
+  sellAccountId?: number | string | null;
+}
+export interface ImportAccount {
+  id: number | string;
+  name?: string;
 }
 
 export interface ImportCustomer {
@@ -24,12 +42,32 @@ const norm = (s?: string) =>
   (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
+ * The record a name picked on the file stands for: the one with the same name,
+ * else the only one whose name contains it or is contained in it
+ * ("VAT test service" for "VAT test service - monthly").
+ */
+function byName<T extends { name?: string }>(list: T[], name?: string) {
+  const n = norm(name);
+  if (!n) return undefined;
+  const exact = list.find((x) => norm(x.name) === n);
+  if (exact) return exact;
+  const near = list.filter((x) => {
+    const m = norm(x.name);
+    return m.length >= 3 && (m.includes(n) || n.includes(m));
+  });
+  return near.length === 1 ? near[0] : undefined;
+}
+
+/**
  * The form fields an imported invoice sets, the customer it names (if the books
- * have one), the line it adds, and what the person should check afterwards.
+ * have one), the line it adds (with its product / service and account when the
+ * file named ones the books have), and what the person should check afterwards.
  */
 export function invoiceFromImport(
   patch: ImportedInvoice,
   customers: ImportCustomer[],
+  items: ImportItem[] = [],
+  accounts: ImportAccount[] = [],
 ) {
   const values: Record<string, string> = {};
   const warnings: string[] = [];
@@ -63,16 +101,34 @@ export function invoiceFromImport(
     );
   }
 
-  const item = patch.items?.[0];
-  // A description-only line: the person picks the income account (the form requires one).
-  const entry = item
+  const line = patch.items?.[0];
+  const product = byName(items, line?.product);
+  const account = byName(accounts, line?.account);
+  // The account of the file wins; else the product's own sales account.
+  const sellAccountId = account?.id ?? product?.sellAccountId ?? undefined;
+  const entry = line
     ? {
-        description: item.title || 'Imported from file',
-        quantity: item.qty ?? 1,
-        rate: item.price ?? '',
+        description: line.title || 'Imported from file',
+        quantity: line.qty ?? 1,
+        rate: line.price ?? '',
+        ...(product && { itemId: product.id }),
+        ...(sellAccountId !== undefined && { sellAccountId }),
       }
     : undefined;
-  if (entry) warnings.push('Choose the account for the imported line.');
+  if (line?.product && !product) {
+    warnings.push(
+      `Product / service "${line.product}" was not found: choose it in the table, or add it first.`,
+    );
+  }
+  if (line?.account && !account) {
+    warnings.push(
+      `Account "${line.account}" was not found: choose it in the table.`,
+    );
+  }
+  // The form requires an income account on every line.
+  if (entry && sellAccountId === undefined && !line?.account) {
+    warnings.push('Choose the account for the imported line.');
+  }
 
   return { values, customer, entry, warnings };
 }

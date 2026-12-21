@@ -16,6 +16,7 @@ import {
   transfromToSnakeCase,
 } from '@/utils';
 import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
+import { useAccounts } from '@/hooks/query';
 import { useUploadAttachments } from '@/hooks/query/attachments';
 import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 
@@ -30,7 +31,8 @@ const isBlankEntry = (e: InvoiceFormValues['entries'][number]) =>
 export function InvoiceFormImportFile() {
   const token = useAuthToken();
   const organizationId = useAuthOrganizationId();
-  const { customers } = useInvoiceFormContext();
+  const { customers, items } = useInvoiceFormContext();
+  const { data: accounts } = useAccounts();
   const { values, setFieldValue, setValues } =
     useFormikContext<InvoiceFormValues>();
   const { mutateAsync: uploadAttachment } = useUploadAttachments();
@@ -43,7 +45,7 @@ export function InvoiceFormImportFile() {
       customer,
       entry,
       warnings,
-    } = invoiceFromImport(patch, customers);
+    } = invoiceFromImport(patch, customers, items, accounts ?? []);
     const entries = values.entries.slice();
     if (entry) {
       const at = entries.findIndex(isBlankEntry);
