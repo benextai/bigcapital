@@ -1,3 +1,4 @@
+import { round } from 'lodash';
 import { Transformer } from '../../Transformer/Transformer';
 
 export class InvoicePaymentTransactionTransformer extends Transformer {
@@ -30,6 +31,19 @@ export class InvoicePaymentTransactionTransformer extends Transformer {
   };
 
   /**
+   * The part of this invoice's payment that the customer withheld as tax. The
+   * tax is kept on the whole payment, so each invoice it settles takes its share.
+   * @param entry
+   * @returns {number}
+   */
+  protected withholdingTaxAmount = (entry): number => {
+    const { amount, withholdingTaxAmount } = entry.payment;
+    if (!withholdingTaxAmount || !amount) return 0;
+
+    return round((withholdingTaxAmount * entry.paymentAmount) / amount, 2);
+  };
+
+  /**
    *
    * @param entry
    * @returns
@@ -44,6 +58,7 @@ export class InvoicePaymentTransactionTransformer extends Transformer {
 
       paymentAmount: entry.paymentAmount,
       formattedPaymentAmount: entry.formattedPaymentAmount,
+      withholdingTaxAmount: this.withholdingTaxAmount(entry),
       currencyCode: entry.payment.currencyCode,
 
       paymentNumber: entry.payment.paymentReceiveNo,
