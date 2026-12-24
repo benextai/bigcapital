@@ -1,4 +1,7 @@
 {
+  "payment_receive.field.withholding_tax": "Tax withheld",
+  "payment_receive.field.withholding_tax_account": "Withholding account",
+  "payment_receive_form.label.net_deposit": "Net deposit",
   "email_or_phone_number": "Email or phone number",
   "password": "Password",
   "login": "Login",

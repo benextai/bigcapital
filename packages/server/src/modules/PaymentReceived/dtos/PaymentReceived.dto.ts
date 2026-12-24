@@ -8,6 +8,8 @@ import {
   IsArray,
   IsNotEmpty,
   IsInt,
+  Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { ToNumber } from '@/common/decorators/Validators';
@@ -88,6 +90,26 @@ export class CommandPaymentReceivedDto {
     example: 1,
   })
   depositAccountId: number;
+
+  @IsOptional()
+  @ToNumber()
+  @IsNumber()
+  @Min(0)
+  @ApiProperty({
+    description:
+      'The tax the customer withheld from the payment, part of the amount',
+    example: 5,
+  })
+  withholdingTaxAmount?: number;
+
+  @ValidateIf((dto) => dto.withholdingTaxAmount > 0)
+  @ToNumber()
+  @IsInt()
+  @ApiProperty({
+    description: 'The account the withheld tax is debited to',
+    example: 1,
+  })
+  withholdingTaxAccountId?: number | null;
 
   @IsOptional()
   @ToNumber()

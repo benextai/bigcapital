@@ -265,9 +265,41 @@ export class PaymentReceivedCashGL {
    * @returns {ILedgerEntry[]}
    */
   public GLEntries(): ILedgerEntry[] {
-    return (this.paymentReceived.entries || []).flatMap(
-      this.getPaymentEntryCashEntries,
-    );
+    return [
+      ...(this.paymentReceived.entries || []).flatMap(
+        this.getPaymentEntryCashEntries,
+      ),
+      ...this.withholdingTaxEntries,
+    ];
+  }
+
+  /**
+   * Moves the withheld tax from the deposit account to the withholding tax
+   * account, since the deposit entries above carry the full paid amount.
+   * @returns {ILedgerEntry[]}
+   */
+  private get withholdingTaxEntries(): ILedgerEntry[] {
+    const { withholdingTaxLocalAmount, withholdingTaxAccountId } =
+      this.paymentReceived;
+
+    return withholdingTaxLocalAmount
+      ? [
+          {
+            ...this.cashEntriesCommonEntry,
+            debit: withholdingTaxLocalAmount,
+            accountId: withholdingTaxAccountId,
+            index: 1,
+            accountNormal: AccountNormal.DEBIT,
+          },
+          {
+            ...this.cashEntriesCommonEntry,
+            credit: withholdingTaxLocalAmount,
+            accountId: this.paymentReceived.depositAccountId,
+            index: 1,
+            accountNormal: AccountNormal.DEBIT,
+          },
+        ]
+      : [];
   }
 
   /**

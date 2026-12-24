@@ -7,6 +7,18 @@ const Schema = Yup.object().shape({
   paymentDate: Yup.date().required().label(intl.get('payment_date_')),
   depositAccountId: Yup.number().required().label(intl.get('deposit_account_')),
   amount: Yup.number().required().label('Amount'),
+  withholdingTaxAmount: Yup.number()
+    .nullable()
+    .min(0)
+    .max(Yup.ref('amount'))
+    .label(intl.get('payment_receive.field.withholding_tax')),
+  withholdingTaxAccountId: Yup.number()
+    .nullable()
+    .when('withholdingTaxAmount', {
+      is: (amount: unknown) => Number(amount) > 0,
+      then: Yup.number().required(),
+    })
+    .label(intl.get('payment_receive.field.withholding_tax_account')),
   paymentReceiveNo: Yup.string()
     .nullable()
     .max(DATATYPES_LENGTH.STRING)

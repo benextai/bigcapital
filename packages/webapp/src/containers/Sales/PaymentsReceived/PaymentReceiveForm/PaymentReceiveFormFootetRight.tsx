@@ -15,7 +15,8 @@ import {
 import { NS } from '@/constants/classes';
 
 export function PaymentReceiveFormFootetRight() {
-  const { formattedSubtotal, formattedTotal } = usePaymentReceiveTotals();
+  const { formattedSubtotal, formattedTotal, withheld, formattedNetDeposit } =
+    usePaymentReceiveTotals();
   const exceededAmount = usePaymentReceivedTotalExceededAmount();
 
   return (
@@ -30,6 +31,13 @@ export function PaymentReceiveFormFootetRight() {
         value={formattedTotal}
         textStyle={TotalLineTextStyle.Bold}
       />
+      {withheld > 0 && (
+        <TotalLine
+          title={<T id={'payment_receive_form.label.net_deposit'} />}
+          value={formattedNetDeposit}
+          textStyle={TotalLineTextStyle.Regular}
+        />
+      )}
       <TotalLine
         title={'Exceeded Amount'}
         value={<FormatNumber value={exceededAmount} noZero={false} />}

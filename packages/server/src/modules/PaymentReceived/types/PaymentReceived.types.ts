@@ -24,6 +24,8 @@ export interface IPaymentReceivedCreateDTO {
   exchangeRate?: number;
   referenceNo?: string;
   depositAccountId: number;
+  withholdingTaxAmount?: number;
+  withholdingTaxAccountId?: number | null;
   paymentReceiveNo?: string;
   statement?: string;
   entries: IPaymentReceivedEntryDTO[];
@@ -39,6 +41,8 @@ export interface IPaymentReceivedEditDTO {
   exchangeRate: number;
   referenceNo: string;
   depositAccountId: number;
+  withholdingTaxAmount?: number;
+  withholdingTaxAccountId?: number | null;
   paymentReceiveNo?: string;
   statement: string;
   entries: IPaymentReceivedEntryDTO[];

@@ -1,4 +1,7 @@
 {
+  "payment_receive.field.withholding_tax": "Impuesto retenido",
+  "payment_receive.field.withholding_tax_account": "Cuenta de retención",
+  "payment_receive_form.label.net_deposit": "Depósito neto",
   "hello_world": "Hola Mundo",
   "email_or_phone_number": "Correo electrónico o número de teléfono",
   "password": "Contraseña",

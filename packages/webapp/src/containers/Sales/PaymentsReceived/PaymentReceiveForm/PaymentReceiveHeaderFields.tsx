@@ -190,6 +190,39 @@ export function PaymentReceiveHeaderFields() {
           fill={true}
         />
       </FFormGroup>
+
+      {/* ------------ Tax withheld by the customer + its account ------------ */}
+      <SettingsGrid>
+        <FFormGroup
+          name={'withholdingTaxAmount'}
+          label={intl.get('payment_receive.field.withholding_tax')}
+          inline
+          fastField
+        >
+          <ControlGroup>
+            <InputPrependText text={currencyCode}>{null}</InputPrependText>
+            <FMoneyInputGroup name={'withholdingTaxAmount'} fastField />
+          </ControlGroup>
+        </FFormGroup>
+
+        <FFormGroup
+          name={'withholdingTaxAccountId'}
+          label={intl.get('payment_receive.field.withholding_tax_account')}
+          inline
+          // @ts-expect-error shouldUpdate is forwarded to FastField at runtime; FormGroupProps type doesn't expose it
+          shouldUpdate={accountsFieldShouldUpdate}
+          fastField
+        >
+          <AccountsSelect
+            name={'withholdingTaxAccountId'}
+            items={accounts ?? []}
+            placeholder={<T id={'select_account'} />}
+            shouldUpdate={accountsFieldShouldUpdate}
+            fastField
+            fill
+          />
+        </FFormGroup>
+      </SettingsGrid>
     </Stack>
   );
 }

@@ -1,4 +1,7 @@
 {
+  "payment_receive.field.withholding_tax": "Innehållen skatt",
+  "payment_receive.field.withholding_tax_account": "Konto för innehållen skatt",
+  "payment_receive_form.label.net_deposit": "Nettoinsättning",
   "email_or_phone_number": "E-post eller telefonnummer",
   "password": "Lösenord",
   "login": "Logga in",
