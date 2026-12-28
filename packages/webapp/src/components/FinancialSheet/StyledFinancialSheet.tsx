@@ -5,14 +5,16 @@ interface FinancialSheetRootProps {
   $fullWidth?: boolean;
 }
 
-export const FinancialSheetRoot = styled.div<FinancialSheetRootProps>`
-  border: 2px solid var(--color-financial-sheet-card-border);
-  border-radius: 10px;
+export const FinancialSheetRoot = styled.div.attrs({
+  className: 'financial-sheet' as string,
+})<FinancialSheetRootProps>`
+  border: 1px solid var(--color-financial-sheet-card-border);
+  border-radius: 8px;
   min-width: 640px;
   width: auto;
-  padding: 30px 18px;
+  padding: 28px 20px 20px;
   max-width: 100%;
-  margin: 35px auto;
+  margin: 24px auto;
   min-height: 400px;
   display: flex;
   flex-direction: column;
@@ -21,8 +23,7 @@ export const FinancialSheetRoot = styled.div<FinancialSheetRootProps>`
   ${(props) =>
     props.$fullWidth &&
     `
-    width: 100%;
-    margin-top: 25px;`}
+    width: 100%;`}
 
   ${(props) =>
     props.$minimal &&
@@ -46,8 +47,8 @@ export const FinancialSheetRoot = styled.div<FinancialSheetRootProps>`
 
 export const FinancialSheetTitle = styled.h1`
   margin: 0;
-  font-weight: 400;
-  font-size: 20px;
+  font-weight: 600;
+  font-size: 18px;
   color: var(--color-financial-sheet-title-text);
   text-align: center;
 `;
@@ -55,16 +56,17 @@ export const FinancialSheetTitle = styled.h1`
 export const FinancialSheetType = styled.h6`
   text-align: center;
   margin: 0;
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--color-financial-sheet-type-text);
-  margin-top: 6px;
+  margin-top: 4px;
 `;
 
 export const FinancialSheetDate = styled.div`
   text-align: center;
   color: var(--color-financial-sheet-date-text);
-  margin-top: 6px;
+  font-size: 13px;
+  margin-top: 4px;
 `;
 
 export const FinancialSheetFooter = styled.div`
@@ -72,7 +74,7 @@ export const FinancialSheetFooter = styled.div`
   text-align: center;
   margin-top: auto;
   padding-top: 18px;
-  font-size: 13px;
+  font-size: 12px;
 
   > span + span {
     padding-left: 10px;

@@ -25,9 +25,9 @@ export const FinancialComputeAlert = styled.div`
   --x-button-text-color: #824400;
 
   .${NS}-dark & {
-    --x-background-color: rgba(200, 118, 25, 0.2);
-    --x-text-color: rgba(255, 255, 255, 0.8);
-    --x-button-text-color: rgba(255, 255, 255, 0.8);
+    --x-background-color: var(--bx-warn-soft);
+    --x-text-color: var(--bx-warn);
+    --x-button-text-color: var(--bx-warn);
   }
   position: relative;
   padding: 8px 20px;
@@ -61,7 +61,12 @@ export const FinancialProgressbar = styled.div`
   }
 `;
 
-export const FinancialReportPageRoot = styled(DashboardInsider)``;
+export const FinancialReportPageRoot = styled(DashboardInsider)`
+  /* The customize drawer fills the page content, below the actions bar. */
+  .dashboard__page-content {
+    position: relative;
+  }
+`;
 
 export const FinancialReportBody = styled.div`
   padding-left: 15px;

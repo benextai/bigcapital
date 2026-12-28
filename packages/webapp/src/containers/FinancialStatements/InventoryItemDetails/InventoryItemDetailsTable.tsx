@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { getReportRowTestId } from '../reportTestIds';
 import { useInventoryItemDetailsColumns } from './components';
 import { useInventoryItemDetailsContext } from './InventoryItemDetailsProvider';
-import { ReportDataTable, FinancialSheet } from '@/components';
+import { LedgerDataTable, FinancialSheet } from '@/components';
 import { TableStyle } from '@/constants';
 import { defaultExpanderReducer, tableRowTypesToClassnames } from '@/utils';
 
@@ -56,63 +56,21 @@ export function InventoryItemDetailsTable({
   );
 }
 
-const InventoryItemDetailsDataTable = styled(ReportDataTable)`
-  --color-table-text: var(--color-light-gray1);
-  --color-table-total-text: var(--color-light-gray4);
-  --color-table-border: #ececec;
-  --color-report-table-border: var(--color-dark-gray4);
-  --color-table-total-border: #ddd;
-  --color-table-total-border: var(--color-dark-gray4);
-
-  .table {
-    .tbody {
-      .tr .td {
-        padding-top: 0.3rem;
-        padding-bottom: 0.3rem;
-      }
-
-      .tr:not(.no-results) .td:not(:first-of-type) {
-        border-left: 1px solid var(--color-report-table-border);
-      }
-      .tr:last-child .td {
-        border-bottom: 1px solid var(--color-table-total-border);
-      }
-      .tr.row_type {
-        &--ITEM {
-          .td {
-            &.transaction_type {
-              border-left-color: transparent;
-            }
-            &.date {
-              .cell-inner {
-                white-space: nowrap;
-                position: relative;
-              }
-            }
-          }
-          &:not(:first-child).is-expanded .td {
-            border-top: 1px solid var(--color-table-total-border);
-          }
-        }
-
-        &--ITEM,
-        &--OPENING_ENTRY,
-        &--CLOSING_ENTRY {
-          font-weight: 500;
-
-          .td {
-            color: var(--color-table-total-text);
-          }
-        }
-
-        &--ITEM {
-          &.is-expanded {
-            .td.value .cell-inner {
-              display: none;
-            }
-          }
-        }
-      }
+const InventoryItemDetailsDataTable = styled(LedgerDataTable)`
+  .table .tbody .tr {
+    &.row_type--ITEM .td,
+    &.row_type--OPENING_ENTRY .td,
+    &.row_type--CLOSING_ENTRY .td {
+      font-weight: 500;
+    }
+    &.row_type--ITEM .td.date .cell-inner {
+      white-space: nowrap;
+    }
+    &.row_type--ITEM .td.transaction_type {
+      border-inline-start-color: transparent;
+    }
+    &.row_type--ITEM.is-expanded .td.value .cell-inner {
+      display: none;
     }
   }
 `;

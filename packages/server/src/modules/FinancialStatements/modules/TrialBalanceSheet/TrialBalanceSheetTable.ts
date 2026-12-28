@@ -95,7 +95,11 @@ export class TrialBalanceSheetTable extends flow(
       rowTypes: [IROW_TYPE.TOTAL],
       id: 'total',
     };
-    return tableRowMapper(node, columns, meta);
+    const totalNode = {
+      ...node,
+      formattedName: this.i18n.t('trial_balance_sheet.total'),
+    };
+    return tableRowMapper(totalNode, columns, meta);
   };
 
   /**

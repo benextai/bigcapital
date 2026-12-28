@@ -3,5 +3,6 @@
   "item_name": "Item Name",
   "quantity": "Quantity",
   "valuation": "Valuation",
-  "average": "Average"
+  "average": "Average",
+  "total": "Total"
 }

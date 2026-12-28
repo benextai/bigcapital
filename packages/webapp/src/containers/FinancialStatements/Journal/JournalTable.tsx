@@ -7,7 +7,7 @@ import { useJournalSheetColumns } from './dynamicColumns';
 import { useJournalSheetContext } from './JournalProvider';
 import type { WithDrawerActionsProps } from '@/containers/Drawer/withDrawerActions';
 import {
-  ReportDataTable,
+  LedgerDataTable,
   FinancialSheet,
   TableFastCell,
   TableVirtualizedListRows,
@@ -81,38 +81,14 @@ function JournalTableInner({
 
 export const JournalTable = FF.pipe(JournalTableInner, withDrawerActions);
 
-const JournalDataTable = styled(ReportDataTable)`
-  --color-table-text-color: var(--color-light-gray1);
-  --color-table-total-text-color: var(--color-light-gray4);
-  --color-table-border-color: var(--color-dark-gray4);
-  --color-table-total-border-color: #dbdbdb;
-  --color-table-total-border-color: var(--color-table-border-color);
-
-  .table {
-    .tbody {
-      .tr:not(.no-results) .td {
-        padding: 0.3rem 0.4rem;
-        color: var(--color-table-text-color);
-        border-bottom-color: transparent;
-        border-left: 1px solid var(--color-table-border-color);
-        min-height: 28px;
-
-        &:first-of-type {
-          border-left: 0;
-        }
-      }
-      .tr:not(.no-results):last-child {
-        .td {
-          border-bottom: 1px solid var(--color-table-total-border-color);
-        }
-      }
-      .tr.row_type--TOTAL {
-        font-weight: 600;
-        color: var(--color-table-total-text-color);
-      }
-      .tr:not(.no-results) {
-        height: 28px;
-      }
+const JournalDataTable = styled(LedgerDataTable)`
+  .table .tbody {
+    .tr:not(.no-results) {
+      height: 28px;
+    }
+    .tr.row_type--TOTAL .td {
+      border-top-width: 0;
+      border-bottom: 1px solid var(--x-report-line);
     }
   }
 `;

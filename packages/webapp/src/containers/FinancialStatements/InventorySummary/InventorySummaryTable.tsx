@@ -33,12 +33,9 @@ export function InventorySummaryTable({
       sheetType={intl.get('inventory_summary')}
       dateText={meta?.formattedDateRange}
     >
-      <InventorySummaryDataTable
+      <ReportDataTable
         columns={columns}
         data={table?.rows ?? []}
-        expandable={true}
-        expandToggleColumn={1}
-        expandColumnSpace={1}
         sticky={true}
         rowClassNames={tableRowTypesToClassnames}
         rowTestId={getReportRowTestId('inventory-summary')}
@@ -53,35 +50,4 @@ export function InventorySummaryTable({
 
 const InventorySummarySheet = styled(FinancialSheet)`
   min-width: 850px;
-`;
-
-const InventorySummaryDataTable = styled(ReportDataTable)`
-  --x-table-total-border-bottom-color: #000;
-  --x-table-total-border-top-color: #bbb;
-  --x-table-total-border-bottom-color: var(
-    --color-datatable-constrant-cell-border
-  );
-  --x-table-total-border-top-color: var(
-    --color-datatable-constrant-cell-border
-  );
-
-  .table {
-    .tbody {
-      .tr .td {
-        border-bottom-width: 0;
-        padding-top: 0.4rem;
-        padding-bottom: 0.4rem;
-      }
-      .tr.row_type--TOTAL .td {
-        border-top-width: 1px;
-        font-weight: 500;
-        border-top-width: 1px;
-        border-top-style: solid;
-        border-top-color: var(--x-table-total-border-top-color);
-        border-bottom-style: double;
-        border-bottom-width: 3px;
-        border-bottom-color: var(--x-table-total-border-bottom-color);
-      }
-    }
-  }
 `;

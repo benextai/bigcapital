@@ -30,6 +30,12 @@ body.bp6-dark {
     min-height: 0;
   }
 
+  // Reports sit directly on the page panel.
+  .dashboard__insider--financial-report,
+  .dashboard__insider--financial-reports {
+    background: transparent;
+  }
+
   // ---- Top bar ----
   .dashboard__topbar {
     font-family: var(--bx-font);

@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react';
 import intl from 'react-intl-universal';
-import styled from 'styled-components';
+import {
+  STATEMENT_INDENT,
+  StatementDataTable,
+} from '../FinancialStatementTable';
 import { getReportRowTestId } from '../reportTestIds';
 import { useCashFlowStatementContext } from './CashFlowStatementProvider';
 import { useCashFlowStatementColumns } from './components';
-import { DataTable, FinancialSheet } from '@/components';
+import { FinancialSheet } from '@/components';
 import { TableStyle } from '@/constants';
 import { defaultExpanderReducer, tableRowTypesToClassnames } from '@/utils';
 
@@ -32,7 +35,7 @@ export function CashFlowStatementTable({
       dateText={meta?.formattedDateRange}
       basis={query.basis as 'cash' | 'accrual' | undefined}
     >
-      <CashflowStatementDataTable
+      <StatementDataTable
         columns={columns}
         data={tableRows}
         rowClassNames={tableRowTypesToClassnames}
@@ -42,52 +45,9 @@ export function CashFlowStatementTable({
         expanded={expandedRows}
         expandToggleColumn={1}
         sticky={true}
-        expandColumnSpace={0.8}
+        expandColumnSpace={STATEMENT_INDENT}
         styleName={TableStyle.Constrant}
       />
     </FinancialSheet>
   );
 }
-
-const CashflowStatementDataTable = styled(DataTable)`
-  .table {
-    .tbody {
-      .tr:not(.no-results) {
-        .td {
-          border-bottom-width: 0;
-          padding-top: 0.32rem;
-          padding-bottom: 0.32rem;
-        }
-        &.row_type--ACCOUNTS {
-          .td {
-            border-top-width: 1px;
-            border-top-style: solid;
-          }
-        }
-        &.row-id--CASH_END_PERIOD {
-          .td {
-            border-bottom-width: 3px;
-            border-bottom-style: double;
-          }
-        }
-        &.row_type--TOTAL {
-          font-weight: 500;
-
-          &:not(:first-child) .td {
-            border-top-width: 1px;
-            border-top-style: solid;
-          }
-        }
-      }
-
-      .tr.is-expanded {
-        .td.total,
-        .td.date-period {
-          .cell-inner {
-            display: none;
-          }
-        }
-      }
-    }
-  }
-`;

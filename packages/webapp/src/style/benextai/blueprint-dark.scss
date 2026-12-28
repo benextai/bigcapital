@@ -176,6 +176,10 @@ body.bp6-dark {
     padding-right: 8px;
   }
 
+  .bp6-segmented-control {
+    background-color: var(--bx-surface-3);
+  }
+
   // Fields ------------------------------------------------------------
   // Documents: surface-2 fill, hairline border, blue focus ring. Height stays at the compact 32px.
   .bp6-input,

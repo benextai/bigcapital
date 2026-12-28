@@ -1,10 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
-import {
-  DataTable,
-  TableSkeletonRows,
-  TableSkeletonHeader,
-} from '../Datatable';
+import { TableSkeletonRows, TableSkeletonHeader } from '../Datatable';
+import { ReportDataTable } from './ReportDataTable';
 import {
   FinancialSheetRoot,
   FinancialSheetTitle,
@@ -69,7 +66,7 @@ export function FinancialSheetSkeleton({
   );
 }
 
-const FinancialSkeletonTable = styled(DataTable)`
+const FinancialSkeletonTable = styled(ReportDataTable)`
   .table .th .skeleton,
   .table .td .skeleton {
     margin-top: 4px;

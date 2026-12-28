@@ -120,6 +120,7 @@ $ns: bp6;
   --color-dashboard-actionsbar-divider: rgb(199, 214, 219);
 
   // Datatable
+  --color-datatable-sticky-background: rgba(255, 255, 255, 0.25);
   --color-datatable-head-background: #f2f3fb;
   --color-datatable-head-text: #415060;
   --color-datatable-head-border: #d2dce2;
@@ -238,7 +239,6 @@ $ns: bp6;
   --color-report-section-title-text: rgb(31, 50, 85);
   --color-report-item-background: #fff;
   --color-report-item-border: #d1dee2;
-  --color-report-item-top-border: #d1dee2;
   --color-report-item-text: rgb(31, 50, 85);
 
   // Financial report drawer.
@@ -432,6 +432,7 @@ body.#{$ns}-dark  {
   --color-dashboard-actionsbar-divider: rgba(255, 255, 255, 0.2);
 
   // Datatable
+  --color-datatable-sticky-background: rgba(28, 33, 39, 0.6);
   --color-datatable-head-background: var(--color-dark-gray3);
   --color-datatable-head-text: var(--color-white);
   --color-datatable-head-border: var(--color-dark-gray4);
@@ -553,7 +554,6 @@ body.#{$ns}-dark  {
   --color-report-section-title-text: var(--color-light-gray1);
   --color-report-item-background: var(--color-dark-gray3);
   --color-report-item-border: var(--color-dark-gray5);
-  --color-report-item-top-border: var(--color-dark-gray5);
   --color-report-item-text: var(--color-light-gray2);
 
   // Financial report drawer.

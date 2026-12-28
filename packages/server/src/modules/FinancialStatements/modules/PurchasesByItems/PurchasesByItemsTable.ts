@@ -116,7 +116,9 @@ export class PurchasesByItemsTable extends flow(
     const meta = {
       rowTypes: [ROW_TYPE.TOTAL],
     };
-    return tableRowMapper(total, columns, meta);
+    const node = { ...total, name: this.i18n.t('purchases_by_items.total') };
+
+    return tableRowMapper(node, columns, meta);
   };
 
   /**

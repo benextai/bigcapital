@@ -1,15 +1,13 @@
 import React, { useMemo } from 'react';
 import intl from 'react-intl-universal';
-import styled from 'styled-components';
 import { useAuditLogContext } from './AuditLogProvider';
 import {
   FinancialSheet,
-  ReportDataTable,
+  LedgerDataTable,
   TableFastCell,
   TableVirtualizedListRows,
 } from '@/components';
 import { TableStyle } from '@/constants';
-import { NS } from '@/constants/classes';
 
 // Dynamic columns for audit log
 const useAuditLogTableColumns = () => {
@@ -70,29 +68,6 @@ const useAuditLogTableColumns = () => {
   );
 };
 
-const AuditLogDataTable = styled(ReportDataTable)`
-  --color-table-text-color: #252a31;
-  --color-table-border-color: #ececec;
-
-  .${NS}-dark & {
-    --color-table-text-color: var(--color-light-gray1);
-    --color-table-border-color: var(--color-dark-gray4);
-  }
-
-  .tbody {
-    .tr .td {
-      padding-top: 0.2rem;
-      padding-bottom: 0.2rem;
-    }
-    .tr:not(.no-results) .td:not(:first-of-type) {
-      border-left: 1px solid var(--color-table-border-color);
-    }
-    .tr:last-child .td {
-      border-bottom: 1px solid var(--color-table-border-color);
-    }
-  }
-`;
-
 /**
  * Audit Log Table
  */
@@ -102,7 +77,7 @@ export function AuditLogTable() {
 
   return (
     <FinancialSheet fullWidth={true} currentDate={false}>
-      <AuditLogDataTable
+      <LedgerDataTable
         noResults={'No audit log entries found'}
         columns={columns}
         data={auditLogs}

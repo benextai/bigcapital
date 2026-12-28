@@ -69,7 +69,9 @@ export class InventoryValuationSheetTable extends flow(
     const meta = {
       rowTypes: [ROW_TYPE.TOTAL],
     };
-    return tableRowMapper(total, accessors, meta);
+    const node = { ...total, name: this.i18n.t('inventory_valuation.total') };
+
+    return tableRowMapper(node, accessors, meta);
   };
 
   /**
