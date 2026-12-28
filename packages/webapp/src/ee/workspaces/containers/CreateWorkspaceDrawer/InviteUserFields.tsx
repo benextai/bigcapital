@@ -27,9 +27,15 @@ export function InviteUserFields({
   const {
     values: { invites },
     dirty,
+    getFieldMeta,
     isSubmitting,
   } = useFormikContext<InviteFormValues>();
   const nextId = useRef(INITIAL_INVITE_COUNT);
+
+  const fieldError = (name: string) => {
+    const { error, touched } = getFieldMeta(name);
+    return touched && error ? <span role="alert">{error}</span> : null;
+  };
 
   // Preserve server errors after resetForm, then recheck duplicates when rows change.
   return (
@@ -45,7 +51,7 @@ export function InviteUserFields({
                 <FFormGroup
                   name={emailName}
                   label={intl.get('create_workspace.invite.email')}
-                  helperText={null}
+                  helperText={fieldError(emailName)}
                   fastField
                 >
                   <FInputGroup
@@ -60,7 +66,7 @@ export function InviteUserFields({
                 <FFormGroup
                   name={roleName}
                   label={intl.get('create_workspace.invite.role')}
-                  helperText={null}
+                  helperText={fieldError(roleName)}
                   fastField
                 >
                   <FSelect
@@ -86,6 +92,9 @@ export function InviteUserFields({
                   className={styles.remove}
                   icon="cross"
                   minimal
+                  aria-label={intl.get('create_workspace.invite.remove', {
+                    number: index + 1,
+                  })}
                   disabled={isSubmitting || invites.length === 1}
                   onClick={() => remove(index)}
                 />
