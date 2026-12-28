@@ -6,9 +6,9 @@ import styled from 'styled-components';
 import { ApiKeysDataTable } from './ApiKeysDataTable';
 import type { WithDashboardActionsProps } from '@/containers/Dashboard/withDashboardActions';
 import { Card } from '@/components';
-import { BxDocs } from '@/containers/Documents/BxDocs';
 import { CLASSES } from '@/constants/classes';
 import { withDashboardActions } from '@/containers/Dashboard/withDashboardActions';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 
 type ApiKeysPreferencesProps = Pick<
   WithDashboardActionsProps,

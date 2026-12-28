@@ -1,7 +1,7 @@
 // @ts-nocheck
+import { Icon } from '@blueprintjs/core';
 import React from 'react';
 import styled from 'styled-components';
-import { Icon } from '@blueprintjs/core';
 
 interface SettingsSectionProps {
   icon: string;

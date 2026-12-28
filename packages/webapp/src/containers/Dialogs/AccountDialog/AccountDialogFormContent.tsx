@@ -18,8 +18,8 @@ import {
   FCheckbox,
   FTextArea,
 } from '@/components';
-import { BxDocs } from '@/containers/Documents/BxDocs';
 import { FOREIGN_CURRENCY_ACCOUNTS } from '@/constants/accountTypes';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 import { useAutofocus } from '@/hooks';
 
 interface AccountFormDialogFieldsProps {

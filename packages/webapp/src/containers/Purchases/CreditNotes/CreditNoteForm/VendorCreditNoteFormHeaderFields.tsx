@@ -26,8 +26,8 @@ import {
   FDateInput,
   FInputGroup,
 } from '@/components';
-import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useDateInputFormatter } from '@/hooks';
 
 const getFieldsStyle = (theme: Theme & { bpPrefix?: string }) => css`

@@ -10,15 +10,15 @@ import type { ImportedInvoice } from './InvoiceFormImportFile.utils';
 import type { InvoiceFormValues } from './utils';
 import { AppToaster, Group } from '@/components';
 import { loadScript } from '@/containers/Documents/BxDocs';
+import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
+import { useAccounts } from '@/hooks/query';
+import { useUploadAttachments } from '@/hooks/query/attachments';
+import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 import {
   orderingLinesIndexes,
   transformToCamelCase,
   transfromToSnakeCase,
 } from '@/utils';
-import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
-import { useAccounts } from '@/hooks/query';
-import { useUploadAttachments } from '@/hooks/query/attachments';
-import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 
 const isBlankEntry = (e: InvoiceFormValues['entries'][number]) =>
   !e.itemId && !e.description && !e.rate;

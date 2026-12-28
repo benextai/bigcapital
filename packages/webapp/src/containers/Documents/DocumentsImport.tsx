@@ -13,15 +13,15 @@ import {
   ReviewRow,
 } from '../Import/documents/ImportDocumentsReview';
 import { useDocumentsService } from '../Import/documents/service';
-import type {
-  DocumentsService,
-  ReadDocument,
-} from '../Import/documents/service';
 import footerStyles from '../Import/ImportFileActions.module.scss';
 import { ImportFileContainer } from '../Import/ImportFileContainer';
 import previewStyles from '../Import/ImportFilePreview.module.scss';
 import stepperStyles from '../Import/ImportStepper.module.scss';
 import viewStyles from '../Import/ImportView.module.scss';
+import type {
+  DocumentsService,
+  ReadDocument,
+} from '../Import/documents/service';
 import {
   AppToaster,
   Box,

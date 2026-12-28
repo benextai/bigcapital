@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { Box, FFormGroup, FInputGroup } from '@/components';
 import { VendorFormSectionTitle } from './VendorFormSectionTitle';
+import { Box, FFormGroup, FInputGroup } from '@/components';
 
 const FIELDS = [
   ['bankAccountHolderName', 'Account holder name'],

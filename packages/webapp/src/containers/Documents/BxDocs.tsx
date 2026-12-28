@@ -1,7 +1,7 @@
 // @ts-nocheck
+import { Spinner } from '@blueprintjs/core';
 import React from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
-import { Spinner } from '@blueprintjs/core';
 import { useAuthToken, useAuthOrganizationId } from '@/hooks/state';
 
 /**

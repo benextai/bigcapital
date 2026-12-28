@@ -1,8 +1,8 @@
 // @ts-nocheck
 import React from 'react';
 import { useHistory } from 'react-router-dom';
-import { useAuthOrganizationId } from '@/hooks/state';
 import { useSetupProgress } from './useSetupProgress';
+import { useAuthOrganizationId } from '@/hooks/state';
 
 /**
  * "Get set up": a short list at the bottom of the sidebar, never in the way (Benextai Documents' SetupCard, ported).

@@ -4,8 +4,8 @@ import intl from 'react-intl-universal';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
 import { FormattedMessage as T, FFormGroup, FTextArea } from '@/components';
-import { BxDocs } from '@/containers/Documents/BxDocs';
 import { NS } from '@/constants/classes';
+import { BxDocs } from '@/containers/Documents/BxDocs';
 
 export interface PreferencesInvoicesFormProps {
   isSubmitting: boolean;

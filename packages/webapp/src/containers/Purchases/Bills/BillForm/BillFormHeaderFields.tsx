@@ -22,8 +22,8 @@ import {
   FInputGroup,
 } from '@/components';
 import { CLASSES } from '@/constants/classes';
-import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useDateInputFormatter } from '@/hooks';
 
 const getBillFieldsStyle = (theme: Theme) => css`

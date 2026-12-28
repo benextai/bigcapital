@@ -1,6 +1,6 @@
-import { Box } from '@/components';
 import { CustomerFloatingActions } from './CustomerFloatingActions';
 import { CustomerFormSections } from './CustomerFormFields';
+import { Box } from '@/components';
 
 export function CustomerFormContent() {
   return (

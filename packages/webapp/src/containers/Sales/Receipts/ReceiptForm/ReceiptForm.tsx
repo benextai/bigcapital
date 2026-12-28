@@ -30,9 +30,9 @@ import {
 import type { ReceiptFormValues } from './utils';
 import { AppToaster, Box } from '@/components';
 import { PageForm } from '@/components/PageForm';
-import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { withDashboardActions } from '@/containers/Dashboard/withDashboardActions';
 import { isItemOrDescriptionEntry } from '@/containers/Entries/utils';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
 import { orderingLinesIndexes, safeSumBy, transactionNumber } from '@/utils';
 

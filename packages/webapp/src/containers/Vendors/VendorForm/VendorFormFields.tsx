@@ -1,9 +1,9 @@
 import { Divider } from '@blueprintjs/core';
 import { css } from '@emotion/css';
+import { VendorBankDetails } from './VendorBankDetails';
 import { VendorBillingAddress } from './VendorBillingAddress';
 import { VendorFormBasicSection } from './VendorFormBasicSection';
 import { VendorFormFinancialSection } from './VendorFormFinancialSection';
-import { VendorBankDetails } from './VendorBankDetails';
 import { VendorFormNotesSection } from './VendorFormNotesSection';
 import { Box } from '@/components';
 

@@ -1,12 +1,12 @@
 // @ts-nocheck
 import { useMemo } from 'react';
+import { evaluateSetup } from './setupSteps';
 import {
   useCurrentOrganization,
   useCustomers,
   useEstimates,
 } from '@/hooks/query';
 import { useCashflowAccounts } from '@/hooks/query/cashflow-accounts';
-import { evaluateSetup } from './setupSteps';
 
 /**
  * Reads the few facts the checklist needs from the same queries the rest of the app uses, so creating a customer,

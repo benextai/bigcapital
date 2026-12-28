@@ -1,8 +1,8 @@
+import type { ReadDocument, ResourceType } from './documents/service';
 import type {
   ImportFileMetaResponse,
   ImportPreviewResponse,
 } from '@bigcapital/sdk-ts';
-import type { ReadDocument, ResourceType } from './documents/service';
 import type { ReactNode } from 'react';
 
 export enum ImportStepperStep {

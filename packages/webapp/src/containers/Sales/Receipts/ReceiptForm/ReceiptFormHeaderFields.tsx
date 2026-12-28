@@ -23,8 +23,8 @@ import {
   FDateInput,
 } from '@/components';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
-import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useCustomerUpdateExRate } from '@/containers/Entries/withExRateItemEntriesPriceRecalc';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useDateInputFormatter } from '@/hooks';
 
 const getEstimateFieldsStyle = (theme: Theme & { bpPrefix?: string }) => css`

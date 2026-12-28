@@ -20,11 +20,11 @@ import {
   FDateInput,
   Icon,
 } from '@/components';
+import { Features } from '@/constants';
 import {
   SettingsGrid,
   SettingsFull,
 } from '@/containers/Preferences/General/SettingsSection';
-import { Features } from '@/constants';
 import { useDateInputFormatter } from '@/hooks';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
 

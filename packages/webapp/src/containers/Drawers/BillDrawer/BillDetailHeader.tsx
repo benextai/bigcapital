@@ -15,7 +15,6 @@ import {
   VendorDrawerLink,
   ExchangeRateDetailItem,
 } from '@/components';
-
 import { VendorBankDetailItems } from '@/containers/Vendors/VendorBankDetailItems';
 /**
  * Bill detail header.
