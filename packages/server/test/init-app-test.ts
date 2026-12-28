@@ -1,5 +1,7 @@
 import request = require('supertest');
+import { WorkerHost } from '@nestjs/bullmq';
 import { INestApplication } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from '../src/modules/App/App.module';
 
@@ -31,7 +33,19 @@ beforeAll(async () => {
   authenticatedUserId = signinResponse.body.user_id;
 });
 
+// Nest runs no shutdown hook on request-scoped processors, so their workers would
+// outlive the app and take the jobs queued by the next test files.
+const closeWorkers = () =>
+  Promise.all(
+    app
+      .get(DiscoveryService, { strict: false })
+      .getProviders()
+      .filter(({ instance }) => instance instanceof WorkerHost)
+      .map(({ instance }) => instance.worker.close()),
+  );
+
 afterAll(async () => {
+  await closeWorkers();
   await app.close();
 });
 jest.retryTimes(3, { logErrorsBeforeRetry: true });
