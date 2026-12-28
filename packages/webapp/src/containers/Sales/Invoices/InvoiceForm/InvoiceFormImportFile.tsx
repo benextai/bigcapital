@@ -43,18 +43,18 @@ export function InvoiceFormImportFile() {
     const {
       values: imported,
       customer,
-      entry,
+      entries: lines,
       warnings,
     } = invoiceFromImport(patch, customers, items, accounts ?? []);
     const entries = values.entries.slice();
-    if (entry) {
+    lines.forEach((l) => {
       const at = entries.findIndex(isBlankEntry);
-      const line = { ...defaultInvoiceEntry, ...entry };
+      const line = { ...defaultInvoiceEntry, ...l };
       if (at >= 0) entries[at] = { ...line, index: at + 1 };
       else entries.push({ ...line, index: entries.length + 1 });
-      // keep an empty line at the end, like the items table does when a line is filled
-      entries.push({ ...defaultInvoiceEntry });
-    }
+    });
+    // keep an empty line at the end, like the items table does when a line is filled
+    if (lines.length) entries.push({ ...defaultInvoiceEntry });
     setValues({
       ...values,
       ...imported,
@@ -62,7 +62,7 @@ export function InvoiceFormImportFile() {
         customerId: customer.id,
         currencyCode: customer.currencyCode ?? values.currencyCode,
       }),
-      ...(entry && {
+      ...(lines.length && {
         entries: orderingLinesIndexes(updateItemsEntriesTotal(entries)),
       }),
     });

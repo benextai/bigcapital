@@ -12,11 +12,15 @@ export interface ImportedInvoice {
   /** `product` and `account` are the names picked on the file for the line, matched against the books below. */
   items?: Array<{
     title?: string;
+    detail?: string;
     qty?: number;
     price?: number;
     product?: string;
     account?: string;
   }>;
+  /** Tax the file adds to its lines. */
+  taxPct?: number;
+  taxLabel?: string;
 }
 
 /** What the books hold, as far as matching a name needs. */
@@ -60,7 +64,7 @@ function byName<T extends { name?: string }>(list: T[], name?: string) {
 
 /**
  * The form fields an imported invoice sets, the customer it names (if the books
- * have one), the line it adds (with its product / service and account when the
+ * have one), the lines it adds (with their product / service and account when the
  * file named ones the books have), and what the person should check afterwards.
  */
 export function invoiceFromImport(
@@ -101,34 +105,49 @@ export function invoiceFromImport(
     );
   }
 
-  const line = patch.items?.[0];
-  const product = byName(items, line?.product);
-  const account = byName(accounts, line?.account);
-  // The account of the file wins; else the product's own sales account.
-  const sellAccountId = account?.id ?? product?.sellAccountId ?? undefined;
-  const entry = line
-    ? {
-        description: line.title || 'Imported from file',
-        quantity: line.qty ?? 1,
-        rate: line.price ?? '',
-        ...(product && { itemId: product.id }),
-        ...(sellAccountId !== undefined && { sellAccountId }),
-      }
-    : undefined;
-  if (line?.product && !product) {
+  // Every line of the file, with its own quantity and price.
+  const missing = { product: new Set<string>(), account: new Set<string>() };
+  let noAccount = false;
+  const entries = (patch.items ?? []).map((line) => {
+    const product = byName(items, line.product);
+    const account = byName(accounts, line.account);
+    if (line.product && !product) missing.product.add(line.product);
+    if (line.account && !account) missing.account.add(line.account);
+    // The account of the file wins; else the product's own sales account.
+    const sellAccountId = account?.id ?? product?.sellAccountId ?? undefined;
+    if (sellAccountId === undefined && !line.account) noAccount = true;
+    return {
+      description:
+        [line.title, line.detail].filter(Boolean).join('\n') ||
+        'Imported from file',
+      quantity: line.qty ?? 1,
+      rate: line.price ?? '',
+      ...(product && { itemId: product.id }),
+      ...(sellAccountId !== undefined && { sellAccountId }),
+    };
+  });
+  missing.product.forEach((name) =>
     warnings.push(
-      `Product / service "${line.product}" was not found: choose it in the table, or add it first.`,
-    );
-  }
-  if (line?.account && !account) {
-    warnings.push(
-      `Account "${line.account}" was not found: choose it in the table.`,
-    );
-  }
+      `Product / service "${name}" was not found: choose it in the table, or add it first.`,
+    ),
+  );
+  missing.account.forEach((name) =>
+    warnings.push(`Account "${name}" was not found: choose it in the table.`),
+  );
   // The form requires an income account on every line.
-  if (entry && sellAccountId === undefined && !line?.account) {
-    warnings.push('Choose the account for the imported line.');
+  if (noAccount) {
+    warnings.push(
+      entries.length > 1
+        ? 'Choose the account for the imported lines.'
+        : 'Choose the account for the imported line.',
+    );
+  }
+  // The form keeps tax per line and by the rates of the books, so it is not guessed.
+  if (patch.taxPct) {
+    warnings.push(
+      `The file adds ${patch.taxPct}% ${patch.taxLabel ?? 'tax'}: choose the tax rate on the lines.`,
+    );
   }
 
-  return { values, customer, entry, warnings };
+  return { values, customer, entries, warnings };
 }
