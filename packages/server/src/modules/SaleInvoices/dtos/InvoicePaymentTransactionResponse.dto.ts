@@ -25,6 +25,13 @@ export class InvoicePaymentTransactionDto {
   })
   formattedPaymentAmount: string;
 
+  @ApiProperty({
+    description:
+      'The tax the customer withheld from this payment, part of its amount',
+    example: 50,
+  })
+  withholdingTaxAmount: number;
+
   @ApiProperty({ description: 'The currency code', example: 'USD' })
   currencyCode: string;
 

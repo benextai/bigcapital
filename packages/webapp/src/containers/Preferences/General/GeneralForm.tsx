@@ -7,6 +7,7 @@ import intl from 'react-intl-universal';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
 import { useGeneralFormContext } from './GeneralFormProvider';
+import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
 import { shouldBaseCurrencyUpdate } from './utils';
 import type { GeneralFormValues } from './types';
 import {
@@ -24,9 +25,8 @@ import { NS } from '@/constants/classes';
 import { getAllCurrenciesOptions } from '@/constants/currencies';
 import { getFiscalYear } from '@/constants/fiscalYearOptions';
 import { getLanguages } from '@/constants/languagesOptions';
-import { inputIntent } from '@/utils';
 import { BxDocs } from '@/containers/Documents/BxDocs';
-import { SettingsSection, SettingsGrid, SettingsFull } from './SettingsSection';
+import { inputIntent } from '@/utils';
 
 export interface PreferencesGeneralFormProps {
   isSubmitting: boolean;

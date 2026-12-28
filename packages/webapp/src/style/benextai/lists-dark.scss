@@ -6,7 +6,8 @@
 
 body.bp6-dark {
   // ---- Datatable: header + body density ----
-  .bigcapital-datatable .table {
+  // Financial reports lay out their own rows (ReportDataTable), some at a fixed virtualized height.
+  .bigcapital-datatable:where(:not(.financial-sheet *)) .table {
     font-size: 14px;
 
     .thead {

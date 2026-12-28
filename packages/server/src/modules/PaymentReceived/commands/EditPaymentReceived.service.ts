@@ -160,6 +160,13 @@ export class EditPaymentReceivedService {
       customer.currencyCode,
       baseCurrency,
     );
+    // Validates the withheld tax amount and account.
+    await this.validators.validateWithholdingTax(
+      paymentReceiveObj,
+      customer.currencyCode,
+      baseCurrency,
+      trx,
+    );
     // Validate payment receive invoices IDs existance and associated
     // to the given customer id (locks the invoice rows).
     await this.validators.validateInvoicesIDsExistance(

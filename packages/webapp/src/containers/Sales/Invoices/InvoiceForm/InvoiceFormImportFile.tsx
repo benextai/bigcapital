@@ -10,14 +10,15 @@ import type { ImportedInvoice } from './InvoiceFormImportFile.utils';
 import type { InvoiceFormValues } from './utils';
 import { AppToaster, Group } from '@/components';
 import { loadScript } from '@/containers/Documents/BxDocs';
+import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
+import { useAccounts } from '@/hooks/query';
+import { useUploadAttachments } from '@/hooks/query/attachments';
+import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 import {
   orderingLinesIndexes,
   transformToCamelCase,
   transfromToSnakeCase,
 } from '@/utils';
-import { updateItemsEntriesTotal } from '@/containers/Entries/utils';
-import { useUploadAttachments } from '@/hooks/query/attachments';
-import { useAuthOrganizationId, useAuthToken } from '@/hooks/state';
 
 const isBlankEntry = (e: InvoiceFormValues['entries'][number]) =>
   !e.itemId && !e.description && !e.rate;
@@ -30,7 +31,8 @@ const isBlankEntry = (e: InvoiceFormValues['entries'][number]) =>
 export function InvoiceFormImportFile() {
   const token = useAuthToken();
   const organizationId = useAuthOrganizationId();
-  const { customers } = useInvoiceFormContext();
+  const { customers, items } = useInvoiceFormContext();
+  const { data: accounts } = useAccounts();
   const { values, setFieldValue, setValues } =
     useFormikContext<InvoiceFormValues>();
   const { mutateAsync: uploadAttachment } = useUploadAttachments();
@@ -41,18 +43,18 @@ export function InvoiceFormImportFile() {
     const {
       values: imported,
       customer,
-      entry,
+      entries: lines,
       warnings,
-    } = invoiceFromImport(patch, customers);
+    } = invoiceFromImport(patch, customers, items, accounts ?? []);
     const entries = values.entries.slice();
-    if (entry) {
+    lines.forEach((l) => {
       const at = entries.findIndex(isBlankEntry);
-      const line = { ...defaultInvoiceEntry, ...entry };
+      const line = { ...defaultInvoiceEntry, ...l };
       if (at >= 0) entries[at] = { ...line, index: at + 1 };
       else entries.push({ ...line, index: entries.length + 1 });
-      // keep an empty line at the end, like the items table does when a line is filled
-      entries.push({ ...defaultInvoiceEntry });
-    }
+    });
+    // keep an empty line at the end, like the items table does when a line is filled
+    if (lines.length) entries.push({ ...defaultInvoiceEntry });
     setValues({
       ...values,
       ...imported,
@@ -60,7 +62,7 @@ export function InvoiceFormImportFile() {
         customerId: customer.id,
         currencyCode: customer.currencyCode ?? values.currencyCode,
       }),
-      ...(entry && {
+      ...(lines.length && {
         entries: orderingLinesIndexes(updateItemsEntriesTotal(entries)),
       }),
     });

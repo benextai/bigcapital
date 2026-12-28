@@ -1,3 +1,4 @@
+import type { ReadDocument, ResourceType } from './documents/service';
 import type {
   ImportFileMetaResponse,
   ImportPreviewResponse,
@@ -24,6 +25,9 @@ export type ImportFileMappingFormValues = Record<string, string | null>;
 
 export interface ImportFileUploadValues {
   file: File | null;
+  // Only when the importer also reads documents.
+  documents: ReadDocument[];
+  accountId: number | string;
 }
 
 export interface ImportViewProps {
@@ -37,6 +41,8 @@ export interface ImportViewProps {
   exampleDownload?: boolean;
   exampleTitle?: string;
   exampleDescription?: string;
+  /** Also take many PDF / Word / scanned documents of this kind. */
+  documents?: ResourceType;
 }
 
 export interface ImportPreviewError {

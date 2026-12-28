@@ -782,6 +782,28 @@ const buildDashboardRoutes = () => [
     defaultSearchResource: RESOURCES_TYPES.CUSTOMER,
   },
   {
+    path: `/quotations/import`,
+    component: lazy(() =>
+      import('@/containers/Documents/DocumentsImport').then((m) => ({
+        default: m.QuotationsImport,
+      })),
+    ),
+    breadcrumb: 'Quotations Import',
+    pageTitle: 'Quotations Import',
+    backLink: true,
+  },
+  {
+    path: `/purchase-orders/import`,
+    component: lazy(() =>
+      import('@/containers/Documents/DocumentsImport').then((m) => ({
+        default: m.PurchaseOrdersImport,
+      })),
+    ),
+    breadcrumb: 'Purchase Orders Import',
+    pageTitle: 'Purchase Orders Import',
+    backLink: true,
+  },
+  {
     path: `/documents`,
     component: lazy(() => import('@/containers/Documents/DocumentsPage')),
     breadcrumb: 'Projects & documents',

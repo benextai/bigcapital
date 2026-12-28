@@ -4,5 +4,6 @@
   "opening_stock": "Opening Stock",
   "quantity_in": "Quantity In",
   "quantity_out": "Quantity Out",
-  "closing_stock": "Closing Stock"
+  "closing_stock": "Closing Stock",
+  "total": "Total"
 }

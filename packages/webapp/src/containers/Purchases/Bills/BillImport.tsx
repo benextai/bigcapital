@@ -16,6 +16,8 @@ export function BillsImport() {
     <DashboardInsider name={'import-bills'}>
       <ImportView
         resource={'bills'}
+        documents={'bill'}
+        exampleTitle="Bills Example"
         onCancelClick={handleCancelBtnClick}
         onImportSuccess={handleImportSuccess}
       />

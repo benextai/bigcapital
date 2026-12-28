@@ -93,8 +93,4 @@ export function BatchDetailsTable({ companyName }: BatchDetailsTableProps) {
 
 const BatchDetailsSheet = styled(FinancialSheet)`
   min-width: 900px;
-
-  .table .tbody .tr .td {
-    border-bottom-width: 0;
-  }
 `;

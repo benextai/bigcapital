@@ -23,8 +23,8 @@ import {
 } from '@/components';
 import { DateInput } from '@/components/Forms/DateInput';
 import { CLASSES } from '@/constants/classes';
-import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useCustomerUpdateExRate } from '@/containers/Entries/withExRateItemEntriesPriceRecalc';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useDateInputFormatter } from '@/hooks';
 
 const getCreditNoteFieldsStyle = (theme: Theme & { bpPrefix?: string }) => css`

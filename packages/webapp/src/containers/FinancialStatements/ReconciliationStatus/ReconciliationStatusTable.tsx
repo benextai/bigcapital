@@ -8,7 +8,7 @@ import type { ReconciliationStatusTableResponse } from '@bigcapital/sdk-ts';
 import type { CellProps } from 'react-table';
 import {
   FormattedMessage as T,
-  ReportDataTable,
+  LedgerDataTable,
   TableVirtualizedListRows,
 } from '@/components';
 import { Align, TableStyle } from '@/constants';
@@ -95,47 +95,24 @@ export function ReconciliationStatusTable({ table }: { table: ReportTable }) {
   );
 }
 
-const ReconciliationDataTable = styled(ReportDataTable)`
-  --color-reconciliation-cell-border: #ececec;
-
-  .${NS}-dark & {
-    --color-reconciliation-cell-border: var(--color-dark-gray4);
-  }
-
-  .table .tbody .tr .td {
-    padding-block: 0.2rem;
-  }
-
-  .tbody {
-    .tr:not(.no-results) .td + .td {
-      border-inline-start: 1px solid var(--color-reconciliation-cell-border);
+const ReconciliationDataTable = styled(LedgerDataTable)`
+  .table .tbody {
+    .tr:is(.row_type--ACCOUNT, .row_type--NO_TRANSACTIONS)
+      .td-date
+      .cell-inner {
+      position: absolute;
+      max-width: calc(100% - 1rem);
     }
-
-    .row_type--ACCOUNT,
-    .row_type--NO_TRANSACTIONS {
-      .td-date .cell-inner {
-        position: absolute;
-        max-width: calc(100% - 1rem);
-      }
-    }
-
-    .row_type--ACCOUNT .td,
-    .row_type--OPENING_BALANCE .td,
-    .row_type--CLOSING_BALANCE .td {
+    .tr:is(
+        .row_type--ACCOUNT,
+        .row_type--OPENING_BALANCE,
+        .row_type--CLOSING_BALANCE
+      )
+      .td {
       font-weight: 500;
     }
-
-    .row_type--ACCOUNT .td,
-    .row_type--CLOSING_BALANCE .td {
-      border-top: 1px solid var(--color-reconciliation-cell-border);
-    }
-
-    .row_type--NO_TRANSACTIONS .td {
-      color: var(--color-muted-text);
-    }
-
-    .tr:last-child .td {
-      border-bottom: 1px solid var(--color-reconciliation-cell-border);
+    .tr.row_type--NO_TRANSACTIONS .td {
+      color: var(--color-datatable-no-results-text);
     }
   }
 `;

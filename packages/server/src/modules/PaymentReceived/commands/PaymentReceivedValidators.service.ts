@@ -291,6 +291,39 @@ export class PaymentReceivedValidators {
   }
 
   /**
+   * Validates the withheld tax is part of the payment amount and its account
+   * exists in the customer or base currency.
+   * @param {PaymentReceived} paymentReceive - Payment model object.
+   * @param {string} customerCurrency - Customer currency code.
+   * @param {string} baseCurrency - Tenant base currency.
+   * @param {Knex.Transaction} trx - Knex transaction.
+   */
+  async validateWithholdingTax(
+    paymentReceive: PaymentReceived,
+    customerCurrency: string,
+    baseCurrency: string,
+    trx?: Knex.Transaction,
+  ): Promise<void> {
+    if (!paymentReceive.withholdingTaxAmount) return;
+
+    if (paymentReceive.withholdingTaxAmount > paymentReceive.amount) {
+      throw new ServiceError(ERRORS.WITHHOLDING_TAX_EXCEEDS_AMOUNT);
+    }
+    const account = await this.accountModel()
+      .query(trx)
+      .findById(paymentReceive.withholdingTaxAccountId);
+
+    if (!account) {
+      throw new ServiceError(ERRORS.WITHHOLDING_TAX_ACCOUNT_NOT_FOUND);
+    }
+    this.validatePaymentAccountCurrency(
+      account.currencyCode,
+      customerCurrency,
+      baseCurrency,
+    );
+  }
+
+  /**
    * Validate the given customer has no payments receives.
    * @param {number} customerId - Customer id.
    */

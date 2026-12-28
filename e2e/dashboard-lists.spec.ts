@@ -152,10 +152,11 @@ for (const list of lists) {
     ).toBeVisible();
 
     await first.click({ button: 'right' });
-    await expect(
-      page.getByRole('menuitem', { name: /view details/i }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
+    const viewDetails = page.getByRole('menuitem', { name: /view details/i });
+    await expect(viewDetails).toBeVisible();
+    // The menu takes the focus after it shows; it misses an Escape sent before.
+    await viewDetails.press('Escape');
+    await expect(viewDetails).toBeHidden();
     await page.getByRole('button', { name: 'Previous page' }).click();
     await expect(first).toHaveText('Record 1');
     await expect(checkbox).toBeChecked();

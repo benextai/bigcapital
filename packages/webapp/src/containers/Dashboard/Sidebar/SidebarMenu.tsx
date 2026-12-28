@@ -1,10 +1,10 @@
 import { Intent, Menu } from '@blueprintjs/core';
 import React from 'react';
 import { useIsSidebarMenuItemActive } from './hooks';
+import { getSidebarItemIcon } from './SidebarIcon';
 import type { ISidebarMenuItem } from '@/containers/Dashboard/Sidebar/interfaces';
 import { MenuItem, MenuItemLabel } from '@/components';
 import { ISidebarMenuItemType } from '@/containers/Dashboard/Sidebar/interfaces';
-import { getSidebarItemIcon } from './SidebarIcon';
 
 interface SidebarMenuItemProps {
   item: ISidebarMenuItem;

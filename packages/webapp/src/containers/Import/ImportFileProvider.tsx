@@ -1,10 +1,14 @@
 import React, {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   createContext,
   useContext,
+  useRef,
   useState,
 } from 'react';
+import type { ImportFileUploadValues } from './_types';
+import type { ResourceType } from './documents/service';
 
 export type EntityColumnField = {
   key: string;
@@ -49,6 +53,13 @@ interface ImportFileContextValue {
   exampleDownload?: boolean;
   exampleTitle?: string;
   exampleDescription?: string;
+
+  documents?: ResourceType;
+  /** The upload step's values, kept for coming back from the mapping. */
+  uploadValues: ImportFileUploadValues;
+  setUploadValues: Dispatch<SetStateAction<ImportFileUploadValues>>;
+  /** Turns the read documents into the sheet that gets uploaded. */
+  sheetFileRef: MutableRefObject<(() => File | null) | null>;
 }
 interface ImportFileProviderProps {
   resource: string;
@@ -63,6 +74,7 @@ interface ImportFileProviderProps {
   exampleDownload?: boolean;
   exampleTitle?: string;
   exampleDescription?: string;
+  documents?: ResourceType;
 }
 
 const ExampleDescription =
@@ -97,7 +109,14 @@ export const ImportFileProvider = ({
   exampleDownload = true,
   exampleTitle = ExampleTitle,
   exampleDescription = ExampleDescription,
+  documents,
 }: ImportFileProviderProps) => {
+  const [uploadValues, setUploadValues] = useState<ImportFileUploadValues>({
+    file: null,
+    documents: [],
+    accountId: '',
+  });
+  const sheetFileRef = useRef<(() => File | null) | null>(null);
   const [sheetColumns, setSheetColumns] = useState<SheetColumn[]>([]);
   const [entityColumns, setEntityColumns] = useState<EntityColumn[]>([]);
   const [sheetMapping, setSheetMapping] = useState<SheetMap[]>([]);
@@ -134,6 +153,11 @@ export const ImportFileProvider = ({
     exampleDownload,
     exampleTitle,
     exampleDescription,
+
+    documents,
+    uploadValues,
+    setUploadValues,
+    sheetFileRef,
   };
 
   return (

@@ -86,6 +86,7 @@ body.bp6-dark.bp6-dark {
   // Data tables: 32px rows, 12px faint header on surface-2, hairline rows
   --color-dashboard-datatable-background: var(--bx-surface);
   --color-dashboard-datatable-border: var(--bx-line);
+  --color-datatable-sticky-background: color-mix(in srgb, var(--bx-surface) 60%, transparent);
   --color-datatable-head-background: var(--bx-surface-2);
   --color-datatable-head-text: var(--bx-faint);
   --color-datatable-head-border: var(--bx-line);
@@ -130,8 +131,13 @@ body.bp6-dark.bp6-dark {
   --color-transaction-locking-item-enabled-border: var(--bx-line-strong);
   --color-report-item-background: var(--bx-surface-2);
   --color-report-item-border: var(--bx-line);
-  --color-report-item-top-border: var(--bx-line);
+  --color-report-item-text: var(--bx-muted);
+  --color-report-section-title-text: var(--bx-ink);
   --color-financial-sheet-card-border: var(--bx-line);
+  --color-financial-sheet-title-text: var(--bx-ink);
+  --color-financial-sheet-type-text: var(--bx-muted);
+  --color-financial-sheet-date-text: var(--bx-faint);
+  --color-financial-sheet-footer-text: var(--bx-faint);
 
   // Inputs
   --color-ui-input-border: var(--bx-line);

@@ -31,12 +31,9 @@ export function SalesByItemsTable({ companyName }: SalesByItemsTableProps) {
       sheetType={intl.get('sales_by_items')}
       dateText={meta?.formattedDateRange}
     >
-      <SalesByItemsDataTable
+      <ReportDataTable
         columns={columns}
         data={table?.rows ?? []}
-        expandable={true}
-        expandToggleColumn={1}
-        expandColumnSpace={1}
         sticky={true}
         rowClassNames={tableRowTypesToClassnames}
         rowTestId={getReportRowTestId('sales-by-items')}
@@ -51,35 +48,4 @@ export function SalesByItemsTable({ companyName }: SalesByItemsTableProps) {
 
 const SalesByItemsSheet = styled(FinancialSheet)`
   min-width: 850px;
-`;
-
-const SalesByItemsDataTable = styled(ReportDataTable)`
-  --x-table-total-border-bottom-color: #000;
-  --x-table-total-border-top-color: #bbb;
-  --x-table-total-border-bottom-color: var(
-    --color-datatable-constrant-cell-border
-  );
-  --x-table-total-border-top-color: var(
-    --color-datatable-constrant-cell-border
-  );
-
-  .table {
-    .tbody {
-      .tr .td {
-        border-bottom-width: 0;
-        padding-top: 0.4rem;
-        padding-bottom: 0.4rem;
-      }
-      .tr.row_type--TOTAL .td {
-        border-top-width: 1px;
-        font-weight: 500;
-        border-top-width: 1px;
-        border-top-style: solid;
-        border-top-color: var(--x-table-total-border-top-color);
-        border-bottom-style: double;
-        border-bottom-width: 3px;
-        border-bottom-color: var(--x-table-total-border-bottom-color);
-      }
-    }
-  }
 `;

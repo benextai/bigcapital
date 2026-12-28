@@ -37,8 +37,8 @@ import type {
 } from '@bigcapital/sdk-ts';
 import { AppToaster, Box } from '@/components';
 import { PageForm } from '@/components/PageForm';
-import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { withDialogActions } from '@/containers/Dialog/withDialogActions';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
 import { transactionNumber } from '@/utils';
 

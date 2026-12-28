@@ -113,7 +113,6 @@ function ReconciliationStatusReport() {
           >
             <SegmentedControl
               size="small"
-              intent="primary"
               aria-label={intl.get('status')}
               value={status}
               onValueChange={selectMode}

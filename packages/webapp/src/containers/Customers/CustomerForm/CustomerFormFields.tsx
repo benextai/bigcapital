@@ -1,9 +1,9 @@
-import { Box } from '@/components';
-import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { CustomerBillingAddress } from './CustomerBillingAddress';
 import { CustomerFormBasicSection } from './CustomerFormBasicSection';
 import { CustomerFormFinancialSection } from './CustomerFormFinancialSection';
 import { CustomerFormNotesSection } from './CustomerFormNotesSection';
+import { Box } from '@/components';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 
 /**
  * Customer form sections: collapsible panels, same pattern as Preferences > General.

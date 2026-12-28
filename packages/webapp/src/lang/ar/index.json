@@ -1,4 +1,7 @@
 {
+  "payment_receive.field.withholding_tax": "الضريبة المستقطعة",
+  "payment_receive.field.withholding_tax_account": "حساب الاستقطاع",
+  "payment_receive_form.label.net_deposit": "صافي الإيداع",
   "hello_world": "مرحبا بالعالم",
   "email_or_phone_number": "البريد الإلكتروني أو رقم الهاتف",
   "password": "كلمه السر",

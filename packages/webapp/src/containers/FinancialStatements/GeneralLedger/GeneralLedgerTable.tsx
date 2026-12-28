@@ -8,12 +8,11 @@ import { useGeneralLedgerContext } from './GeneralLedgerProvider';
 import type { WithDrawerActionsProps } from '@/containers/Drawer/withDrawerActions';
 import {
   FinancialSheet,
-  ReportDataTable,
+  LedgerDataTable,
   TableFastCell,
   TableVirtualizedListRows,
 } from '@/components';
 import { TableStyle } from '@/constants';
-import { NS } from '@/constants/classes';
 import { withDrawerActions } from '@/containers/Drawer/withDrawerActions';
 import { handleViewTransactionDetail } from '@/containers/FinancialStatements/utils/transactionDrawer';
 import { defaultExpanderReducer, tableRowTypesToClassnames } from '@/utils';
@@ -89,71 +88,26 @@ export const GeneralLedgerTable = FF.pipe(
   withDrawerActions,
 );
 
-const GeneralLedgerDataTable = styled(ReportDataTable)`
-  --color-table-text-color: #252a31;
-  --color-table-total-text-color: #000;
-  --color-table-border-color: #ececec;
-  --color-table-total-border-color: #ddd;
-
-  .${NS}-dark & {
-    --color-table-text-color: var(--color-light-gray1);
-    --color-table-total-text-color: var(--color-light-gray4);
-    --color-table-border-color: var(--color-dark-gray4);
-    --color-table-total-border-color: var(--color-dark-gray4);
-  }
-
-  .tbody {
-    .tr .td {
-      padding-top: 0.2rem;
-      padding-bottom: 0.2rem;
+const GeneralLedgerDataTable = styled(LedgerDataTable)`
+  .table .tbody {
+    .tr.is-expanded .td:not(.date) .cell-inner {
+      opacity: 0;
     }
-    .tr.is-expanded {
-      .td:not(.date) .cell-inner {
-        opacity: 0;
+    .tr:is(
+        .row_type--ACCOUNT,
+        .row_type--OPENING_BALANCE,
+        .row_type--CLOSING_BALANCE
+      )
+      .date {
+      font-weight: 500;
+
+      .cell-inner {
+        position: absolute;
       }
     }
-    .tr:not(.no-results) .td:not(:first-of-type) {
-      border-left: 1px solid var(--color-table-border-color);
-    }
-    .tr:last-child .td {
-      border-bottom: 1px solid var(--color-table-border-color);
-    }
-    .tr.row_type {
-      &--ACCOUNT {
-        .td {
-          &.date {
-            font-weight: 500;
-
-            .cell-inner {
-              position: absolute;
-            }
-          }
-        }
-      }
-      &--OPENING_BALANCE,
-      &--CLOSING_BALANCE {
-        .td {
-          color: var(--color-table-total-text-color);
-        }
-        .date {
-          font-weight: 500;
-
-          .cell-inner {
-            position: absolute;
-          }
-        }
-        .amount {
-          font-weight: 500;
-        }
-      }
-      &--CLOSING_BALANCE {
-        .name {
-          font-weight: 500;
-        }
-        .td {
-          border-top: 1px solid var(--color-table-total-border-color);
-        }
-      }
+    .tr:is(.row_type--OPENING_BALANCE, .row_type--CLOSING_BALANCE) .amount,
+    .tr.row_type--CLOSING_BALANCE .name {
+      font-weight: 500;
     }
   }
 `;

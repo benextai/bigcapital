@@ -141,11 +141,36 @@ export class PaymentReceivedAccrualGL {
 
     return {
       ...commonJournal,
-      debit: this.paymentReceived.localAmount,
+      // The withheld tax never reaches the deposit account.
+      debit:
+        this.paymentReceived.localAmount -
+        this.paymentReceived.withholdingTaxLocalAmount,
       accountId: this.paymentReceived.depositAccountId,
       index: 2,
       accountNormal: AccountNormal.DEBIT,
     };
+  }
+
+  /**
+   * Retrieves the withholding tax debit entry, the tax the customer withheld
+   * and paid to the tax authority on our behalf.
+   * @returns {ILedgerEntry[]}
+   */
+  private get withholdingTaxGLEntry(): ILedgerEntry[] {
+    const { withholdingTaxLocalAmount, withholdingTaxAccountId } =
+      this.paymentReceived;
+
+    return withholdingTaxLocalAmount
+      ? [
+          {
+            ...this.paymentReceiveCommonEntry,
+            debit: withholdingTaxLocalAmount,
+            accountId: withholdingTaxAccountId,
+            index: 2,
+            accountNormal: AccountNormal.DEBIT,
+          },
+        ]
+      : [];
   }
 
   /**
@@ -186,7 +211,12 @@ export class PaymentReceivedAccrualGL {
     // Exchange gain/loss entries.
     const gainLossEntries = this.paymentExchangeGainLossEntry;
 
-    return [paymentDepositEntry, receivableEntry, ...gainLossEntries];
+    return [
+      paymentDepositEntry,
+      ...this.withholdingTaxGLEntry,
+      receivableEntry,
+      ...gainLossEntries,
+    ];
   }
 
   /**

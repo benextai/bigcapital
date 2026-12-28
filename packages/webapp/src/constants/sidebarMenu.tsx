@@ -98,7 +98,7 @@ export const SidebarMenu: SidebarMenuItem[] = [
         type: ISidebarMenuItemType.Link,
       },
       {
-        text: 'Invoice documents',
+        text: 'Invoices',
         href: '/documents#/list/invoice',
         type: ISidebarMenuItemType.Link,
       },

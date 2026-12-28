@@ -69,6 +69,10 @@ export class PaymentReceiveDTOTransformer {
         'paymentDate',
       ]),
       amount,
+      withholdingTaxAmount: paymentReceiveDTO.withholdingTaxAmount || 0,
+      withholdingTaxAccountId: paymentReceiveDTO.withholdingTaxAmount
+        ? paymentReceiveDTO.withholdingTaxAccountId
+        : null,
       currencyCode: customer.currencyCode,
       ...(paymentReceiveNo ? { paymentReceiveNo } : {}),
       exchangeRate: paymentReceiveDTO.exchangeRate || 1,

@@ -29,8 +29,8 @@ import {
 } from './utils';
 import { AppToaster, Box } from '@/components';
 import { PageForm } from '@/components/PageForm';
-import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { isItemOrDescriptionEntry } from '@/containers/Entries/utils';
+import { SettingsSection } from '@/containers/Preferences/General/SettingsSection';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query';
 import { orderingLinesIndexes, transactionNumber, safeSumBy } from '@/utils';
 

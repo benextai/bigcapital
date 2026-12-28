@@ -37,6 +37,8 @@ export type PaymentReceiveEntry = {
 export type PaymentReceiveFormValues = {
   customerId: string | number;
   depositAccountId: string | number;
+  withholdingTaxAmount: string | number;
+  withholdingTaxAccountId: string | number;
   paymentDate: string;
   referenceNo: string;
   paymentReceiveNo: string;
@@ -94,6 +96,8 @@ export const defaultPaymentReceiveEntry: PaymentReceiveEntry = {
 export const defaultPaymentReceive: PaymentReceiveFormValues = {
   customerId: '',
   depositAccountId: '',
+  withholdingTaxAmount: '',
+  withholdingTaxAccountId: '',
   paymentDate: moment(new Date()).format('YYYY-MM-DD'),
   referenceNo: '',
   paymentReceiveNo: '',
@@ -334,7 +338,7 @@ export const transformErrors = (
  */
 export const usePaymentReceiveTotals = () => {
   const {
-    values: { entries, currencyCode },
+    values: { entries, currencyCode, amount, withholdingTaxAmount },
   } = useFormikContext<PaymentReceiveFormValues>();
 
   const total = React.useMemo(
@@ -351,10 +355,20 @@ export const usePaymentReceiveTotals = () => {
     [total, currencyCode],
   );
 
+  // What reaches the deposit account once the customer's withheld tax is
+  // out, from the full amount as the server posts it.
+  const withheld = Number(withholdingTaxAmount) || 0;
+  const formattedNetDeposit = formattedAmount(
+    (Number(amount) || 0) - withheld,
+    currencyCode,
+  );
+
   return {
     total,
     formattedTotal,
     formattedSubtotal,
+    withheld,
+    formattedNetDeposit,
   };
 };
 

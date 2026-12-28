@@ -89,7 +89,9 @@ export class InventorySummaryTable extends flow(
    * @returns {ITableRow}
    */
   private totalMap = (total: IInventorySummaryTotal): ITableRow => {
-    return tableRowMapper(total, this.commonTableAccessors(), {
+    const node = { ...total, name: this.i18n.t('inventory_summary.total') };
+
+    return tableRowMapper(node, this.commonTableAccessors(), {
       rowTypes: [ROW_TYPE.TOTAL],
     });
   };

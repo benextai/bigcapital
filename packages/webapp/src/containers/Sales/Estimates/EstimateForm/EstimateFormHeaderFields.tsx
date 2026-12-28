@@ -21,8 +21,8 @@ import {
   Stack,
   FDateInput,
 } from '@/components';
-import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useCustomerUpdateExRate } from '@/containers/Entries/withExRateItemEntriesPriceRecalc';
+import { SettingsGrid } from '@/containers/Preferences/General/SettingsSection';
 import { useDateInputFormatter } from '@/hooks';
 
 const getEstimateFieldsStyle = (theme: Theme) => css`

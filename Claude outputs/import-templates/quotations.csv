@@ -1,0 +1,4 @@
+Estimate No.,Reference No.,Estimate Date,Expiration Date,Customer,Item Name,Quantity,Rate,Description
+EST-001,REF-001,2026-12-01,2026-12-31,Sample Customer A,Sample Item 1,2,50,First line of EST-001
+EST-001,REF-001,2026-12-01,2026-12-31,Sample Customer A,Sample Item 2,1,80,Second line of EST-001
+EST-002,REF-002,2026-12-02,2027-01-01,Sample Customer B,Sample Item 1,5,50,Only line of EST-002

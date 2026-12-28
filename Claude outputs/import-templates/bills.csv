@@ -1,0 +1,4 @@
+Bill No.,Reference No.,Date,Due Date,Vendor,Open,Item,Quantity,Rate,Line Description
+BILL-001,REF-001,2026-12-01,2026-12-31,Sample Vendor A,T,Sample Item 1,2,40,First line of BILL-001
+BILL-001,REF-001,2026-12-01,2026-12-31,Sample Vendor A,T,Sample Item 2,1,60,Second line of BILL-001
+BILL-002,REF-002,2026-12-02,2027-01-01,Sample Vendor B,T,Sample Item 1,5,40,Only line of BILL-002

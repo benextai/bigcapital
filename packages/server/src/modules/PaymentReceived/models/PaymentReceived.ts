@@ -23,6 +23,8 @@ export class PaymentReceived extends TenantBaseModel {
   currencyCode: string;
   referenceNo: string;
   depositAccountId: number;
+  withholdingTaxAmount: number;
+  withholdingTaxAccountId: number | null;
   paymentReceiveNo: string;
   exchangeRate: number;
   statement: string;
@@ -56,7 +58,7 @@ export class PaymentReceived extends TenantBaseModel {
    * Virtual attributes.
    */
   static get virtualAttributes() {
-    return ['localAmount'];
+    return ['localAmount', 'withholdingTaxLocalAmount'];
   }
 
   /**
@@ -65,6 +67,14 @@ export class PaymentReceived extends TenantBaseModel {
    */
   get localAmount() {
     return this.amount * this.exchangeRate;
+  }
+
+  /**
+   * Withheld tax amount in local currency.
+   * @returns {number}
+   */
+  get withholdingTaxLocalAmount() {
+    return (this.withholdingTaxAmount || 0) * this.exchangeRate;
   }
 
   /**

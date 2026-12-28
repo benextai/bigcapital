@@ -6,7 +6,6 @@ import { useInventoryValuationColumns } from './dynamicColumns';
 import { useInventoryValuationContext } from './InventoryValuationProvider';
 import { ReportDataTable, FinancialSheet } from '@/components';
 import { TableStyle } from '@/constants';
-import { NS } from '@/constants/classes';
 import { tableRowTypesToClassnames } from '@/utils';
 
 interface InventoryValuationTableProps {
@@ -36,12 +35,9 @@ export function InventoryValuationTable({
       sheetType={intl.get('inventory_valuation')}
       dateText={meta?.formattedDateRange ?? meta?.formattedAsDate}
     >
-      <InventoryValuationDataTable
+      <ReportDataTable
         columns={columns}
         data={table?.rows ?? []}
-        expandable={true}
-        expandToggleColumn={1}
-        expandColumnSpace={1}
         sticky={true}
         rowClassNames={tableRowTypesToClassnames}
         rowTestId={getReportRowTestId('inventory-valuation')}
@@ -56,33 +52,4 @@ export function InventoryValuationTable({
 
 const InventoryValuationSheet = styled(FinancialSheet)`
   min-width: 850px;
-`;
-
-const InventoryValuationDataTable = styled(ReportDataTable)`
-  --color-table-text-color: #252a31;
-  --color-table-total-text-color: #000;
-  --color-table-total-border: #bbb;
-
-  .${NS}-dark & {
-    --color-table-text-color: var(--color-light-gray1);
-    --color-table-total-text-color: var(--color-light-gray4);
-    --color-table-total-border: var(--color-dark-gray5);
-  }
-
-  .table {
-    .tbody {
-      .tr .td {
-        border-bottom: 0;
-        padding-top: 0.4rem;
-        padding-bottom: 0.4rem;
-        color: var(--color-table-text-color);
-      }
-      .tr.row_type--TOTAL .td {
-        border-top: 1px solid var(--color-table-total-border);
-        border-bottom: 3px double var(--color-table-total-border);
-        font-weight: 500;
-        color: var(--color-table-total-text-color);
-      }
-    }
-  }
 `;

@@ -267,6 +267,13 @@ html[lang^='ar'] {
   .#{$ns}-overlay-backdrop {
     background: rgba(0, 10, 30, 0.05);
   }
+
+  // A drawer sits one layer below dialogs and popovers (z-index 20): otherwise a
+  // dialog whose portal was mounted before the drawer's opens behind it.
+  .#{$ns}-overlay-backdrop,
+  .#{$ns}-drawer {
+    z-index: 19;
+  }
 }
 
 .big-number {

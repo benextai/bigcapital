@@ -1,7 +1,7 @@
 import clsx from 'classnames';
 import { VendorDetailsActionsBar } from './VendorDetailsActionsBar';
-import { useVendorDetailsDrawerContext } from './VendorDetailsDrawerProvider';
 import Style from './VendorDetailsDrawer.module.scss';
+import { useVendorDetailsDrawerContext } from './VendorDetailsDrawerProvider';
 import { VendorDetailsHeader } from './VendorDetailsHeader';
 import { Card } from '@/components';
 import { BxDocs } from '@/containers/Documents/BxDocs';

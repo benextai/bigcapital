@@ -136,7 +136,7 @@ export abstract class AgingSummaryTable extends flow(
     node: IAgingSummaryTotal,
   ): IColumnMapperMeta[] => {
     return [
-      { key: 'blank', value: '' },
+      { key: 'blank', value: this.i18n.t('aging_summary.total') },
       {
         key: AGING_SUMMARY_COLUMN_KEYS.CURRENT,
         accessor: 'current.formattedAmount',

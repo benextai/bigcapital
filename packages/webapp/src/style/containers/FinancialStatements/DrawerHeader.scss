@@ -21,21 +21,21 @@
     --x-color-footer-border: #c3cdd5;
 
   @include dark-mode {
-    --x-color-background: var(--color-dark-gray1);
+    --x-color-background: var(--color-financial-report-background);
     --x-color-backdrop-background: rgba(2, 9, 19, 0.65);
 
-    --x-color-tabs-border: var(--color-dark-gray2);
+    --x-color-tabs-border: var(--color-dark-gray4);
     --x-color-tabs-tab-item-background: var(--color-dark-gray3);
-    --x-color-tabs-indicator-background: var(--color-dark-gray2);
+    --x-color-tabs-indicator-background: var(--color-dashboard-navbar-item-active-background);
     --x-color-tabs-indicator-border: var(--color-primary);
     
-    --x-color-footer-background: var(--color-dark-gray3);
-    --x-color-footer-border: var(--color-dark-gray1);
+    --x-color-footer-background: var(--color-financial-report-background);
+    --x-color-footer-border: var(--color-dark-gray4);
   }
 
   padding: 25px 26px 25px;
   position: absolute;
-  top: 101px;
+  top: 0;
   bottom: 0;
   left: 0;
   right: 0;
@@ -94,7 +94,7 @@
 
     .#{$ns}-tab-list {
       width: 220px;
-      border-right: 1px solid var(--color-dark-gray2);
+      border-right: 1px solid var(--x-color-tabs-border);
       padding-top: 10px;
 
       > *:not(:last-child) {
