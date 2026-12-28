@@ -16,6 +16,8 @@ export function EstimatesImport() {
     <DashboardInsider name={'import-accounts'}>
       <ImportView
         resource={'sale_estimate'}
+        documents={'quote'}
+        exampleTitle="Estimates Example"
         onCancelClick={handleCancelBtnClick}
         onImportSuccess={handleImportSuccess}
       />

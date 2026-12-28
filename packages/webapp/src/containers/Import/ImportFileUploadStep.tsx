@@ -1,3 +1,4 @@
+import React from 'react';
 import { Callout, Classes, Intent } from '@blueprintjs/core';
 import { ImportAlert } from './_types';
 import { AlertsManager, useAlertsManager } from './AlertsManager';
@@ -7,6 +8,11 @@ import { ImportFileUploadFooterActions } from './ImportFileFooterActions';
 import { useImportFileContext } from './ImportFileProvider';
 import { ImportFileUploadForm } from './ImportFileUploadForm';
 import { ImportSampleDownload } from './ImportSampleDownload';
+import {
+  ImportSheetDocuments,
+  useSheetDocuments,
+} from './documents/ImportSheetDocuments';
+import type { ResourceType } from './documents/service';
 import { Stack } from '@/components';
 
 function ImportFileUploadCallouts() {
@@ -22,8 +28,28 @@ function ImportFileUploadCallouts() {
   );
 }
 
+/** Next stays shut until the read documents have everything the importer needs. */
+function SheetDocumentsFooter({
+  type,
+  busy,
+}: {
+  type: ResourceType;
+  busy: boolean;
+}) {
+  const { sheetFileRef } = useImportFileContext();
+  const { hasDocuments, ready, toFile } = useSheetDocuments(type);
+  sheetFileRef.current = toFile;
+
+  return (
+    <ImportFileUploadFooterActions
+      disabled={busy || (hasDocuments && !ready)}
+    />
+  );
+}
+
 export function ImportFileUploadStep() {
-  const { exampleDownload } = useImportFileContext();
+  const { exampleDownload, documents } = useImportFileContext();
+  const [busy, setBusy] = React.useState(false);
 
   return (
     <AlertsManager>
@@ -33,22 +59,30 @@ export function ImportFileUploadStep() {
             className={Classes.TEXT_MUTED}
             style={{ marginBottom: 18, lineHeight: 1.6 }}
           >
-            Download a sample file and compare it with your import file to
-            ensure it is properly formatted. It's not necessary for the columns
-            to be in the same order, you can map them later.
+            {documents
+              ? 'Drop PDF, Word or scanned documents, several at once, and check what was read from them. Or upload one CSV / XLSX file: compare it with the sample file, the columns can be mapped later.'
+              : "Download a sample file and compare it with your import file to ensure it is properly formatted. It's not necessary for the columns to be in the same order, you can map them later."}
           </p>
 
           <Stack>
             <ImportFileUploadCallouts />
 
             <Stack spacing={40}>
-              <ImportDropzone />
+              {documents ? (
+                <ImportSheetDocuments type={documents} onBusyChange={setBusy} />
+              ) : (
+                <ImportDropzone />
+              )}
               {exampleDownload && <ImportSampleDownload />}
             </Stack>
           </Stack>
         </ImportFileContainer>
 
-        <ImportFileUploadFooterActions />
+        {documents ? (
+          <SheetDocumentsFooter type={documents} busy={busy} />
+        ) : (
+          <ImportFileUploadFooterActions />
+        )}
       </ImportFileUploadForm>
     </AlertsManager>
   );

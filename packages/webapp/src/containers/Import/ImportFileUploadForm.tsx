@@ -9,12 +9,11 @@ import type { ReactNode } from 'react';
 import { AppToaster } from '@/components';
 import { useImportFileUpload } from '@/hooks/query/import';
 
-const initialValues: ImportFileUploadValues = {
-  file: null,
-};
-
 const validationSchema = Yup.object().shape({
-  file: Yup.mixed().required('File is required'),
+  file: Yup.mixed().when('documents', {
+    is: (documents: unknown[]) => !documents?.length,
+    then: Yup.mixed().required('File is required'),
+  }),
 });
 
 interface ImportErrorResponse {
@@ -35,18 +34,18 @@ export function ImportFileUploadForm({ children }: ImportFileUploadFormProps) {
     setSheetColumns,
     setEntityColumns,
     setImportId,
+    uploadValues,
+    setUploadValues,
+    sheetFileRef,
   } = useImportFileContext();
 
-  const handleSubmit = (
-    values: ImportFileUploadValues,
+  const upload = (
+    file: File,
     { setSubmitting }: FormikHelpers<ImportFileUploadValues>,
   ) => {
-    hideAlerts();
-    if (!values.file) return;
-
     setSubmitting(true);
     const formData = new FormData();
-    formData.append('file', values.file);
+    formData.append('file', file);
     formData.append('resource', resource);
     formData.append('params', JSON.stringify(params));
 
@@ -80,9 +79,19 @@ export function ImportFileUploadForm({ children }: ImportFileUploadFormProps) {
 
   return (
     <Formik
-      initialValues={initialValues}
-      onSubmit={handleSubmit}
+      initialValues={uploadValues}
       validationSchema={validationSchema}
+      onSubmit={(values, helpers) => {
+        hideAlerts();
+        setUploadValues(values);
+
+        const file = values.documents.length
+          ? sheetFileRef.current?.()
+          : values.file;
+
+        if (file) upload(file, helpers);
+        else helpers.setSubmitting(false);
+      }}
     >
       <Form>{children}</Form>
     </Formik>

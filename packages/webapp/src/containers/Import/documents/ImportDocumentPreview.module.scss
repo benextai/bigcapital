@@ -1,0 +1,40 @@
+.dialog {
+  width: min(1240px, 94vw);
+  padding-bottom: 0;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  border-left: 3px solid transparent;
+  padding: 6px 0 1px 10px;
+  border-radius: 4px;
+}
+
+.active {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.tag {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.viewer {
+  min-width: 0;
+}

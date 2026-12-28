@@ -27,6 +27,9 @@ export interface ImportDropzoneFieldProps {
   initialValue?: File | null;
   value?: File | null;
   onChange?: (file: File | null) => void;
+  /** Takes every dropped file, instead of keeping the first as the value. */
+  onDropFiles?: (files: File[]) => void;
+  uploadLabel?: string;
   dropzoneProps?: Partial<DropzoneProps>;
   uploadIcon?: ReactNode;
   title?: string;
@@ -38,6 +41,8 @@ export function ImportDropzoneField({
   initialValue,
   value,
   onChange,
+  onDropFiles,
+  uploadLabel = 'Upload File',
   dropzoneProps,
   uploadIcon = <Icon icon="download" iconSize={26} />,
   title = 'Drag images here or click to select files',
@@ -58,7 +63,9 @@ export function ImportDropzoneField({
 
   return (
     <DropzoneWithChildren
-      onDrop={(files) => handleChange(files[0])}
+      onDrop={(files) =>
+        onDropFiles ? onDropFiles(files) : handleChange(files[0])
+      }
       onReject={(fileRejections) => {
         fileRejections.forEach(({ errors }) => {
           errors.forEach((error) => {
@@ -103,7 +110,7 @@ export function ImportDropzoneField({
           minimal
           outlined
         >
-          {localValue ? 'Replace File' : 'Upload File'}
+          {localValue ? 'Replace File' : uploadLabel}
         </Button>
       </Stack>
     </DropzoneWithChildren>
