@@ -49,7 +49,7 @@ async function openInviteStep(page: Page) {
   await page
     .getByRole('button', { name: 'Select Business Location...' })
     .click();
-  await page.getByText('Albania', { exact: true }).click();
+  await page.getByRole('menuitem', { name: /Albania/ }).click();
   await page.getByRole('button', { name: 'Select Base Currency...' }).click();
   await page.getByText('AED - United Arab Emirates Dirham').click();
   await page.getByRole('button', { name: 'Select Fiscal Year...' }).click();
