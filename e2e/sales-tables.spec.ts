@@ -105,10 +105,14 @@ for (const list of lists) {
         .getByText(list.cell, { exact: true }),
     ).toBeVisible();
     await document.click({ button: 'right' });
-    await expect(
-      page.getByRole('menuitem', { name: list.menuItem, exact: true }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
+    const menuItem = page.getByRole('menuitem', {
+      name: list.menuItem,
+      exact: true,
+    });
+    await expect(menuItem).toBeVisible();
+    // The menu takes the focus after it shows; it misses an Escape sent before.
+    await menuItem.press('Escape');
+    await expect(menuItem).toBeHidden();
 
     await page.getByRole('button', { name: 'Previous page' }).click();
     await expect(document).toHaveText('DOC-1');
