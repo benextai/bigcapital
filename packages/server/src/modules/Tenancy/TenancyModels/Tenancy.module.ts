@@ -95,10 +95,14 @@ const models = [
 /**
  * Decorator factory that registers a model with the tenancy system.
  * @param model The model class to register
+ * @param name The token it is found by, when not the class name
  */
-export function RegisterTenancyModel(model: typeof Model) {
+export function RegisterTenancyModel(
+  model: typeof Model,
+  name: string = model.name,
+) {
   return ClsModule.forFeatureAsync({
-    provide: model.name,
+    provide: name,
     inject: [TENANCY_DB_CONNECTION],
     global: true,
     useFactory: (tenantKnex: () => Knex) => () => {
@@ -110,7 +114,11 @@ export function RegisterTenancyModel(model: typeof Model) {
 }
 
 // Register all models using the decorator
-const modelProviders = models.map((model) => RegisterTenancyModel(model));
+const modelProviders = [
+  ...models.map((model) => RegisterTenancyModel(model)),
+  // Import and export look a model up by the resource's name ('tax-rate').
+  RegisterTenancyModel(TaxRateModel, 'TaxRate'),
+];
 
 @Global()
 @Module({
